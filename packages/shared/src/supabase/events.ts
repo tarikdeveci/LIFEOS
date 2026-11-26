@@ -20,6 +20,10 @@ type Supabase = SupabaseClient<any>
 export type EventName =
   | 'paywall_view'
   | 'account_gate_shown'
+  // "Haftanı anlat" adımı (085): gösterildi ve atlandı. Uygulanan plan kendi
+  // tablolarında, plan çıkarma `ai_used` (life_setup) satırında zaten görünüyor.
+  | 'setup_shown'
+  | 'setup_skipped'
 
 type EventProps = Record<string, string | number | boolean | null>
 
