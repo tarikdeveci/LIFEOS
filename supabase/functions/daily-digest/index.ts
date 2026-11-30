@@ -460,7 +460,8 @@ Deno.serve(async () => {
 
   // Teslim edilemeyen digest'in kilidi kalırsa o tür bugün bir daha denenmez ve
   // bildirim büsbütün kaybolur. Bütün token'ları başarısız olan kullanıcının
-  // kilitleri geri alınır; saat başı koşan cron aynı saat içinde tekrar dener.
+  // kilitleri geri alınır. Saatlik cron o saate bir daha dönmez: geri alma ancak
+  // aynı saatte elle koşuda işe yarar, asıl yeniden deneme sendExpoPush içindedir.
   // Silme kullanıcı bazında yapılır: `in()` yalnızca o kullanıcının türlerini
   // kapsar, başka kullanıcıların aynı gün/tür satırlarına dokunmaz.
   const failedTokens = new Set(failed)
