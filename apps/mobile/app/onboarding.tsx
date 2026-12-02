@@ -15,7 +15,6 @@ import { supabase } from '@/src/lib/supabase'
 import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { useSubscriptionStatus } from '@/src/contexts/SubscriptionContext'
 import { useAuth } from '@/src/contexts/AuthContext'
 import { markOnboardingSeen } from '@/src/onboarding/storage'
 import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
@@ -30,7 +29,6 @@ type SlideKey = 'priority' | 'day' | 'nutrition' | 'health'
 export default function OnboardingScreen() {
   const { colors } = useTheme()
   const { t } = useLang()
-  const subscription = useSubscriptionStatus()
   const { isAnonymous } = useAuth()
   const { width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
@@ -49,14 +47,9 @@ export default function OnboardingScreen() {
   async function finish() {
     const { data } = await supabase.auth.getUser()
     if (data.user) await markOnboardingSeen(data.user.id)
-    router.replace('/(tabs)/today')
-    // Turun sonunda (atlansa da) deneme teklifi bir kez, kapatılabilir
-    // biçimde gösterilir. Paywall'u yalnızca kilide dokunan görüyordu; onu
-    // hiç görmeyen kullanıcı denemeden de habersiz kalıyordu.
-    // Misafirde zorla açılmaz: Pro hesap ister, ilk izlenim hesap duvarı olmasın.
-    if (!subscription.isPro && !isAnonymous) {
-      router.push({ pathname: '/paywall', params: { source: 'onboarding' } })
-    }
+    // Tur (atlansa da) "Haftanı anlat" adımına geçer; deneme teklifi o adımdan
+    // çıkarken bir kez gösterilir (app/setup.tsx).
+    router.replace({ pathname: '/setup', params: { from: 'onboarding' } } as never)
   }
 
   function goNext() {
