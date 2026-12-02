@@ -14,6 +14,8 @@
 export type AiErrorKind =
   /** Oturum yok / süresi dolmuş */
   | 'auth'
+  /** Misafir ya da e-postası onaysız hesap (403, code account_required): hesap kapısı açılmalı */
+  | 'account'
   /** Pro üyelik gerekiyor (402) */
   | 'subscription'
   /** Kullanıcının aylık AI bütçesi doldu (429, ai_budget_exhausted) */
@@ -36,6 +38,10 @@ const MESSAGES: Record<AiErrorKind, { tr: string; en: string }> = {
     tr: 'Oturumun sona ermiş. Tekrar giriş yap.',
     en: 'Your session has expired. Please sign in again.',
   },
+  account: {
+    tr: 'Bu özellik için hesap gerekiyor.',
+    en: 'This feature needs an account.',
+  },
   subscription: {
     tr: 'Bu özellik LifeOS Pro üyeliği gerektiriyor.',
     en: 'This feature requires a LifeOS Pro membership.',
@@ -55,27 +61,32 @@ const MESSAGES: Record<AiErrorKind, { tr: string; en: string }> = {
 }
 
 /** supabase-js FunctionsHttpError gövdeyi `context` içinde bir Response olarak taşır */
-async function readBody(error: unknown): Promise<{ status: number | null; detail: string | null }> {
+async function readBody(error: unknown): Promise<{ status: number | null; detail: string | null; code: string | null }> {
   const context = (error as { context?: unknown } | null)?.context
 
   if (context instanceof Response) {
     let detail: string | null = null
+    let code: string | null = null
     try {
-      const body = (await context.clone().json()) as { error?: string; detail?: string }
+      const body = (await context.clone().json()) as { error?: string; detail?: string; code?: unknown }
       detail = body.detail ?? body.error ?? null
+      code = typeof body.code === 'string' ? body.code : null
     } catch {
       detail = null
     }
-    return { status: context.status, detail }
+    return { status: context.status, detail, code }
   }
 
   return {
     status: null,
     detail: error instanceof Error ? error.message : null,
+    code: null,
   }
 }
 
-function classify(status: number | null, detail: string | null): AiErrorKind {
+function classify(status: number | null, detail: string | null, code: string | null): AiErrorKind {
+  // Sunucu misafire 403 account_required döner; oturum geçerli, "oturum sona erdi" yanlış olur.
+  if (code === 'account_required') return 'account'
   if (status === 401 || status === 403) return 'auth'
   if (status === 402) return 'subscription'
   // Edge function'lar 429'u yalnızca kullanıcı bütçesi için döndürür; sağlayıcının
@@ -105,7 +116,7 @@ export async function describeAiError(
   error: unknown,
   lang: 'tr' | 'en' = 'tr',
 ): Promise<AiErrorInfo> {
-  const { status, detail } = await readBody(error)
-  const kind = classify(status, detail)
+  const { status, detail, code } = await readBody(error)
+  const kind = classify(status, detail, code)
   return { kind, message: MESSAGES[kind][lang], detail, status }
 }
