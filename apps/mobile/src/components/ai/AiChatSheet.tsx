@@ -6,7 +6,7 @@ import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import { BottomSheet } from '../ui/BottomSheet'
 import { Input } from '../ui/Input'
-import { fontSize, radius, spacing } from '../../theme/tokens'
+import { fontSize, radius, spacing, tintOf } from '../../theme/tokens'
 
 /**
  * Üç ekranın (beslenme, antrenman, planlama) AI koç sohbeti aynı iskeleti
@@ -141,12 +141,12 @@ export function AiChatSheet({
                 maxWidth: '88%',
                 padding: spacing[3],
                 borderRadius: radius.lg,
-                backgroundColor: msg.role === 'user' ? accent : colors.glassInner,
+                backgroundColor: msg.role === 'user' ? tintOf(colors, accent) : colors.glassInner,
                 borderWidth: 1,
-                borderColor: msg.role === 'user' ? accent : colors.border,
+                borderColor: msg.role === 'user' ? tintOf(colors, accent) : colors.border,
               }}
             >
-              <Text style={{ fontSize: fontSize.sm, color: msg.role === 'user' ? '#fff' : colors.textSecondary, lineHeight: 20 }}>
+              <Text style={{ fontSize: fontSize.sm, color: msg.role === 'user' ? colors.textPrimary : colors.textSecondary, lineHeight: 20 }}>
                 {msg.content}
               </Text>
             </View>
@@ -177,11 +177,11 @@ export function AiChatSheet({
             disabled={loading || !input.trim()}
             style={{
               width: 44, height: 44, borderRadius: 22, marginTop: 2,
-              backgroundColor: input.trim() ? accent : colors.glassInner,
+              backgroundColor: input.trim() ? colors.ink : colors.glassInner,
               alignItems: 'center', justifyContent: 'center',
             }}
           >
-            <Ionicons name="arrow-up" size={20} color={input.trim() ? '#fff' : colors.textSubtle} />
+            <Ionicons name="arrow-up" size={20} color={input.trim() ? colors.onInk : colors.textSubtle} />
           </TouchableOpacity>
         </View>
       </View>

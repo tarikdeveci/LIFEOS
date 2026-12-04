@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity } from 'react-native'
 import { habitLinkOptions, useRoutineStore } from '@lifeos/shared'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '@/src/theme/tokens'
 
 interface Props {
   habitId: string | null
@@ -20,11 +20,11 @@ export function RoutineHabitPicker({ habitId, onChange }: Props) {
   const chip = (active: boolean) => ({
     minHeight: MIN_TOUCH, justifyContent: 'center' as const,
     paddingHorizontal: spacing[3], borderRadius: radius.md, borderWidth: 1,
-    backgroundColor: active ? palette.accent : colors.glassInner,
-    borderColor: active ? palette.accent : colors.border,
+    backgroundColor: active ? tintOf(colors, colors.domain.plan) : colors.glassInner,
+    borderColor: active ? tintOf(colors, colors.domain.plan) : colors.border,
   })
   const chipText = (active: boolean) => ({
-    fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: active ? '#fff' : colors.textMuted,
+    fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: active ? colors.domain.plan : colors.textMuted,
   })
 
   return (

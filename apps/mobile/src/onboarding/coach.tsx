@@ -15,7 +15,7 @@ import Animated, {
 import { create } from 'zustand'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
 
 /**
  * Gerçek ekran üstünde ipucu turu (coach mark). Ekran, gösterilecek öğeleri
@@ -181,7 +181,7 @@ export function CoachOverlay() {
       <Animated.View style={[styles.dim, bottomStyle]} />
       <Animated.View style={[styles.dim, leftStyle]} />
       <Animated.View style={[styles.dim, rightStyle]} />
-      <Animated.View pointerEvents="none" style={[styles.ring, ringStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.ring, { borderColor: colors.accent }, ringStyle]} />
       {/* Vurgulanan öğeye dokunmak da sonraki adıma geçirir. */}
       {rect && (
         <Pressable
@@ -207,8 +207,8 @@ export function CoachOverlay() {
               <Text style={{ fontSize: fontSize.base, color: colors.textMuted }}>{t.ux_coach_skip}</Text>
             </Pressable>
           )}
-          <Pressable onPress={next} accessibilityRole="button" style={[styles.primary, { backgroundColor: palette.accent }]}>
-            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: '#fff' }}>
+          <Pressable onPress={next} accessibilityRole="button" style={[styles.primary, { backgroundColor: colors.ink }]}>
+            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.onInk }}>
               {isLast ? t.ux_coach_done : t.ux_coach_next}
             </Text>
           </Pressable>
@@ -220,7 +220,7 @@ export function CoachOverlay() {
 
 const styles = StyleSheet.create({
   dim: { position: 'absolute', backgroundColor: DIM },
-  ring: { position: 'absolute', borderWidth: 2, borderColor: palette.accent },
+  ring: { position: 'absolute', borderWidth: 2 },
   balloon: { position: 'absolute', borderRadius: radius.xl, borderWidth: 1, padding: spacing[4] },
   textButton: { minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: spacing[2] },
   primary: { minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: spacing[5], borderRadius: radius.full },

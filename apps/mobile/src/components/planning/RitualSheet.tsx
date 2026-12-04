@@ -10,7 +10,7 @@ import { Button } from '@/src/components/ui/Button'
 import { TaskCheckbox } from '@/src/components/ui/TaskCheckbox'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { celebrate } from '@/src/components/Celebration'
 
 const getEnergyLevels = (t: any) => [
@@ -139,8 +139,8 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
 
   const option = (icon: 'list-outline' | 'sparkles-outline', title: string, hint: string, onPress: () => void) => (
     <TouchableOpacity onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radius.md, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
-      <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: `${palette.accent}18` }}>
-        <Ionicons name={icon} size={18} color={palette.accent} />
+      <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.domain.plan}18` }}>
+        <Ionicons name={icon} size={18} color={colors.domain.plan} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{title}</Text>
@@ -151,7 +151,7 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
   )
 
   const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: spacing[2], padding: spacing[2], borderRadius: radius.md, backgroundColor: colors.glassInner }
-  const chip = (primary: boolean) => ({ paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.md, backgroundColor: primary ? `${palette.accent}18` : colors.bgSurface })
+  const chip = (primary: boolean) => ({ paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.md, backgroundColor: primary ? `${colors.domain.plan}18` : colors.bgSurface })
   const steps = [t.ritual_step1, t.ritual_step2, t.ritual_step3]
 
   return (
@@ -168,10 +168,10 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
                     return (
                       <TouchableOpacity key={level} onPress={() => pickEnergy(level)} accessibilityLabel={label} accessibilityState={{ selected: active }}
                         style={{ alignItems: 'center', gap: 4, width: 56 }}>
-                        <View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? `${palette.accent}1F` : colors.glassInner, borderWidth: 2, borderColor: active ? palette.accent : 'transparent' }}>
+                        <View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? `${colors.domain.plan}1F` : colors.glassInner, borderWidth: 2, borderColor: active ? colors.domain.plan : 'transparent' }}>
                           <Text style={{ fontSize: 22 }}>{emoji}</Text>
                         </View>
-                        <Text style={{ fontSize: fontSize.xs, color: active ? palette.accent : colors.textSubtle, fontWeight: active ? fontWeight.semibold : fontWeight.regular }}>{label}</Text>
+                        <Text style={{ fontSize: fontSize.xs, color: active ? colors.domain.plan : colors.textSubtle, fontWeight: active ? fontWeight.semibold : fontWeight.regular }}>{label}</Text>
                       </TouchableOpacity>
                     )
                   })}
@@ -184,7 +184,7 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
         )}
 
         {s.step !== INTRO && (
-          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.domain.plan }}>
             {s.step + 1}/3 · {steps[s.step]}
           </Text>
         )}
@@ -195,7 +195,7 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
             <View key={task.id} style={row}>
               <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textPrimary }} numberOfLines={1}>{task.title}</Text>
               <TouchableOpacity onPress={() => decide(task, true)} style={chip(true)}>
-                <Text style={{ fontSize: fontSize.xs, color: palette.accent, fontWeight: fontWeight.medium }}>{t.ritual_keep}</Text>
+                <Text style={{ fontSize: fontSize.xs, color: colors.domain.plan, fontWeight: fontWeight.medium }}>{t.ritual_keep}</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => decide(task, false)} style={chip(false)}>
                 <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontWeight: fontWeight.medium }}>{t.ritual_backlog}</Text>
@@ -204,7 +204,7 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
           )))}
 
         {s.step === 1 && (s.backlog === null
-          ? <ActivityIndicator color={palette.accent} />
+          ? <ActivityIndicator color={colors.domain.plan} />
           : s.backlog.length === 0
             ? <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle }}>{t.ritual_step2_empty}</Text>
             : s.backlog.slice(0, 20).map((task) => (
@@ -218,14 +218,14 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
         {s.step === 2 && (
           <>
             <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.ritual_step3_hint}</Text>
-            <Button label={`${t.ritual_auto_place} (${unblocked.length})`} onPress={() => void place()} variant="secondary"
+            <Button tone="plan" label={`${t.ritual_auto_place} (${unblocked.length})`} onPress={() => void place()} variant="secondary"
               disabled={s.busy || unblocked.length === 0} />
           </>
         )}
 
         {s.step !== INTRO && <View style={{ flexDirection: 'row', gap: spacing[3], marginTop: spacing[2] }}>
-          <Button label={t.ritual_back} onPress={() => s.setStep(s.step - 1)} variant="ghost" disabled={s.busy} style={{ flex: 1 }} />
-          <Button
+          <Button tone="plan" label={t.ritual_back} onPress={() => s.setStep(s.step - 1)} variant="ghost" disabled={s.busy} style={{ flex: 1 }} />
+          <Button tone="plan"
             label={s.step === 2 ? t.ritual_finish : t.ritual_next}
             onPress={() => void (s.step === 0 ? leaveStepOne() : s.step === 1 ? leaveStepTwo() : finish())}
             loading={s.busy}

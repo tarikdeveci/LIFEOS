@@ -15,7 +15,7 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
 import { useRequireAccount } from '@/src/hooks/useRequireAccount'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 
 const WEB_BASE = 'https://lifeos.tr'
 
@@ -156,7 +156,7 @@ export default function IntegrationsScreen() {
                 <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary }}>
                   {PROVIDER_LABELS[item.provider]}{item.account_label ? ` · ${item.account_label}` : ''}
                 </Text>
-                <Text style={{ fontSize: fontSize.xs, color: item.status === 'active' && !item.last_error ? colors.textSubtle : palette.warning }}>
+                <Text style={{ fontSize: fontSize.xs, color: item.status === 'active' && !item.last_error ? colors.textSubtle : colors.warning }}>
                   {item.status !== 'active' ? t.integ_status_error
                     : item.last_error ? t.integ_sync_failing
                     : item.last_synced_at ? t.integ_last_sync.replace('{date}', new Date(item.last_synced_at).toLocaleString(locale))

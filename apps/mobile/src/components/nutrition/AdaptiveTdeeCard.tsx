@@ -18,7 +18,7 @@ import { WeightEntry } from './WeightEntry'
 import { useWeightTracking } from '../../hooks/useWeightTracking'
 import { useLang } from '../../contexts/LangContext'
 import { useTheme } from '../../contexts/ThemeContext'
-import { palette, fontSize, fontWeight, spacing, radius, hitSlopFor } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, hitSlopFor, tintOf } from '../../theme/tokens'
 
 interface Props {
   userId: string
@@ -98,9 +98,9 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
               <TouchableOpacity
                 key={r}
                 onPress={() => setRange(r)}
-                style={{ paddingHorizontal: spacing[3], paddingVertical: 4, borderRadius: radius.full, backgroundColor: range === r ? palette.accent : 'transparent' }}
+                style={{ paddingHorizontal: spacing[3], paddingVertical: 4, borderRadius: radius.full, backgroundColor: range === r ? tintOf(colors, colors.domain.nutrition) : 'transparent' }}
               >
-                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: range === r ? '#FFFFFF' : colors.textMuted }}>{t.nut_adaptive_days.replace('{n}', String(r))}</Text>
+                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: range === r ? colors.domain.nutrition : colors.textMuted }}>{t.nut_adaptive_days.replace('{n}', String(r))}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -115,7 +115,7 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
       )}
 
       {state.status === 'error' && (
-        <Text style={{ fontSize: fontSize.sm, color: palette.danger }}>{t.nut_adaptive_err.replace('{err}', state.message)}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.danger }}>{t.nut_adaptive_err.replace('{err}', state.message)}</Text>
       )}
 
       {data && (
@@ -133,13 +133,13 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
                 </Text>
               </View>
               {data.result.weeklyRateKg !== null && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.full, backgroundColor: `${palette.accent}14` }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.full, backgroundColor: `${colors.domain.nutrition}14` }}>
                   <Ionicons
                     name={data.result.weeklyRateKg > 0.05 ? 'trending-up' : data.result.weeklyRateKg < -0.05 ? 'trending-down' : 'remove'}
                     size={14}
-                    color={palette.accent}
+                    color={colors.domain.nutrition}
                   />
-                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.accent }}>
+                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.domain.nutrition }}>
                     {t.nut_adaptive_weekly.replace('{val}', signedKg(data.result.weeklyRateKg))}
                   </Text>
                 </View>
@@ -205,10 +205,10 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
                   onPress={() => setHistoryOpen((open) => !open)}
                   style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1], paddingTop: spacing[3] }}
                 >
-                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: palette.accent }}>
+                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.domain.nutrition }}>
                     {historyOpen ? t.nut_adaptive_show_less : t.nut_adaptive_show_all.replace('{n}', String(history.length))}
                   </Text>
-                  <Ionicons name={historyOpen ? 'chevron-up' : 'chevron-down'} size={16} color={palette.accent} />
+                  <Ionicons name={historyOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.domain.nutrition} />
                 </TouchableOpacity>
               )}
             </View>
@@ -224,7 +224,7 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
             {data.result.proposal ? (
               <>
                 <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary }}>{data.result.proposal.reason}</Text>
-                <Button
+                <Button tone="nutrition"
                   label={busy === 'apply' ? t.nut_adaptive_btn_applying : t.nut_adaptive_btn_apply.replace('{kcal}', String(data.result.proposal.calories))}
                   onPress={() => {
                     if (data.result.proposal) applyProposal(data.result.proposal)

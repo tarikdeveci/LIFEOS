@@ -4,7 +4,7 @@ import { Easing, useSharedValue, withTiming } from 'react-native-reanimated'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { DayRing } from './DayRing'
 import { RiseText } from './motion'
 import { fill, type DaySummary } from '@lifeos/shared'
@@ -31,7 +31,7 @@ const NARROW_WIDTH = 360
  * sırasıyla dolar, sayı yerine oturur; bu tek seferlik hareket günü bir kez "oynatır".
  */
 export function ReportHero({ dateLabel, headline, isAi, summary, energy, stale }: Props) {
-  const { colors, isDark } = useTheme()
+  const { colors } = useTheme()
   const { t } = useLang()
   const { width } = useWindowDimensions()
   const sweep = useSharedValue(0)
@@ -40,7 +40,7 @@ export function ReportHero({ dateLabel, headline, isAi, summary, energy, stale }
     sweep.value = withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) })
   }, [sweep])
 
-  const accent = isDark ? palette.accent2 : palette.accent
+  const accent = colors.accent
   const energyLabels = [t.report_energy_1, t.report_energy_2, t.report_energy_3, t.report_energy_4, t.report_energy_5]
   const energyLabel = energy !== null ? energyLabels[energy - 1] : undefined
   const stats: Array<{ id: Swatch; value: number; label: string }> = [

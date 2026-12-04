@@ -13,7 +13,7 @@ import type { DailyReport } from '@lifeos/shared'
 import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { InsightCard } from './InsightCard'
 import { StoryProvider, clamp01, type StoryScroll } from './motion'
 import { OpenItems } from './OpenItems'
@@ -43,7 +43,7 @@ const TITLE_RANGE = [70, 120]
  * açılır (motion.tsx); üst çubuktaki ince çizgi anlatının neresinde olunduğunu gösterir.
  */
 export function ReportStory({ date, report, view, day, onClose }: Props) {
-  const { colors, isDark } = useTheme()
+  const { colors } = useTheme()
   const { lang, t } = useLang()
   const insets = useSafeAreaInsets()
   const reduced = useReducedMotion()
@@ -94,7 +94,7 @@ export function ReportStory({ date, report, view, day, onClose }: Props) {
         </Animated.View>
       </View>
       <View style={{ height: 2 }}>
-        <Animated.View style={[{ height: 2, borderRadius: radius.full, backgroundColor: isDark ? palette.accent2 : palette.accent }, lineStyle]} />
+        <Animated.View style={[{ height: 2, borderRadius: radius.full, backgroundColor: colors.accent }, lineStyle]} />
       </View>
 
       <Animated.ScrollView

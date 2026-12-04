@@ -8,7 +8,7 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { Segmented } from '@/src/components/ui/Segmented'
-import { palette, fontSize, fontWeight, spacing, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, MIN_TOUCH } from '@/src/theme/tokens'
 
 interface FoodChoiceAmountProps {
   choice: FoodSearchResult
@@ -107,9 +107,9 @@ export function FoodChoiceAmount({ choice, onAdd, onClear }: FoodChoiceAmountPro
         placeholder={unit === 'piece' ? '1' : String(choice.default_grams)}
       />
       {failed && (
-        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: palette.danger }}>{t.nut_err_add_food_msg}</Text>
+        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: colors.danger }}>{t.nut_err_add_food_msg}</Text>
       )}
-      <Button label={t.nutr_add_to_meal} onPress={() => void handleAdd()} loading={adding} variant="secondary" fullWidth />
+      <Button tone="nutrition" label={t.nutr_add_to_meal} onPress={() => void handleAdd()} loading={adding} variant="secondary" fullWidth />
       </View>
     </GlassCard>
   )

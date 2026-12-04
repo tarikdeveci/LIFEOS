@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 
 interface SourceRowProps {
   title: string
@@ -52,7 +52,7 @@ export function DataSourcesCard() {
   return (
     <GlassCard style={{ marginBottom: spacing[4] }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginBottom: spacing[3] }}>
-        <Ionicons name="library-outline" size={19} color={palette.accent} />
+        <Ionicons name="library-outline" size={19} color={colors.accent} />
         <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
           {tr ? 'Veri Kaynakları' : 'Data Sources'}
         </Text>

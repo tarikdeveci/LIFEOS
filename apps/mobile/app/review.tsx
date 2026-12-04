@@ -8,7 +8,7 @@ import { useLang } from '@/src/contexts/LangContext'
 import { ScreenHeader } from '@/src/components/ui/ScreenHeader'
 import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
 import { GlassCard } from '@/src/components/ui/GlassCard'
-import { fontSize, fontWeight, spacing, radius, palette } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { formatDecimal, shiftIsoDate, toDateString, useWeeklyReview, weekStart, type BlockType, type WeekReview } from '@lifeos/shared'
 import type { Translations } from '@/src/i18n'
 
@@ -68,7 +68,7 @@ function MetricCard({
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', columnGap: spacing[2] }}>
         <Text style={{ fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.textPrimary }}>{value}</Text>
         {trendText && (
-          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: trendColor ?? (trend === 'up' ? palette.success : palette.danger), marginBottom: 2 }}>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: trendColor ?? (trend === 'up' ? colors.success : colors.textSecondary), marginBottom: 2 }}>
             {trendText}
           </Text>
         )}
@@ -127,7 +127,7 @@ function DayBarsSection({ days, t, lang }: { days: WeekReview['days']; t: Transl
               </View>
               <View style={{ height: 8, borderRadius: radius.full, backgroundColor: colors.border, overflow: 'hidden' }}>
                 <View style={{ width: `${plannedPct}%`, height: '100%', backgroundColor: colors.glassInner }} />
-                <View style={{ width: `${completedPct}%`, height: '100%', backgroundColor: palette.success, position: 'absolute', top: 0, left: 0 }} />
+                <View style={{ width: `${completedPct}%`, height: '100%', backgroundColor: colors.success, position: 'absolute', top: 0, left: 0 }} />
               </View>
             </View>
           )
@@ -138,7 +138,7 @@ function DayBarsSection({ days, t, lang }: { days: WeekReview['days']; t: Transl
             <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{t.review_planned}</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <View style={{ width: 12, height: 8, borderRadius: 2, backgroundColor: palette.success }} />
+            <View style={{ width: 12, height: 8, borderRadius: 2, backgroundColor: colors.success }} />
             <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{t.review_completed_label}</Text>
           </View>
         </View>
@@ -167,7 +167,7 @@ function TypeBreakdownSection({ minutesByType, t, lang }: { minutesByType: WeekR
       <View style={{ gap: spacing[2] }}>
         {minutesByType.slice(0, 6).map((entry) => {
           const pct = total > 0 ? Math.round((entry.planned / total) * 100) : 0
-          const typeColor = palette[entry.type]
+          const typeColor = colors[entry.type]
           return (
             <View key={entry.type} style={{ gap: 4 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -277,19 +277,19 @@ function ReviewScreen() {
               </TouchableOpacity>
             </View>
             {badge && (
-              <View style={{ paddingHorizontal: spacing[2], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: `${palette.accent}18`, borderWidth: 1, borderColor: `${palette.accent}35` }}>
-                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: palette.accent }}>{badge}</Text>
+              <View style={{ paddingHorizontal: spacing[2], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: `${colors.accent}18`, borderWidth: 1, borderColor: `${colors.accent}35` }}>
+                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.accent }}>{badge}</Text>
               </View>
             )}
           </View>
 
           {failed ? (
             <GlassCard padding={spacing[5]}>
-              <Text style={{ fontSize: fontSize.sm, color: palette.danger, textAlign: 'center' }}>{t.review_load_error}</Text>
+              <Text style={{ fontSize: fontSize.sm, color: colors.danger, textAlign: 'center' }}>{t.review_load_error}</Text>
             </GlassCard>
           ) : !data ? (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing[12] }}>
-              <ActivityIndicator size="large" color={palette.accent} />
+              <ActivityIndicator size="large" color={colors.accent} />
               <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[3] }}>{t.report_loading}</Text>
             </View>
           ) : (() => {
@@ -314,14 +314,14 @@ function ReviewScreen() {
                     delta={cur.completedMinutes - prev.completedMinutes}
                     formatDelta={format}
                     deltaLabel={vsLast(format(prev.completedMinutes))}
-                    trendColor={palette.success}
+                    trendColor={colors.success}
                   />
                   <MetricCard
                     label={t.review_tasks_done}
                     value={String(cur.tasksCompleted)}
                     delta={cur.tasksCompleted - prev.tasksCompleted}
                     deltaLabel={vsLast(String(prev.tasksCompleted))}
-                    trendColor={palette.success}
+                    trendColor={colors.success}
                   />
                   <MetricCard
                     label={t.review_plan_adherence}
@@ -330,14 +330,14 @@ function ReviewScreen() {
                     delta={diff(cur.scheduledRate, prev.scheduledRate)}
                     formatDelta={pct}
                     deltaLabel={prev.scheduledRate == null ? t.review_no_previous : vsLast(pct(prev.scheduledRate))}
-                    trendColor={palette.info}
+                    trendColor={colors.info}
                   />
                   <MetricCard
                     label={t.review_workouts}
                     value={`${cur.workoutsDone}/${cur.workoutsPlanned}`}
                     delta={cur.workoutsDone - prev.workoutsDone}
                     deltaLabel={vsLast(String(prev.workoutsDone))}
-                    trendColor={palette.accent}
+                    trendColor={colors.accent}
                   />
                   <MetricCard
                     label={t.review_meals_logged}
@@ -347,7 +347,7 @@ function ReviewScreen() {
                       .replace('{target}', data.calorieTarget ? String(data.calorieTarget) : '-')}
                     delta={cur.loggedDays - prev.loggedDays}
                     deltaLabel={vsLast(`${prev.loggedDays}/7`)}
-                    trendColor={palette.warning}
+                    trendColor={colors.warning}
                   />
                   <MetricCard
                     label={t.review_energy}
@@ -355,7 +355,7 @@ function ReviewScreen() {
                     delta={diff(cur.avgEnergy, prev.avgEnergy)}
                     formatDelta={(n) => formatDecimal(n, lang)}
                     deltaLabel={prev.avgEnergy == null ? t.review_no_previous : vsLast(formatDecimal(prev.avgEnergy, lang))}
-                    trendColor={palette.success}
+                    trendColor={colors.success}
                   />
                 </View>
 
@@ -398,8 +398,8 @@ function ReviewScreen() {
                   activeOpacity={0.7}
                   style={{ alignItems: 'center', paddingVertical: spacing[4] }}
                 >
-                  <GlassCard style={{ backgroundColor: `${palette.accent}18`, borderWidth: 1, borderColor: `${palette.accent}35` }}>
-                    <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: palette.accent }}>{t.review_go_planning}</Text>
+                  <GlassCard style={{ backgroundColor: `${colors.accent}18`, borderWidth: 1, borderColor: `${colors.accent}35` }}>
+                    <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.accent }}>{t.review_go_planning}</Text>
                   </GlassCard>
                 </TouchableOpacity>
               </>

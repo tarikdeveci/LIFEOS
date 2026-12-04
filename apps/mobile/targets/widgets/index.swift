@@ -60,7 +60,7 @@ struct NowBadge: View {
     var body: some View {
         Text("ŞU AN")
             .font(.system(size: 9, weight: .bold))
-            .foregroundColor(.white)
+            .foregroundColor(onFillColor)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(color)
@@ -181,12 +181,12 @@ struct MediumHomeView: View {
             VStack(spacing: 10) {
                 StatBox(value: "\(s.pendingTasks)", label: "Görev", color: blockColor("task"))
                 if let cal = s.calories {
-                    StatBox(value: "\(cal.consumed)", label: "kcal", color: blockColor("focus"))
+                    StatBox(value: "\(cal.consumed)", label: "kcal", color: blockColor("meal"))
                 } else {
-                    StatBox(value: "\(s.doneTasks)", label: "Biten", color: blockColor("routine"))
+                    StatBox(value: "\(s.doneTasks)", label: "Biten", color: blockColor("task"))
                 }
                 if let steps = s.steps {
-                    StatBox(value: compact(steps.value), label: "adım", color: blockColor("routine"))
+                    StatBox(value: compact(steps.value), label: "adım", color: blockColor("workout"))
                 }
             }
             .frame(width: 78)

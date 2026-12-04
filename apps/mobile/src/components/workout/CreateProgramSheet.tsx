@@ -5,7 +5,7 @@ import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, hitSlopFor } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, hitSlopFor } from '../../theme/tokens'
 
 interface Props {
   visible: boolean
@@ -65,12 +65,12 @@ export function CreateProgramSheet({ visible, onClose, name, onChangeName, dayNa
             onPress={() => onChangeDayNames((days) => [...days, t.wk_day_n.replace('{n}', String(days.length + 1))])}
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1], paddingVertical: spacing[2], borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong }}
           >
-            <Ionicons name="add" size={16} color={palette.accent} />
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.wk_add_day}</Text>
+            <Ionicons name="add" size={16} color={colors.workout} />
+            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.workout }}>{t.wk_add_day}</Text>
           </TouchableOpacity>
         )}
 
-        <Button
+        <Button tone="workout"
           label={saving ? t.wk_creating : t.wk_create_program}
           onPress={onSave}
           loading={saving}

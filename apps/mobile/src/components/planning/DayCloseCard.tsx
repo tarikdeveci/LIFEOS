@@ -6,7 +6,7 @@ import { supabase } from '@/src/lib/supabase'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 
 interface Props {
   userId: string
@@ -57,8 +57,8 @@ export function DayCloseCard({ userId, now, date }: Props) {
       accessibilityRole="button" accessibilityLabel={`${t.report_close_title}. ${sub}`}>
       <GlassCard padding={spacing[3]} style={{ marginBottom: spacing[4] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-          <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: `${palette.accent}18` }}>
-            <Ionicons name="moon-outline" size={16} color={palette.accent} />
+          <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.domain.plan}18` }}>
+            <Ionicons name="moon-outline" size={16} color={colors.domain.plan} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }} numberOfLines={1}>{t.report_close_title}</Text>

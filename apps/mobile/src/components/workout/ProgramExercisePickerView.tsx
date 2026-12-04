@@ -4,7 +4,7 @@ import type { EquipmentKey, Exercise } from '@lifeos/shared'
 import { Input } from '../ui/Input'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
 import { exerciseName, missingLabel, muscleGroupName } from './labels'
 
 interface Props {
@@ -37,8 +37,8 @@ export function ProgramExercisePickerView({
         onPress={onBack}
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}
       >
-        <Ionicons name="chevron-back" size={16} color={palette.accent} />
-        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.wk_back_to_program}</Text>
+        <Ionicons name="chevron-back" size={16} color={colors.workout} />
+        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>{t.wk_back_to_program}</Text>
       </TouchableOpacity>
 
       <View style={{ flexDirection: 'row', gap: spacing[2] }}>
@@ -48,7 +48,7 @@ export function ProgramExercisePickerView({
       <Input label={t.wk_search_exercise} value={search} onChangeText={onChangeSearch} placeholder="hip thrust, squat..." />
       {equipment !== null && (
         <TouchableOpacity onPress={onToggleOnlyAvailable} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-          <Ionicons name={onlyAvailable ? 'checkbox' : 'square-outline'} size={18} color={onlyAvailable ? palette.workout : colors.textSubtle} />
+          <Ionicons name={onlyAvailable ? 'checkbox' : 'square-outline'} size={18} color={onlyAvailable ? colors.workout : colors.textSubtle} />
           <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary }}>{t.wk_only_mine}</Text>
         </TouchableOpacity>
       )}
@@ -65,7 +65,7 @@ export function ProgramExercisePickerView({
               <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{muscleGroupName(e.muscle_group, lang)}</Text>
             )}
             {missing && (
-              <Text style={{ fontSize: fontSize.xs, color: palette.warning, marginTop: 2 }}>{missing}</Text>
+              <Text style={{ fontSize: fontSize.xs, color: colors.warning, marginTop: 2 }}>{missing}</Text>
             )}
           </TouchableOpacity>
         )

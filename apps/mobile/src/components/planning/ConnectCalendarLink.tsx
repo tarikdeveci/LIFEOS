@@ -7,7 +7,8 @@ import { supabase } from '@/src/lib/supabase'
 import { useAuth } from '@/src/contexts/AuthContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { useRequireAccount } from '@/src/hooks/useRequireAccount'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { useTheme } from '@/src/contexts/ThemeContext'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 
 /**
  * Boş gün ekranında Google Takvim bağlantısı. Bağlama yalnız Ayarlar > Entegrasyonlar'daydı,
@@ -16,6 +17,7 @@ import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 export function ConnectCalendarLink() {
   const { userId } = useAuth()
   const { t } = useLang()
+  const { colors } = useTheme()
   const { requireAccount } = useRequireAccount()
   const [connected, setConnected] = useState<boolean | null>(null)
 
@@ -43,8 +45,8 @@ export function ConnectCalendarLink() {
       accessibilityRole="link"
       style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingHorizontal: spacing[2] }}
     >
-      <Ionicons name="logo-google" size={14} color={palette.accent} />
-      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.integ_google_connect}</Text>
+      <Ionicons name="logo-google" size={14} color={colors.domain.plan} />
+      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.domain.plan }}>{t.integ_google_connect}</Text>
     </TouchableOpacity>
   )
 }

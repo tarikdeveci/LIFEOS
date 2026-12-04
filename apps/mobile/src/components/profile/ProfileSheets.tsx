@@ -8,7 +8,7 @@ import { Button } from '@/src/components/ui/Button'
 import { BottomSheet } from '@/src/components/ui/BottomSheet'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf } from '@/src/theme/tokens'
 
 // Profil ekranının düzenleme sheet'leri; profile.tsx 500 satırın altında kalsın diye ayrı dosya.
 // İkisi de kendi taslağında çalışır: Kaydet başarılı olmadan ekrandaki değerler değişmez,
@@ -46,7 +46,8 @@ interface PhysicalInfoSheetProps {
 }
 
 function SaveError({ text }: { text: string }) {
-  return <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: palette.danger, textAlign: 'center' }}>{text}</Text>
+  const { colors } = useTheme()
+  return <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: colors.danger, textAlign: 'center' }}>{text}</Text>
 }
 
 export function PhysicalInfoSheet({ visible, onClose, profile, goals, levels, saving, onSave }: PhysicalInfoSheetProps) {
@@ -96,9 +97,9 @@ export function PhysicalInfoSheet({ visible, onClose, profile, goals, levels, sa
             <TouchableOpacity
               key={gender}
               onPress={() => setDraft((p) => ({ ...p, gender }))}
-              style={{ flex: 1, paddingVertical: spacing[3], borderRadius: radius.lg, alignItems: 'center', backgroundColor: draft.gender === gender ? palette.accent : colors.glassInner, borderWidth: 1, borderColor: draft.gender === gender ? palette.accent : colors.border }}
+              style={{ flex: 1, paddingVertical: spacing[3], borderRadius: radius.lg, alignItems: 'center', backgroundColor: draft.gender === gender ? tintOf(colors, colors.accent) : colors.glassInner, borderWidth: 1, borderColor: draft.gender === gender ? tintOf(colors, colors.accent) : colors.border }}
             >
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: draft.gender === gender ? '#fff' : colors.textMuted }}>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: draft.gender === gender ? colors.accent : colors.textMuted }}>
                 {gender === 'female' ? t.profile_gender_female : t.profile_gender_male}
               </Text>
             </TouchableOpacity>
@@ -109,9 +110,9 @@ export function PhysicalInfoSheet({ visible, onClose, profile, goals, levels, sa
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
           {goals.map((g) => (
             <TouchableOpacity key={g.key} onPress={() => setDraft((p) => ({ ...p, fitnessGoal: g.key }))}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: radius.lg, backgroundColor: draft.fitnessGoal === g.key ? palette.accent : colors.glassInner, borderWidth: 1, borderColor: draft.fitnessGoal === g.key ? palette.accent : colors.border }}>
-              <Ionicons name={g.icon as never} size={14} color={draft.fitnessGoal === g.key ? '#fff' : colors.textMuted} />
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: draft.fitnessGoal === g.key ? '#fff' : colors.textMuted }}>{g.label}</Text>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: radius.lg, backgroundColor: draft.fitnessGoal === g.key ? tintOf(colors, colors.accent) : colors.glassInner, borderWidth: 1, borderColor: draft.fitnessGoal === g.key ? tintOf(colors, colors.accent) : colors.border }}>
+              <Ionicons name={g.icon as never} size={14} color={draft.fitnessGoal === g.key ? colors.accent : colors.textMuted} />
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: draft.fitnessGoal === g.key ? colors.accent : colors.textMuted }}>{g.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -120,12 +121,12 @@ export function PhysicalInfoSheet({ visible, onClose, profile, goals, levels, sa
         <View style={{ gap: spacing[2] }}>
           {levels.map((a) => (
             <TouchableOpacity key={a.key} onPress={() => setDraft((p) => ({ ...p, activityLevel: a.key }))}
-              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing[4], borderRadius: radius.lg, backgroundColor: draft.activityLevel === a.key ? `${palette.accent}12` : colors.glassInner, borderWidth: 1, borderColor: draft.activityLevel === a.key ? palette.accent : colors.border }}>
+              style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing[4], borderRadius: radius.lg, backgroundColor: draft.activityLevel === a.key ? `${colors.accent}12` : colors.glassInner, borderWidth: 1, borderColor: draft.activityLevel === a.key ? tintOf(colors, colors.accent) : colors.border }}>
               <View>
                 <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{a.label}</Text>
                 <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{a.sub}</Text>
               </View>
-              {draft.activityLevel === a.key && <Ionicons name="checkmark-circle" size={20} color={palette.accent} />}
+              {draft.activityLevel === a.key && <Ionicons name="checkmark-circle" size={20} color={colors.accent} />}
             </TouchableOpacity>
           ))}
         </View>
@@ -176,7 +177,7 @@ export function NutritionTargetsSheet({ visible, onClose, nutrition, saving, onC
   return (
     <BottomSheet visible={visible} onClose={onClose} title={t.acc_nutrition_goals} scrollable>
       <View style={{ gap: spacing[3] }}>
-        <View style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: `${palette.accent}10`, borderWidth: 1, borderColor: `${palette.accent}20` }}>
+        <View style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: `${colors.accent}10`, borderWidth: 1, borderColor: `${colors.accent}20` }}>
           <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary, lineHeight: 20 }}>
             {t.acc_nutrition_calc_desc}
           </Text>
@@ -190,12 +191,12 @@ export function NutritionTargetsSheet({ visible, onClose, nutrition, saving, onC
           </Text>
           <View style={{ flexDirection: 'row', gap: spacing[4], marginTop: spacing[2] }}>
             <TouchableOpacity onPress={() => void onOpenUrl('https://en.wikipedia.org/wiki/Harris%E2%80%93Benedict_equation')}>
-              <Text style={{ fontSize: fontSize.xs, color: palette.accent, textDecorationLine: 'underline' }}>
+              <Text style={{ fontSize: fontSize.xs, color: colors.accent, textDecorationLine: 'underline' }}>
                 {t.acc_source_harris}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => void onOpenUrl('https://en.wikipedia.org/wiki/Atwater_system')}>
-              <Text style={{ fontSize: fontSize.xs, color: palette.accent, textDecorationLine: 'underline' }}>
+              <Text style={{ fontSize: fontSize.xs, color: colors.accent, textDecorationLine: 'underline' }}>
                 {t.acc_atwater}
               </Text>
             </TouchableOpacity>

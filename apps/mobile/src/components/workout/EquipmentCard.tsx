@@ -5,7 +5,7 @@ import type { EquipmentKey, ProgramEquipmentFit } from '@lifeos/shared'
 import { GlassCard } from '../ui/GlassCard'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
 
 interface CardProps {
   equipment: EquipmentKey[] | null
@@ -34,8 +34,8 @@ export function EquipmentCard({ equipment, loaded, onEdit }: CardProps) {
   return (
     <GlassCard padding={spacing[4]} noShadow>
       <TouchableOpacity onPress={onEdit} disabled={!loaded} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: `${palette.workout}18`, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="construct-outline" size={18} color={palette.workout} />
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: `${colors.workout}18`, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="construct-outline" size={18} color={colors.workout} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.wk_my_equipment}</Text>
@@ -47,8 +47,8 @@ export function EquipmentCard({ equipment, loaded, onEdit }: CardProps) {
                 : t.wk_not_chosen}
           </Text>
         </View>
-        <View style={{ paddingHorizontal: spacing[3], paddingVertical: 7, borderRadius: radius.full, backgroundColor: `${palette.workout}18`, borderWidth: 1, borderColor: `${palette.workout}30` }}>
-          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.workout }}>{chosen ? t.wk_edit : t.wk_choose}</Text>
+        <View style={{ paddingHorizontal: spacing[3], paddingVertical: 7, borderRadius: radius.full, backgroundColor: `${colors.workout}18`, borderWidth: 1, borderColor: `${colors.workout}30` }}>
+          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.workout }}>{chosen ? t.wk_edit : t.wk_choose}</Text>
         </View>
       </TouchableOpacity>
     </GlassCard>
@@ -60,11 +60,12 @@ export function EquipmentCard({ equipment, loaded, onEdit }: CardProps) {
  * "tam salona uygun" demek bilgi vermiyor.
  */
 export function ProgramFitBadge({ fit }: { fit: ProgramEquipmentFit | null }) {
+  const { colors } = useTheme()
   const { t } = useLang()
   if (!fit || fit.total === 0) return null
   const unavailable = fit.total - fit.available
   const ok = unavailable === 0
-  const tint = ok ? palette.success : palette.warning
+  const tint = ok ? colors.success : colors.warning
   const label = ok
     ? t.wk_fits_yours
     : t.wk_lacks_n.replace('{n}', String(unavailable))

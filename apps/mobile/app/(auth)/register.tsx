@@ -11,7 +11,7 @@ import { useLang } from '@/src/contexts/LangContext'
 import { useUpgradeFlow } from '@/src/hooks/useUpgradeFlow'
 import { runPostSignupAfterConfirmation } from '@/src/auth/postSignup'
 import { hasSeenOnboarding } from '@/src/onboarding/storage'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 
 /**
  * Hesap oluşturma. Misafirde yükseltme (aynı kullanıcı, veriler yerinde), oturum yoksa önce misafir
@@ -104,7 +104,7 @@ export default function RegisterScreen() {
             <TouchableOpacity onPress={goSignIn} accessibilityRole="button" style={{ marginTop: spacing[2], minHeight: 44, justifyContent: 'center' }}>
               <Text style={{ textAlign: 'center', fontSize: fontSize.sm, color: colors.textMuted }}>
                 {t.acc_has_account}{' '}
-                <Text style={{ color: palette.accent, fontWeight: fontWeight.bold }}>{t.acc_login_link}</Text>
+                <Text style={{ color: colors.accent, fontWeight: fontWeight.bold }}>{t.acc_login_link}</Text>
               </Text>
             </TouchableOpacity>
           )}

@@ -5,7 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { toDateString } from '@lifeos/shared'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
 
 /**
  * Şerit üzerindeki yatay kaydırma haftayı değiştirir. Ana sekme kaydırmasından (30) erken
@@ -82,16 +82,16 @@ export function WeekStrip({ days, selectedDate, today, hasBlocks, onSelect, onSh
             accessibilityRole="button" accessibilityState={{ selected }}>
             <View style={{
               marginHorizontal: 1, minHeight: MIN_TOUCH, paddingVertical: spacing[2], borderRadius: radius.lg, alignItems: 'center', gap: 2,
-              backgroundColor: selected ? palette.accent : 'transparent',
-              borderWidth: isToday && !selected ? 1 : 0, borderColor: `${palette.accent}66`,
+              backgroundColor: selected ? colors.tint.plan : 'transparent',
+              borderWidth: isToday && !selected ? 1 : 0, borderColor: `${colors.domain.plan}66`,
             }}>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: selected ? 'rgba(255,255,255,0.85)' : colors.textSubtle }}>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: selected ? colors.domain.plan : colors.textSubtle }}>
                 {names[day.getDay()]}
               </Text>
-              <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: selected ? '#fff' : isToday ? palette.accent : colors.textPrimary }}>
+              <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: selected || isToday ? colors.domain.plan : colors.textPrimary }}>
                 {day.getDate()}
               </Text>
-              <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: hasBlocks(date) ? (selected ? '#fff' : palette.accent) : 'transparent' }} />
+              <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: hasBlocks(date) ? colors.domain.plan : 'transparent' }} />
             </View>
           </TouchableOpacity>
         )

@@ -9,7 +9,7 @@ import { CollapsibleTitle } from '@/src/components/planning/CollapsibleTitle'
 import { RoutineSheet, WEEKDAY_ORDER } from '@/src/components/planning/RoutineSheet'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 import { dayPartKey } from '@/src/planning/dayPart'
 
 interface Props {
@@ -92,7 +92,7 @@ export function WeeklyRoutines({ userId, blockColors, onChanged }: Props) {
       ) : (
         <View>
           {active.map((r, i) => {
-            const color = r.kind === 'habit' ? palette.accent : (r.color ?? blockColors[r.block_type] ?? palette.accent)
+            const color = r.kind === 'habit' ? colors.domain.plan : (r.color ?? blockColors[r.block_type] ?? colors.domain.plan)
             return (
               <TouchableOpacity key={r.id} onPress={() => open(r)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3], borderTopWidth: i === 0 ? 0 : 1, borderTopColor: colors.border }}>

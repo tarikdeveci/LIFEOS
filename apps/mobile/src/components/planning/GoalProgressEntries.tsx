@@ -4,7 +4,7 @@ import { useGoalStore, type Goal } from '@lifeos/shared'
 import { useLang } from '@/src/contexts/LangContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { supabase } from '@/src/lib/supabase'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 
 interface GoalProgressEntriesProps { goal: Goal; userId: string }
 
@@ -46,7 +46,7 @@ export function GoalProgressEntries({ goal, userId }: GoalProgressEntriesProps) 
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={t.goal_log_progress}
           accessibilityState={{ expanded: draft.open }} hitSlop={8}
           onPress={() => setDraft((d) => ({ ...d, open: !d.open }))}>
-          <Text style={{ color: palette.accent, fontSize: fontSize.xs }}>+ {t.goal_log_progress}</Text>
+          <Text style={{ color: colors.domain.plan, fontSize: fontSize.xs }}>+ {t.goal_log_progress}</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: draft.expanded }} hitSlop={8}
           onPress={() => setDraft((d) => ({ ...d, expanded: !d.expanded }))}>
@@ -62,7 +62,7 @@ export function GoalProgressEntries({ goal, userId }: GoalProgressEntriesProps) 
           <Text style={{ color: colors.textMuted, fontSize: fontSize.xs }}>{goal.unit}</Text>
           <TouchableOpacity accessibilityRole="button" disabled={busy !== null || !valid} onPress={() => void save()}
             style={{ padding: spacing[2], opacity: busy !== null || !valid ? 0.4 : 1 }}>
-            <Text style={{ color: palette.accent }}>{t.goal_progress_save}</Text>
+            <Text style={{ color: colors.domain.plan }}>{t.goal_progress_save}</Text>
           </TouchableOpacity>
           {/* iOS sayı klavyesinde kapatma tuşu yok: kaydet klavyenin üstünde de dursun */}
           {Platform.OS === 'ios' && (
@@ -72,15 +72,15 @@ export function GoalProgressEntries({ goal, userId }: GoalProgressEntriesProps) 
                   <Text style={{ color: colors.textMuted, fontSize: fontSize.base }}>{t.cancel}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity accessibilityRole="button" hitSlop={8} disabled={busy !== null || !valid} onPress={() => void save()}>
-                  <Text style={{ color: palette.accent, fontSize: fontSize.base, fontWeight: fontWeight.semibold, opacity: busy !== null || !valid ? 0.4 : 1 }}>{t.goal_progress_save}</Text>
+                  <Text style={{ color: colors.domain.plan, fontSize: fontSize.base, fontWeight: fontWeight.semibold, opacity: busy !== null || !valid ? 0.4 : 1 }}>{t.goal_progress_save}</Text>
                 </TouchableOpacity>
               </View>
             </InputAccessoryView>
           )}
         </View>
       )}
-      {busy !== null && <ActivityIndicator size="small" color={palette.accent} />}
-      {error && <Text accessibilityRole="alert" style={{ color: palette.danger, fontSize: fontSize.xs }}>{error}</Text>}
+      {busy !== null && <ActivityIndicator size="small" color={colors.domain.plan} />}
+      {error && <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: fontSize.xs }}>{error}</Text>}
       {draft.expanded && (
         <View style={{ gap: spacing[2] }}>
           {recent.length === 0 && <Text style={{ color: colors.textMuted, fontSize: fontSize.xs }}>{t.goal_progress_empty}</Text>}
@@ -90,7 +90,7 @@ export function GoalProgressEntries({ goal, userId }: GoalProgressEntriesProps) 
               <TouchableOpacity accessibilityRole="button" disabled={busy !== null || entry.id.startsWith('pending-')}
                 accessibilityLabel={`${t.goal_progress_remove}: ${entry.entry_date}, ${entry.amount} ${goal.unit ?? ''}`}
                 onPress={() => void remove(entry.id)} hitSlop={8}>
-                <Text style={{ color: palette.danger, fontSize: fontSize.xs }}>{t.goal_progress_remove}</Text>
+                <Text style={{ color: colors.danger, fontSize: fontSize.xs }}>{t.goal_progress_remove}</Text>
               </TouchableOpacity>
             </View>
           ))}

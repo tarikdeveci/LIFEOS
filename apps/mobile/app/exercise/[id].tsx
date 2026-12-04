@@ -15,7 +15,7 @@ import { Button } from '@/src/components/ui/Button'
 import { categoryLabel, exerciseName, missingLabel, muscleGroupName } from '@/src/components/workout/labels'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 
 // Görseli olmayan hareketlerde (yüzme, yoga, dans) fotoğraf yerine kategori ikonu.
 const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -58,11 +58,11 @@ export default function ExerciseDetailScreen() {
             <>
               <Text style={{ color: colors.textSubtle, textAlign: 'center' }}>{t.wk_err_load_library}</Text>
               <TouchableOpacity onPress={() => void fetchLibrary(supabase, { force: true })} accessibilityRole="button" hitSlop={8}>
-                <Text style={{ color: palette.accent, fontWeight: fontWeight.medium }}>{t.retry}</Text>
+                <Text style={{ color: colors.accent, fontWeight: fontWeight.medium }}>{t.retry}</Text>
               </TouchableOpacity>
             </>
           ) : libraryLoading || exercises.length === 0
-            ? <ActivityIndicator color={palette.accent} />
+            ? <ActivityIndicator color={colors.accent} />
             : <Text style={{ color: colors.textSubtle }}>{t.wk_detail_not_found}</Text>}
         </View>
       </ScreenBackground>
@@ -87,8 +87,8 @@ export default function ExerciseDetailScreen() {
           startUri={exercise.image_start_url}
           style={{ width: '100%', aspectRatio: exercise.image_start_url ? 2 : 3 / 2, borderRadius: radius.lg }}
           fallback={(
-            <View style={{ height: 120, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: `${palette.accent}10`, borderWidth: 1, borderColor: `${palette.accent}20` }}>
-              <Ionicons name={CATEGORY_ICONS[exercise.category] ?? 'fitness-outline'} size={48} color={palette.accent} />
+            <View style={{ height: 120, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.accent}10`, borderWidth: 1, borderColor: `${colors.accent}20` }}>
+              <Ionicons name={CATEGORY_ICONS[exercise.category] ?? 'fitness-outline'} size={48} color={colors.accent} />
             </View>
           )}
         />
@@ -119,7 +119,7 @@ export default function ExerciseDetailScreen() {
                 : exercise.equipment.map((key) => equipmentLabel(key, lang)).join(', ')}
             </Text>
             {missing && (
-              <Text style={{ fontSize: fontSize.sm, color: palette.warning, marginTop: spacing[2] }}>{missing}</Text>
+              <Text style={{ fontSize: fontSize.sm, color: colors.warning, marginTop: spacing[2] }}>{missing}</Text>
             )}
           </GlassCard>
         )}

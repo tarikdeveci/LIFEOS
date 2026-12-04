@@ -30,7 +30,7 @@ import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
 import { useOnAppActive } from '@/src/hooks/useOnAppActive'
 import { requestOrOpenSettings } from '@/src/utils/permissions'
 import { registerForPushNotificationsAsync } from '@/src/notifications/setup'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
 
 /**
  * Bildirim ayarları.
@@ -60,7 +60,7 @@ function ToggleRow({ icon, title, subtitle, value, onValueChange }: ToggleRowPro
   const { colors } = useTheme()
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-      <Ionicons name={icon as never} size={18} color={palette.accent} />
+      <Ionicons name={icon as never} size={18} color={colors.accent} />
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textPrimary }}>
           {title}
@@ -71,8 +71,8 @@ function ToggleRow({ icon, title, subtitle, value, onValueChange }: ToggleRowPro
         accessibilityLabel={title}
         value={value}
         onValueChange={onValueChange}
-        trackColor={{ false: colors.glassBorder, true: `${palette.accent}80` }}
-        thumbColor={value ? palette.accent : colors.textSubtle}
+        trackColor={{ false: colors.glassBorder, true: `${colors.accent}80` }}
+        thumbColor={value ? colors.accent : colors.textSubtle}
       />
     </View>
   )
@@ -260,7 +260,7 @@ export default function NotificationSettingsScreen() {
     return (
       <ScreenBackground>
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator size="large" color={palette.accent} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenBackground>
     )
@@ -276,7 +276,7 @@ export default function NotificationSettingsScreen() {
         <View style={{ flex: 1, paddingHorizontal: spacing[5], paddingTop: spacing[3] }}>
           <GlassCard>
             <View style={{ flexDirection: 'row', gap: spacing[3], alignItems: 'flex-start' }}>
-              <Ionicons name="cloud-offline-outline" size={20} color={palette.warning} />
+              <Ionicons name="cloud-offline-outline" size={20} color={colors.warning} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                   {tr ? 'Ayarlar yuklenemedi' : 'Settings could not be loaded'}
@@ -309,16 +309,16 @@ export default function NotificationSettingsScreen() {
       <ScreenHeader
         title={tr ? 'Bildirimler' : 'Notifications'}
         back
-        right={saving ? <ActivityIndicator size="small" color={palette.accent} /> : null}
+        right={saving ? <ActivityIndicator size="small" color={colors.accent} /> : null}
       />
       <ScrollView contentContainerStyle={{ paddingHorizontal: spacing[5], paddingTop: spacing[3], paddingBottom: bottomPadding }} showsVerticalScrollIndicator={false}>
         {/* Cihaz izni kapalıysa buradaki hiçbir ayar bildirim ürettirmez.
             Ayarları açık görüp bildirim alamamak en kafa karıştırıcı durum,
             o yüzden en üstte söylüyoruz. */}
         {osGranted === false && (
-          <GlassCard style={{ marginBottom: spacing[5], borderColor: `${palette.warning}60`, borderWidth: 1 }}>
+          <GlassCard style={{ marginBottom: spacing[5], borderColor: `${colors.warning}60`, borderWidth: 1 }}>
             <View style={{ flexDirection: 'row', gap: spacing[3], alignItems: 'flex-start' }}>
-              <Ionicons name="alert-circle-outline" size={20} color={palette.warning} />
+              <Ionicons name="alert-circle-outline" size={20} color={colors.warning} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                   {tr ? 'Cihaz bildirim izni kapalı' : 'Device notifications are off'}
@@ -437,15 +437,15 @@ export default function NotificationSettingsScreen() {
                     paddingVertical: spacing[2],
                     borderRadius: radius.md,
                     borderWidth: 1,
-                    borderColor: active ? palette.accent : colors.glassBorder,
-                    backgroundColor: active ? `${palette.accent}22` : 'transparent',
+                    borderColor: active ? colors.accent : colors.glassBorder,
+                    backgroundColor: active ? `${colors.accent}22` : 'transparent',
                   }}
                 >
                   <Text
                     style={{
                       fontSize: fontSize.sm,
                       fontWeight: active ? fontWeight.semibold : fontWeight.medium,
-                      color: active ? palette.accent : colors.textSecondary,
+                      color: active ? colors.accent : colors.textSecondary,
                     }}
                   >
                     {minutes} {tr ? 'dk' : 'min'}

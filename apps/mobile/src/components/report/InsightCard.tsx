@@ -4,7 +4,7 @@ import { Button } from '@/src/components/ui/Button'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { Reveal } from './motion'
 
 interface Props {
@@ -24,9 +24,9 @@ interface Props {
  * üstüne yorum ister. Pro olmayan kullanıcıya uygulamanın mevcut Pro yönlendirmesi açılır.
  */
 export function InsightCard({ isAi, isPro, checking, loading, error, onAsk }: Props) {
-  const { colors, isDark } = useTheme()
+  const { colors } = useTheme()
   const { t } = useLang()
-  const accent = isDark ? palette.accent2 : palette.accent
+  const accent = colors.accent
 
   if (isAi) {
     return (

@@ -43,7 +43,7 @@ import { useKeyboardScrollIntoView } from '@/src/hooks/useKeyboardScrollIntoView
 import { useProGate } from '@/src/hooks/useProGate'
 import { useAiHint } from '@/src/hooks/useAiHint'
 import { AiHint } from '@/src/components/ai/AiHint'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '@/src/theme/tokens'
 
 /** ai-suggest'in beslenme koçundan dönen aksiyon. */
 interface CoachAction { action: 'log_meal'; meal_type: MealType; text: string }
@@ -667,11 +667,11 @@ export default function NutritionScreen() {
         title={t.nutr_title}
         right={
           <>
-            <TouchableOpacity onPress={() => { if (requirePro('nutrition_chat')) setShowChat(true) }} disabled={isCheckingPro} accessibilityRole="button" accessibilityLabel={t.nut_chat_a11y} hitSlop={2} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: `${palette.accent}18`, borderWidth: 1, borderColor: `${palette.accent}30`, alignItems: 'center', justifyContent: 'center', opacity: isPro ? 1 : 0.55 }}>
-              <Ionicons name={isPro ? 'sparkles-outline' : 'lock-closed-outline'} size={18} color={palette.accent} />
+            <TouchableOpacity onPress={() => { if (requirePro('nutrition_chat')) setShowChat(true) }} disabled={isCheckingPro} accessibilityRole="button" accessibilityLabel={t.nut_chat_a11y} hitSlop={2} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: `${colors.domain.nutrition}18`, borderWidth: 1, borderColor: `${colors.domain.nutrition}30`, alignItems: 'center', justifyContent: 'center', opacity: isPro ? 1 : 0.55 }}>
+              <Ionicons name={isPro ? 'sparkles-outline' : 'lock-closed-outline'} size={18} color={colors.domain.nutrition} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setShowAdd(true)} accessibilityRole="button" accessibilityLabel={t.nut_add_meal_title} hitSlop={2} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: palette.meal, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="add" size={22} color="#fff" />
+            <TouchableOpacity onPress={() => setShowAdd(true)} accessibilityRole="button" accessibilityLabel={t.nut_add_meal_title} hitSlop={2} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="add" size={22} color={colors.onInk} />
             </TouchableOpacity>
           </>
         }
@@ -680,7 +680,7 @@ export default function NutritionScreen() {
         ref={scrollRef}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: spacing[5], paddingBottom: bottomPadding }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={palette.accent} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.domain.nutrition} />}
         showsVerticalScrollIndicator={false}
       >
         {mealHint.visible && (
@@ -694,12 +694,12 @@ export default function NutritionScreen() {
           {/* 2x2 macro grid */}
           <View style={{ gap: spacing[2], marginBottom: spacing[4] }}>
             <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-              <StatCard label={t.nutr_calories} value={`${totalCal}`} color={palette.warning} />
-              <StatCard label={t.nutr_protein} value={`${Math.round(totalProt)}g`} color={palette.info} />
+              <StatCard label={t.nutr_calories} value={`${totalCal}`} color={colors.domain.nutrition} />
+              <StatCard label={t.nutr_protein} value={`${Math.round(totalProt)}g`} color={colors.domain.nutrition} />
             </View>
             <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-              <StatCard label={t.nutr_carbs} value={`${Math.round(totalCarbs)}g`} color={palette.success} />
-              <StatCard label={t.nutr_fat} value={`${Math.round(totalFat)}g`} color={palette.danger} />
+              <StatCard label={t.nutr_carbs} value={`${Math.round(totalCarbs)}g`} color={colors.domain.nutrition} />
+              <StatCard label={t.nutr_fat} value={`${Math.round(totalFat)}g`} color={colors.domain.nutrition} />
             </View>
           </View>
 
@@ -707,19 +707,19 @@ export default function NutritionScreen() {
           {target ? (
             <View style={{ gap: spacing[3] }}>
               {(target.calories ?? 0) > 0 && (
-                <ProgressBar label={t.nutr_calories} value={totalCal} target={target.calories} unit=" kcal" color={palette.warning} />
+                <ProgressBar label={t.nutr_calories} value={totalCal} target={target.calories} unit=" kcal" color={colors.domain.nutrition} />
               )}
               {(target.protein ?? 0) > 0 && (
-                <ProgressBar label={t.nutr_protein} value={totalProt} target={target.protein} color={palette.info} />
+                <ProgressBar label={t.nutr_protein} value={totalProt} target={target.protein} color={colors.domain.nutrition} />
               )}
               {(target.carbs ?? 0) > 0 && (
-                <ProgressBar label={t.nutr_carbs} value={totalCarbs} target={target.carbs} color={palette.success} />
+                <ProgressBar label={t.nutr_carbs} value={totalCarbs} target={target.carbs} color={colors.domain.nutrition} />
               )}
               {(target.fat ?? 0) > 0 && (
-                <ProgressBar label={t.nutr_fat} value={totalFat} target={target.fat} color={palette.danger} />
+                <ProgressBar label={t.nutr_fat} value={totalFat} target={target.fat} color={colors.domain.nutrition} />
               )}
               {(target.fiber ?? 0) > 0 && (
-                <ProgressBar label={t.nutr_fiber} value={totalFiber} target={target.fiber} color="#10B981" />
+                <ProgressBar label={t.nutr_fiber} value={totalFiber} target={target.fiber} color={colors.domain.nutrition} />
               )}
             </View>
           ) : (
@@ -796,8 +796,8 @@ export default function NutritionScreen() {
             <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textMuted, marginBottom: spacing[2] }}>{t.nutr_meal_type}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
               {MEAL_TYPES.map(({ key, label }) => (
-                <TouchableOpacity key={key} onPress={() => setMealType(key)} style={{ paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: 10, backgroundColor: mealType === key ? palette.accent : colors.glassInner, borderWidth: 1, borderColor: mealType === key ? palette.accent : colors.border }}>
-                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: mealType === key ? '#fff' : colors.textMuted }}>{label}</Text>
+                <TouchableOpacity key={key} onPress={() => setMealType(key)} style={{ paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: 10, backgroundColor: mealType === key ? tintOf(colors, colors.domain.nutrition) : colors.glassInner, borderWidth: 1, borderColor: mealType === key ? tintOf(colors, colors.domain.nutrition) : colors.border }}>
+                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: mealType === key ? colors.domain.nutrition : colors.textMuted }}>{label}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -814,10 +814,10 @@ export default function NutritionScreen() {
               <TouchableOpacity
                 key={key}
                 onPress={() => setAddMode(key)}
-                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, borderRadius: radius.md, backgroundColor: addMode === key ? palette.accent : 'transparent' }}
+                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, borderRadius: radius.md, backgroundColor: addMode === key ? tintOf(colors, colors.domain.nutrition) : 'transparent' }}
               >
-                <Ionicons name={icon} size={15} color={addMode === key ? '#fff' : colors.textMuted} />
-                <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: addMode === key ? '#fff' : colors.textMuted }}>{label}</Text>
+                <Ionicons name={icon} size={15} color={addMode === key ? colors.domain.nutrition : colors.textMuted} />
+                <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: addMode === key ? colors.domain.nutrition : colors.textMuted }}>{label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -838,7 +838,7 @@ export default function NutritionScreen() {
               {/* Sonuç geldikten sonra da görünür kalır: çözümleme yanlışsa
                   kullanıcı metni düzeltip tekrar çalıştırabilmeli. Buton
                   gizlendiğinde tek çıkış yolu modalı kapatmaktı. */}
-              <Button
+              <Button tone="nutrition"
                 label={parsing ? t.nutr_analyzing : parsedItems ? t.nut_recalc : t.nut_calc}
                 onPress={handleParse}
                 loading={parsing}
@@ -886,7 +886,7 @@ export default function NutritionScreen() {
           {parsedItems && (
             <View style={{ gap: spacing[2] }}>
               {aiDegraded && (
-                <View style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: 'rgba(245,158,11,0.12)' }}>
+                <View style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: `${colors.warning}1F` }}>
                   <Text style={{ fontSize: fontSize.xs, color: colors.textSecondary, lineHeight: 18 }}>
                     {aiDegraded === 'budget'
                       ? t.nut_ai_budget
@@ -917,17 +917,17 @@ export default function NutritionScreen() {
                   {item.disposition === 'confirm' && !itemApprovals[i] && (
                     <TouchableOpacity
                       onPress={() => setItemApprovals((approvals) => approvals.map((approved, index) => index === i ? true : approved))}
-                      style={{ alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: 8, backgroundColor: palette.accent }}
+                      style={{ alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: 8, backgroundColor: colors.tint.nutrition }}
                     >
-                      <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: '#fff' }}>{t.nut_approve_match}</Text>
+                      <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.domain.nutrition }}>{t.nut_approve_match}</Text>
                     </TouchableOpacity>
                   )}
                   {item.disposition === 'confirm' && itemApprovals[i] && (
-                    <Text style={{ marginTop: 4, fontSize: fontSize.xs, color: palette.success }}>{t.nut_approved}</Text>
+                    <Text style={{ marginTop: 4, fontSize: fontSize.xs, color: colors.success }}>{t.nut_approved}</Text>
                   )}
 
                   {feedbackSent[i] ? (
-                    <Text style={{ marginTop: 6, fontSize: fontSize.xs, color: palette.success }}>
+                    <Text style={{ marginTop: 6, fontSize: fontSize.xs, color: colors.success }}>
                       {t.nut_reported}
                     </Text>
                   ) : feedbackFor === i ? (
@@ -941,9 +941,9 @@ export default function NutritionScreen() {
                         <TouchableOpacity
                           key={kind}
                           onPress={() => void sendItemFeedback(i, item, kind)}
-                          style={{ paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(99,102,241,0.10)', borderWidth: 1, borderColor: colors.border }}
+                          style={{ paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: 999, backgroundColor: `${colors.domain.nutrition}1A`, borderWidth: 1, borderColor: colors.border }}
                         >
-                          <Text style={{ fontSize: fontSize.xs, color: palette.accent, fontWeight: fontWeight.medium }}>{label}</Text>
+                          <Text style={{ fontSize: fontSize.xs, color: colors.domain.nutrition, fontWeight: fontWeight.medium }}>{label}</Text>
                         </TouchableOpacity>
                       ))}
                       <TouchableOpacity onPress={() => setFeedbackFor(null)} style={{ paddingHorizontal: spacing[2], paddingVertical: 6 }}>
@@ -966,7 +966,7 @@ export default function NutritionScreen() {
                   {parsedQuestions.map((question, questionIndex) => {
                     const key = questionKey(question)
                     return (
-                      <View key={key} style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: 'rgba(99,102,241,0.08)', borderWidth: 1, borderColor: colors.border, gap: spacing[2] }}>
+                      <View key={key} style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: `${colors.domain.nutrition}14`, borderWidth: 1, borderColor: colors.border, gap: spacing[2] }}>
                         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary }}>
                           {question.kind === 'amount'
                             ? t.nut_how_many_grams.replace('{raw}', question.raw).replace('{food}', String(question.food_label ?? question.phrase))
@@ -1000,9 +1000,9 @@ export default function NutritionScreen() {
                             />
                             <TouchableOpacity
                               onPress={() => void handleQuestionAmount(questionIndex, question)}
-                              style={{ paddingHorizontal: spacing[4], paddingVertical: 11, borderRadius: 10, backgroundColor: palette.accent }}
+                              style={{ paddingHorizontal: spacing[4], paddingVertical: 11, borderRadius: 10, backgroundColor: colors.ink }}
                             >
-                              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: '#fff' }}>{t.nut_add_btn}</Text>
+                              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.onInk }}>{t.nut_add_btn}</Text>
                             </TouchableOpacity>
                           </View>
                         )}
@@ -1018,7 +1018,7 @@ export default function NutritionScreen() {
 
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: spacing[2] }}>
                 <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{t.nutr_total}</Text>
-                <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: palette.warning }}>
+                <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.warning }}>
                   {parsedItems.reduce((s, i) => s + i.calories, 0)} kcal
                 </Text>
               </View>
@@ -1057,7 +1057,7 @@ export default function NutritionScreen() {
 
                   <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{recipePreview}</Text>
 
-                  <Button
+                  <Button tone="nutrition"
                     label={savingRecipe ? t.nut_saving_recipe : t.nut_save_recipe}
                     onPress={() => void handleSaveRecipe()}
                     loading={savingRecipe}
@@ -1070,8 +1070,8 @@ export default function NutritionScreen() {
                   onPress={() => setShowSaveRecipe(true)}
                   style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: spacing[2] }}
                 >
-                  <Ionicons name="bookmark-outline" size={14} color={palette.accent} />
-                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.accent }}>
+                  <Ionicons name="bookmark-outline" size={14} color={colors.domain.nutrition} />
+                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.domain.nutrition }}>
                     {t.nut_save_as_my_food_btn}
                   </Text>
                 </TouchableOpacity>
@@ -1079,7 +1079,7 @@ export default function NutritionScreen() {
             </View>
           )}
 
-          <Button
+          <Button tone="nutrition"
             label={adding ? t.nutr_saving : t.nutr_save}
             onPress={handleAddMeal}
             loading={adding}
@@ -1094,7 +1094,7 @@ export default function NutritionScreen() {
         visible={showChat}
         onClose={() => setShowChat(false)}
         title={t.nut_coach_title}
-        accent={palette.accent}
+        accent={colors.domain.nutrition}
         messages={chatMsgs}
         loading={chatLoading}
         input={chatInput}
@@ -1132,7 +1132,7 @@ export default function NutritionScreen() {
             style={{ minHeight: 80, textAlignVertical: 'top' }}
           />
 
-          <Button
+          <Button tone="nutrition"
             label={editLoading ? t.nut_recalc_loading : t.nut_recalc}
             onPress={() => void handleReparseEditMeal()}
             loading={editLoading}
@@ -1150,7 +1150,7 @@ export default function NutritionScreen() {
                     unit={item.unit}
                     onCommit={(amount) => updateEditItemAmount(index, amount)}
                   />
-                  <Text style={{ fontSize: fontSize.sm, color: palette.warning }}>{Math.round(item.calories)} kcal</Text>
+                  <Text style={{ fontSize: fontSize.sm, color: colors.warning }}>{Math.round(item.calories)} kcal</Text>
                 </View>
                 {item.calories_min !== undefined && item.calories_max !== undefined && (
                   <Text style={{ marginTop: 4, fontSize: fontSize.xs, color: colors.textSubtle }}>
@@ -1160,16 +1160,16 @@ export default function NutritionScreen() {
                 {item.disposition === 'confirm' && !editApprovals[index] && (
                   <TouchableOpacity
                     onPress={() => setEditApprovals((approvals) => approvals.map((approved, approvalIndex) => approvalIndex === index ? true : approved))}
-                    style={{ alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: 8, backgroundColor: palette.accent }}
+                    style={{ alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: 8, backgroundColor: colors.tint.nutrition }}
                   >
-                    <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: '#fff' }}>{t.nut_approve_match}</Text>
+                    <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.domain.nutrition }}>{t.nut_approve_match}</Text>
                   </TouchableOpacity>
                 )}
               </View>
             ))}
           </View>
 
-          <Button
+          <Button tone="nutrition"
             label={editLoading ? t.nut_save_changes_loading : t.nut_save_changes}
             onPress={() => void handleSaveMealEdit()}
             loading={editLoading}
@@ -1259,13 +1259,13 @@ function FoodChoiceRow({ food, onPress }: { food: FoodSearchResult; onPress: () 
             {food.kcal_per_100g} kcal / 100 g
           </Text>
           {isCorpus && (
-            <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.full, backgroundColor: `${palette.warning}1F` }}>
-              <Text style={{ fontSize: 10, fontWeight: fontWeight.bold, color: palette.warning }}>USDA</Text>
+            <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.full, backgroundColor: `${colors.warning}1F` }}>
+              <Text style={{ fontSize: 10, fontWeight: fontWeight.bold, color: colors.warning }}>USDA</Text>
             </View>
           )}
         </View>
       </View>
-      <Ionicons name="add-circle-outline" size={22} color={palette.meal} />
+      <Ionicons name="add-circle-outline" size={22} color={colors.meal} />
     </TouchableOpacity>
   )
 }

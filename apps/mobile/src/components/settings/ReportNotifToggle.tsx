@@ -4,7 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { supabase } from '@/src/lib/supabase'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 
 interface Props { userId: string }
 
@@ -51,7 +51,7 @@ export function ReportNotifToggle({ userId }: Props) {
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], marginTop: spacing[4], paddingTop: spacing[4], borderTopWidth: 1, borderTopColor: colors.glassBorder }}>
-      <Ionicons name="document-text-outline" size={18} color={palette.accent} />
+      <Ionicons name="document-text-outline" size={18} color={colors.accent} />
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{t.report_notif_title}</Text>
         <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{t.report_notif_sub}</Text>
@@ -60,8 +60,8 @@ export function ReportNotifToggle({ userId }: Props) {
         accessibilityLabel={t.report_notif_title}
         value={enabled}
         onValueChange={(next) => void change(next)}
-        trackColor={{ false: colors.glassBorder, true: `${palette.accent}80` }}
-        thumbColor={enabled ? palette.accent : colors.textSubtle}
+        trackColor={{ false: colors.glassBorder, true: `${colors.accent}80` }}
+        thumbColor={enabled ? colors.accent : colors.textSubtle}
       />
     </View>
   )

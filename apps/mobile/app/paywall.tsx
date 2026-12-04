@@ -16,7 +16,7 @@ import { aiBenefitKey, shouldShowFreeLeft } from '@/src/ai/benefit'
 import { supabase } from '@/src/lib/supabase'
 import { track } from '@lifeos/shared/supabase'
 import { fetchProPlans, purchasePlan, restorePurchases, type ProPeriod, type ProPlan, type TrialOffer } from '@/src/utils/purchases'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { useGoBack } from '@/src/navigation/useGoBack'
 import { PRIVACY_URL, SALES_TERMS_URL } from '@/src/lib/legal'
 
@@ -187,8 +187,8 @@ export default function PaywallScreen() {
 
       <ScrollView contentContainerStyle={{ padding: spacing[5], paddingBottom: spacing[10] }} showsVerticalScrollIndicator={false}>
         <View style={{ alignItems: 'center', marginBottom: spacing[6] }}>
-          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: `${palette.accent}18`, borderWidth: 1.5, borderColor: `${palette.accent}35`, alignItems: 'center', justifyContent: 'center', marginBottom: spacing[4] }}>
-            <Ionicons name="sparkles" size={30} color={palette.accent} />
+          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: `${colors.accent}18`, borderWidth: 1.5, borderColor: `${colors.accent}35`, alignItems: 'center', justifyContent: 'center', marginBottom: spacing[4] }}>
+            <Ionicons name="sparkles" size={30} color={colors.accent} />
           </View>
           <Text style={{ fontSize: fontSize['3xl'], fontWeight: fontWeight.bold, color: colors.textPrimary, textAlign: 'center' }}>
             LifeOS Pro
@@ -199,12 +199,12 @@ export default function PaywallScreen() {
               : (tr ? 'AI destekli beslenme, planlama ve antrenman özelliklerinin tamamı' : 'Every AI-powered nutrition, planning and workout feature')}
           </Text>
           {source !== 'free_limit' && shouldShowFreeLeft(subscription.isPro, freeLeftCount) && (
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent, textAlign: 'center', marginTop: spacing[3] }}>
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.accent, textAlign: 'center', marginTop: spacing[3] }}>
               {t.paywall_free_left.replace('{n}', String(freeLeftCount))}
             </Text>
           )}
           {source === 'free_limit' && (
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent, textAlign: 'center', marginTop: spacing[3] }}>
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.accent, textAlign: 'center', marginTop: spacing[3] }}>
               {tr ? '3 ücretsiz AI planlama hakkını kullandın.' : "You've used your 3 free AI planning requests."}
             </Text>
           )}
@@ -216,7 +216,7 @@ export default function PaywallScreen() {
               key={benefit.icon}
               style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3], borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.border }}
             >
-              <Ionicons name={benefit.icon} size={20} color={palette.accent} />
+              <Ionicons name={benefit.icon} size={20} color={colors.accent} />
               <Text style={{ flex: 1, fontSize: fontSize.base, color: colors.textSecondary }}>
                 {tr ? benefit.tr : benefit.en}
               </Text>
@@ -227,7 +227,7 @@ export default function PaywallScreen() {
         {subscription.isPro ? (
           <GlassCard style={{ marginBottom: spacing[5] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-              <Ionicons name="checkmark-circle" size={24} color={palette.success} />
+              <Ionicons name="checkmark-circle" size={24} color={colors.success} />
               <Text style={{ flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                 {tr ? 'Pro üyeliğin zaten aktif' : 'Your Pro membership is already active'}
               </Text>
@@ -235,7 +235,7 @@ export default function PaywallScreen() {
           </GlassCard>
         ) : plans === null ? (
           <View style={{ paddingVertical: spacing[8], alignItems: 'center' }}>
-            <ActivityIndicator color={palette.accent} />
+            <ActivityIndicator color={colors.accent} />
           </View>
         ) : plans.length === 0 ? (
           <GlassCard style={{ marginBottom: spacing[5] }}>
@@ -265,27 +265,27 @@ export default function PaywallScreen() {
                     padding: spacing[4],
                     borderRadius: radius.xl,
                     borderWidth: 1.5,
-                    borderColor: active ? palette.accent : colors.border,
-                    backgroundColor: active ? `${palette.accent}12` : (isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.55)'),
+                    borderColor: active ? colors.accent : colors.border,
+                    backgroundColor: active ? `${colors.accent}12` : (isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.55)'),
                   }}
                 >
                   <Ionicons
                     name={active ? 'radio-button-on' : 'radio-button-off'}
                     size={22}
-                    color={active ? palette.accent : colors.textSubtle}
+                    color={active ? colors.accent : colors.textSubtle}
                   />
                   <View style={{ flex: 1 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
                       <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{title}</Text>
                       {plan.period === 'annual' && savingPercent !== null && (
-                        <View style={{ paddingHorizontal: spacing[2], paddingVertical: 3, borderRadius: radius.full, backgroundColor: `${palette.success}18`, borderWidth: 1, borderColor: `${palette.success}35` }}>
-                          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: palette.success }}>
+                        <View style={{ paddingHorizontal: spacing[2], paddingVertical: 3, borderRadius: radius.full, backgroundColor: `${colors.success}18`, borderWidth: 1, borderColor: `${colors.success}35` }}>
+                          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.success }}>
                             %{savingPercent} {tr ? 'tasarruf' : 'off'}
                           </Text>
                         </View>
                       )}
                     </View>
-                    <Text style={{ fontSize: fontSize.sm, color: planTrial ? palette.success : colors.textMuted, marginTop: 2 }}>
+                    <Text style={{ fontSize: fontSize.sm, color: planTrial ? colors.success : colors.textMuted, marginTop: 2 }}>
                       {planTrial
                         ? (tr ? `${planTrial} ücretsiz, sonra otomatik yenilenir` : `${planTrial} free, then auto-renews`)
                         : (tr ? 'Otomatik yenilenir, istediğin zaman iptal et' : 'Auto-renews, cancel anytime')}
@@ -353,17 +353,17 @@ export default function PaywallScreen() {
 
         <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: spacing[4] }}>
           <TouchableOpacity onPress={() => openLink(EULA_URL)}>
-            <Text style={{ fontSize: fontSize.xs, color: palette.accent, textDecorationLine: 'underline' }}>
+            <Text style={{ fontSize: fontSize.xs, color: colors.accent, textDecorationLine: 'underline' }}>
               {tr ? 'Kullanım Koşulları' : 'Terms of Use'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => openLink(PRIVACY_URL)}>
-            <Text style={{ fontSize: fontSize.xs, color: palette.accent, textDecorationLine: 'underline' }}>
+            <Text style={{ fontSize: fontSize.xs, color: colors.accent, textDecorationLine: 'underline' }}>
               {tr ? 'Gizlilik Politikası' : 'Privacy Policy'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => openLink(SALES_TERMS_URL)}>
-            <Text style={{ fontSize: fontSize.xs, color: palette.accent, textDecorationLine: 'underline' }}>
+            <Text style={{ fontSize: fontSize.xs, color: colors.accent, textDecorationLine: 'underline' }}>
               {tr ? 'Satış Sözleşmesi' : 'Sales Agreement'}
             </Text>
           </TouchableOpacity>

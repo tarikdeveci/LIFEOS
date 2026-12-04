@@ -10,7 +10,7 @@ import { ProgressionHint } from './ProgressionHint'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import { supabase } from '../../lib/supabase'
-import { palette, fontSize, fontWeight, spacing, radius, hitSlopFor } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, hitSlopFor } from '../../theme/tokens'
 
 interface Props {
   workout: Workout
@@ -183,7 +183,7 @@ export function LiveWorkout({ workout, userId, onAddSet, onFocusMuscle }: Props)
         onPress={() => setFocusId(group.exerciseId)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[2], borderBottomWidth: 1, borderBottomColor: colors.border, opacity: dim ? 0.55 : 1 }}
       >
-        <Ionicons name={dim ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={dim ? palette.success : colors.textSubtle} />
+        <Ionicons name={dim ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={dim ? colors.success : colors.textSubtle} />
         <Text style={{ flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary }} numberOfLines={1}>{nameOf(group.exercise)}</Text>
         <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>{summaryOf(group)}</Text>
       </TouchableOpacity>
@@ -196,12 +196,12 @@ export function LiveWorkout({ workout, userId, onAddSet, onFocusMuscle }: Props)
         {t.wk_live_progress.replace('{done}', String(doneCount)).replace('{total}', String(sets.length))}
       </Text>
       <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.glassInner, overflow: 'hidden', marginBottom: spacing[4] }}>
-        <View style={{ width: `${sets.length ? (doneCount / sets.length) * 100 : 0}%`, height: '100%', backgroundColor: palette.success }} />
+        <View style={{ width: `${sets.length ? (doneCount / sets.length) * 100 : 0}%`, height: '100%', backgroundColor: colors.success }} />
       </View>
 
       {focused ? (
-        <View style={{ padding: spacing[3], borderRadius: radius.lg, borderWidth: 1, borderColor: `${palette.workout}40`, backgroundColor: `${palette.workout}0D`, gap: spacing[2], marginBottom: spacing[4] }}>
-          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: palette.workout, letterSpacing: 0.5 }}>{t.wk_live_now.toLocaleUpperCase(lang)}</Text>
+        <View style={{ padding: spacing[3], borderRadius: radius.lg, borderWidth: 1, borderColor: `${colors.workout}40`, backgroundColor: `${colors.workout}0D`, gap: spacing[2], marginBottom: spacing[4] }}>
+          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.workout, letterSpacing: 0.5 }}>{t.wk_live_now.toLocaleUpperCase(lang)}</Text>
           <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{nameOf(focused.exercise)}</Text>
           <ExerciseImage uri={focused.exercise?.image_url} startUri={focused.exercise?.image_start_url} style={{ width: '100%', height: 160, borderRadius: radius.md }} />
 
@@ -216,7 +216,7 @@ export function LiveWorkout({ workout, userId, onAddSet, onFocusMuscle }: Props)
             return (
               <View key={set.id}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], opacity: set.completed ? 0.6 : 1 }}>
-                <Text style={{ width: 26, textAlign: 'center', fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: palette.workout }}>{set.set_number}</Text>
+                <Text style={{ width: 26, textAlign: 'center', fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.workout }}>{set.set_number}</Text>
                 <TextInput
                   value={set.completed ? String(set.weight_kg ?? '') : draft.weight}
                   onChangeText={(weight) => editDraft(focused, set, { weight })}
@@ -236,7 +236,7 @@ export function LiveWorkout({ workout, userId, onAddSet, onFocusMuscle }: Props)
                   style={inputStyle}
                 />
                 <TouchableOpacity onPress={() => void toggleSet(focused, set)} disabled={savingId !== null} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
-                  <Ionicons name={set.completed ? 'checkmark-circle' : 'checkmark-circle-outline'} size={32} color={set.completed ? palette.success : colors.textSubtle} />
+                  <Ionicons name={set.completed ? 'checkmark-circle' : 'checkmark-circle-outline'} size={32} color={set.completed ? colors.success : colors.textSubtle} />
                 </TouchableOpacity>
                 {/* Sol taraf dar kalır: hemen solundaki tamamla düğmesine taşarsa set yanlışlıkla silinir. */}
                 <TouchableOpacity
@@ -250,8 +250,8 @@ export function LiveWorkout({ workout, userId, onAddSet, onFocusMuscle }: Props)
               </View>
               {isRecord && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 26 + spacing[2], marginTop: 2 }}>
-                  <Ionicons name="trophy" size={12} color={palette.warning} />
-                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.warning }}>{t.wk_live_record}</Text>
+                  <Ionicons name="trophy" size={12} color={colors.warning} />
+                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.warning }}>{t.wk_live_record}</Text>
                 </View>
               )}
               </View>
@@ -260,16 +260,16 @@ export function LiveWorkout({ workout, userId, onAddSet, onFocusMuscle }: Props)
 
           {focused.exercise && (
             <TouchableOpacity onPress={() => onAddSet(focused.exercise!)} style={{ alignSelf: 'flex-start', paddingVertical: spacing[1] }}>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.workout }}>+ Set</Text>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>+ Set</Text>
             </TouchableOpacity>
           )}
-          {hintError && <Text accessibilityRole="alert" style={{ fontSize: fontSize.sm, color: palette.danger }}>{hintError}</Text>}
+          {hintError && <Text accessibilityRole="alert" style={{ fontSize: fontSize.sm, color: colors.danger }}>{hintError}</Text>}
           {focused.exercise && (
             <ProgressionHint exercise={focused.exercise} userId={userId} excludeWorkoutId={workout.id} onApply={(n, reps, kg) => void applyHint(focused, n, reps, kg)} />
           )}
         </View>
       ) : (
-        <Text style={{ fontSize: fontSize.sm, color: palette.success, textAlign: 'center', paddingVertical: spacing[3] }}>{t.wk_live_all_done}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.success, textAlign: 'center', paddingVertical: spacing[3] }}>{t.wk_live_all_done}</Text>
       )}
 
       {upcoming.length > 0 && (

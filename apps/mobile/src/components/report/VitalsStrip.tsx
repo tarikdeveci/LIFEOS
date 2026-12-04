@@ -4,7 +4,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import type { DayFacts } from '@lifeos/shared'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { Reveal, RiseText, clamp01, type Progress } from './motion'
 import { SectionTitle } from './ReportSections'
 import { fill, formatNumber, type Lang } from '@lifeos/shared'
@@ -31,9 +31,9 @@ interface TileProps {
 const STAGGER = 0.14
 
 function Tile({ progress, order, icon, label, value, unit, sub, ratio }: TileProps) {
-  const { colors, isDark } = useTheme()
+  const { colors } = useTheme()
   const { t } = useLang()
-  const accent = isDark ? palette.accent2 : palette.accent
+  const accent = colors.accent
   const from = 0.2 + order * STAGGER
   const bar = useAnimatedStyle(() => ({
     width: `${(ratio ?? 0) * clamp01((progress.value - from) / (1 - from)) * 100}%`,

@@ -6,7 +6,7 @@ import Animated, { useAnimatedProps } from 'react-native-reanimated'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 import { Reveal, clamp01, type Progress } from './motion'
 import type { PostponedRow } from '@lifeos/shared'
 
@@ -42,12 +42,12 @@ function CheckLine({ progress, text }: CheckLineProps) {
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] }}>
-      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: `${palette.success}1F` }}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.success}1F` }}>
         <Svg width={14} height={14} viewBox="0 0 14 14">
           <AnimatedPath
             d="M2.5 7.4 L5.6 10.4 L11.5 3.9"
             fill="none"
-            stroke={palette.success}
+            stroke={colors.success}
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -117,7 +117,7 @@ export function Postponed({ rows }: PostponedProps) {
 
 /** Yarın için tek öneri: raporun eyleme dönen tek cümlesi, bu yüzden kendi kartında. */
 export function Tomorrow({ text }: SentenceProps) {
-  const { colors, isDark } = useTheme()
+  const { colors } = useTheme()
   const { t } = useLang()
   if (text.trim() === '') return null
 
@@ -125,7 +125,7 @@ export function Tomorrow({ text }: SentenceProps) {
     <Reveal>
       <GlassCard padding={0}>
         <View style={{ flexDirection: 'row' }}>
-          <View style={{ width: 4, backgroundColor: isDark ? palette.accent2 : palette.accent }} />
+          <View style={{ width: 4, backgroundColor: colors.accent }} />
           <View style={{ flex: 1, padding: spacing[4], gap: spacing[2] }}>
             <SectionTitle label={t.report_sec_tomorrow} />
             <Text style={{ fontSize: fontSize.lg, lineHeight: 25, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{text}</Text>

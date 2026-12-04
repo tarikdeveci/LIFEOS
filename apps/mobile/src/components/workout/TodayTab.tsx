@@ -8,7 +8,7 @@ import { Input } from '../ui/Input'
 import { StatCard } from '../ui/StatCard'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '../../theme/tokens'
 import { ExerciseImage } from './ExerciseImage'
 import { LiveWorkout } from './LiveWorkout'
 import { StreakCard } from './StreakCard'
@@ -69,14 +69,14 @@ export function TodayTab({
       {!workout && loadError && (
         <GlassCard style={{ marginBottom: spacing[4], gap: spacing[3] }}>
           <Text accessibilityRole="alert" style={{ fontSize: fontSize.base, color: colors.textPrimary }}>{t.wkf_today_load_error}</Text>
-          <Button label={t.retry} onPress={onRetry} variant="secondary" fullWidth />
+          <Button tone="workout" label={t.retry} onPress={onRetry} variant="secondary" fullWidth />
         </GlassCard>
       )}
 
       {!workout && !loadError && loading && (
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <View style={{ alignItems: 'center', paddingVertical: spacing[4] }}>
-            <ActivityIndicator color={palette.workout} accessibilityLabel={t.wk_loading} />
+            <ActivityIndicator color={colors.workout} accessibilityLabel={t.wk_loading} />
           </View>
         </GlassCard>
       )}
@@ -85,8 +85,8 @@ export function TodayTab({
       {((!workout && !loadError && !loading) || emptyToday) && (
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], marginBottom: spacing[4] }}>
-            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: `${palette.workout}15`, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="barbell-outline" size={22} color={palette.workout} />
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: `${colors.workout}15`, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="barbell-outline" size={22} color={colors.workout} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
@@ -101,16 +101,16 @@ export function TodayTab({
           <TouchableOpacity
             onPress={nextProgramDay ? onStartNext : onStart}
             accessibilityRole="button"
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: radius.full, backgroundColor: palette.workout }}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 14, borderRadius: radius.full, backgroundColor: colors.ink }}
           >
-            <Ionicons name="play-circle-outline" size={20} color="#fff" />
-            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: '#fff' }} numberOfLines={1}>
+            <Ionicons name="play-circle-outline" size={20} color={colors.onInk} />
+            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.onInk }} numberOfLines={1}>
               {nextProgramDay ? t.ux_wk_start_day.replace('{day}', nextProgramDay.day) : t.work_start}
             </Text>
           </TouchableOpacity>
           {nextProgramDay && !workout && (
             <TouchableOpacity onPress={onStart} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: spacing[1] }}>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.workout }}>{t.ux_wk_empty_start}</Text>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>{t.ux_wk_empty_start}</Text>
             </TouchableOpacity>
           )}
         </GlassCard>
@@ -121,12 +121,12 @@ export function TodayTab({
           {/* Workout header */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[3] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], flex: 1 }}>
-              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: `${palette.workout}18`, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="barbell" size={20} color={palette.workout} />
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: `${colors.workout}18`, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="barbell" size={20} color={colors.workout} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }} numberOfLines={1}>{workout.name?.trim() || t.wk_workout}</Text>
-                <Text style={{ fontSize: fontSize.xs, color: workout.status === 'completed' ? palette.success : colors.textMuted }}>
+                <Text style={{ fontSize: fontSize.xs, color: workout.status === 'completed' ? colors.success : colors.textMuted }}>
                   {workout.status === 'completed'
                     ? `${t.work_completed} · ${t.wk_sets_n.replace('{n}', String(workout.workout_sets?.length ?? 0))}`
                     : t.wk_in_progress_sets.replace('{n}', String(workout.workout_sets?.length ?? 0))}
@@ -149,8 +149,8 @@ export function TodayTab({
                 </TouchableOpacity>
               )}
               {workout.status !== 'completed' && (
-                <TouchableOpacity onPress={onFinish} style={{ paddingHorizontal: spacing[3], paddingVertical: 7, borderRadius: radius.full, backgroundColor: `${palette.success}18`, borderWidth: 1, borderColor: `${palette.success}30` }}>
-                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.success }}>{t.work_finish}</Text>
+                <TouchableOpacity onPress={onFinish} style={{ paddingHorizontal: spacing[3], paddingVertical: 7, borderRadius: radius.full, backgroundColor: `${colors.success}18`, borderWidth: 1, borderColor: `${colors.success}30` }}>
+                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.success }}>{t.work_finish}</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity onPress={onDelete} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} style={{ paddingHorizontal: 10, paddingVertical: 7, borderRadius: radius.full, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
@@ -204,8 +204,8 @@ export function TodayTab({
                           {ex.is_bodyweight ? ` · ${t.wk_bodyweight}` : ''}
                         </Text>
                       </View>
-                      <View style={{ paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.full, backgroundColor: `${palette.workout}18`, borderWidth: 1, borderColor: `${palette.workout}30` }}>
-                        <Text style={{ fontSize: fontSize.xs, color: palette.workout, fontWeight: fontWeight.semibold }}>+ Set</Text>
+                      <View style={{ paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.full, backgroundColor: `${colors.workout}18`, borderWidth: 1, borderColor: `${colors.workout}30` }}>
+                        <Text style={{ fontSize: fontSize.xs, color: colors.workout, fontWeight: fontWeight.semibold }}>+ Set</Text>
                       </View>
                     </TouchableOpacity>
                   ))}
@@ -225,15 +225,15 @@ export function TodayTab({
       <StreakCard streak={streak} />
 
       <View style={{ flexDirection: 'row', gap: spacing[3], marginBottom: spacing[4] }}>
-        <StatCard label={t.work_this_week} value={weekCount} color={palette.workout} />
-        <StatCard label={t.work_today_sets} value={workout?.workout_sets?.length ?? 0} color={palette.accent} />
+        <StatCard label={t.work_this_week} value={weekCount} color={colors.workout} />
+        <StatCard label={t.work_today_sets} value={workout?.workout_sets?.length ?? 0} color={colors.workout} />
         <StatCard label={t.work_total} value={totalCount} />
       </View>
 
       <GlassCard style={{ marginBottom: spacing[4] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: `${palette.accent}18`, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name={isPro ? 'sparkles' : 'lock-closed-outline'} size={18} color={palette.accent} />
+          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: `${colors.workout}18`, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name={isPro ? 'sparkles' : 'lock-closed-outline'} size={18} color={colors.workout} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.coach_title}</Text>
@@ -244,9 +244,9 @@ export function TodayTab({
           <TouchableOpacity
             onPress={onOpenCoach}
             disabled={isCheckingPro}
-            style={{ paddingHorizontal: spacing[4], paddingVertical: spacing[2], borderRadius: radius.full, backgroundColor: `${palette.accent}18`, borderWidth: 1, borderColor: `${palette.accent}35`, opacity: isPro ? 1 : 0.6 }}
+            style={{ paddingHorizontal: spacing[4], paddingVertical: spacing[2], borderRadius: radius.full, backgroundColor: `${colors.workout}18`, borderWidth: 1, borderColor: `${colors.workout}35`, opacity: isPro ? 1 : 0.6 }}
           >
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.accent }}>
+            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.workout }}>
               {isPro ? t.coach_chat : 'Pro'}
             </Text>
           </TouchableOpacity>
@@ -264,8 +264,8 @@ function SetRow({ set }: { set: WorkoutSet }) {
   const name = set.exercise ? exerciseName(set.exercise, lang, t) : t.wk_exercise_n.replace('{n}', String(set.set_number))
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: spacing[2], borderBottomWidth: 1, borderBottomColor: colors.border, gap: spacing[3] }}>
-      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: `${palette.workout}18`, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: palette.workout }}>{set.set_number}</Text>
+      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: `${colors.workout}18`, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.workout }}>{set.set_number}</Text>
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{name}</Text>

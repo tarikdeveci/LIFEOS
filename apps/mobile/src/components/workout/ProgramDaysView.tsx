@@ -4,7 +4,7 @@ import { isExerciseAvailable } from '@lifeos/shared'
 import type { EquipmentKey, ProgramEquipmentFit, WorkoutProgram } from '@lifeos/shared'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, hitSlopFor, MIN_TOUCH } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, hitSlopFor, MIN_TOUCH } from '../../theme/tokens'
 import { Button } from '../ui/Button'
 import { exerciseName } from './labels'
 import { activeDays, programDayDisplay } from './programDays'
@@ -48,10 +48,10 @@ export function ProgramDaysView({
       {canAdapt && fit && (
         <TouchableOpacity
           onPress={onAdapt}
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[2], paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: `${palette.warning}15`, borderWidth: 1, borderColor: `${palette.warning}40` }}
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[2], paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: `${colors.warning}15`, borderWidth: 1, borderColor: `${colors.warning}40` }}
         >
-          <Ionicons name="construct-outline" size={16} color={palette.warning} />
-          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.warning }}>
+          <Ionicons name="construct-outline" size={16} color={colors.warning} />
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.warning }}>
             {t.wk_adapt_btn.replace('{n}', String(fit.total - fit.available))}
           </Text>
         </TouchableOpacity>
@@ -60,10 +60,10 @@ export function ProgramDaysView({
       {activeDays(program).length > 0 && (
         <TouchableOpacity
           onPress={onPlan}
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[2], paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: `${palette.workout}18`, borderWidth: 1, borderColor: `${palette.workout}40`, marginBottom: spacing[1] }}
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[2], paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: `${colors.workout}18`, borderWidth: 1, borderColor: `${colors.workout}40`, marginBottom: spacing[1] }}
         >
-          <Ionicons name="calendar-outline" size={16} color={palette.workout} />
-          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.workout }}>
+          <Ionicons name="calendar-outline" size={16} color={colors.workout} />
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>
             {t.wk_add_to_calendar}
           </Text>
         </TouchableOpacity>
@@ -82,7 +82,7 @@ export function ProgramDaysView({
         return (
           <View
             key={day.id}
-            style={{ borderRadius: radius.lg, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: isOpen ? palette.accent : colors.border, overflow: 'hidden' }}
+            style={{ borderRadius: radius.lg, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: isOpen ? colors.workout : colors.border, overflow: 'hidden' }}
           >
             {/* Başlığa dokunmak günü AÇAR, başlatmaz. Eskiden dokunmak
                 antrenmanı anında başlatıyordu; programın içinde ne olduğunu
@@ -118,7 +118,7 @@ export function ProgramDaysView({
                         <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle, width: 22 }}>{i + 1}.</Text>
                         <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textSecondary }} numberOfLines={1}>{name}</Text>
                         {ex.exercise && !isExerciseAvailable(ex.exercise, equipment) && (
-                          <Ionicons name="alert-circle-outline" size={14} color={palette.warning} />
+                          <Ionicons name="alert-circle-outline" size={14} color={colors.warning} />
                         )}
                         <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>
                           {ex.sets}×{ex.reps ?? '-'} · {ex.rest_seconds}{t.coach_rest_sec}
@@ -153,13 +153,13 @@ export function ProgramDaysView({
                     accessibilityRole="button"
                     style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1], minHeight: MIN_TOUCH, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong }}
                   >
-                    <Ionicons name="add" size={16} color={palette.accent} />
-                    <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.wk_add_movement}</Text>
+                    <Ionicons name="add" size={16} color={colors.workout} />
+                    <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>{t.wk_add_movement}</Text>
                   </TouchableOpacity>
                 )}
 
                 {exCount > 0 && (
-                  <Button
+                  <Button tone="workout"
                     label={starting ? t.wk_starting : t.wk_start_with_day}
                     onPress={() => onStartDay(program as WorkoutProgram, day.id)}
                     loading={starting}
@@ -175,13 +175,13 @@ export function ProgramDaysView({
 
       {isOwnProgram && program && (
         <TouchableOpacity onPress={onEditNames} accessibilityRole="button" style={{ flexDirection: 'row', gap: spacing[2], minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: spacing[2] }}>
-          <Ionicons name="create-outline" size={16} color={palette.accent} />
-          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.ux_wk_edit_names}</Text>
+          <Ionicons name="create-outline" size={16} color={colors.workout} />
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>{t.ux_wk_edit_names}</Text>
         </TouchableOpacity>
       )}
       {isOwnProgram && program && (
         <TouchableOpacity onPress={() => onDelete(program)} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.danger }}>{t.wk_delete_program}</Text>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.danger }}>{t.wk_delete_program}</Text>
         </TouchableOpacity>
       )}
     </View>

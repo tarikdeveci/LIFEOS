@@ -4,7 +4,7 @@ import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from 
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, radius, fontSize, fontWeight, spacing, MIN_TOUCH } from '../../theme/tokens'
+import { radius, fontSize, fontWeight, spacing, MIN_TOUCH } from '../../theme/tokens'
 import { dateToIso, dateToTime, isoToDate, timeToDate } from '../../utils/pickerValue'
 
 interface BaseProps {
@@ -87,7 +87,7 @@ function PickerField({ label, placeholder, containerStyle, error, disabled, onCl
             gap: spacing[2],
             backgroundColor: colors.inputBg,
             borderWidth: 1,
-            borderColor: error ? palette.danger : colors.inputBorder,
+            borderColor: error ? colors.danger : colors.inputBorder,
             borderRadius: radius.lg,
             paddingHorizontal: spacing[4],
             paddingRight: onClear && !empty ? spacing[10] : spacing[4],
@@ -130,12 +130,12 @@ function PickerField({ label, placeholder, containerStyle, error, disabled, onCl
             accessibilityRole="button"
             style={{ minHeight: MIN_TOUCH, alignSelf: 'flex-end', justifyContent: 'center', paddingHorizontal: spacing[3] }}
           >
-            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.picker_done}</Text>
+            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.accent }}>{t.picker_done}</Text>
           </TouchableOpacity>
         </View>
       )}
       {!!error && (
-        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: palette.danger, marginTop: spacing[1] }}>
+        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: colors.danger, marginTop: spacing[1] }}>
           {error}
         </Text>
       )}

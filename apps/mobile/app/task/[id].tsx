@@ -20,25 +20,26 @@ import { StatusBadge } from '@/src/components/ui/Badge'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { useProGate } from '@/src/hooks/useProGate'
-import { palette, fontSize, fontWeight, spacing, radius, hitSlopFor } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, hitSlopFor, type ColorScheme, tintOf } from '@/src/theme/tokens'
 import { Celebration, celebrate } from '@/src/components/Celebration'
 
 const STATUS_OPTIONS: TaskStatus[] = ['backlog', 'planned', 'in_progress', 'blocked', 'done', 'deferred']
 const getStatusLabels = (t: any): Record<TaskStatus, string> => ({ backlog: t.misc_status_backlog, planned: t.misc_status_planned, in_progress: t.misc_status_in_progress, blocked: t.misc_status_blocked, done: t.misc_status_done, deferred: t.misc_status_deferred })
-const STATUS_COLORS: Record<TaskStatus, string> = { backlog: palette.backlog, planned: palette.planned, in_progress: palette.inProgress, blocked: palette.blocked, done: palette.done, deferred: palette.deferred }
+const statusColors = (c: ColorScheme): Record<TaskStatus, string> => ({ backlog: c.backlog, planned: c.planned, in_progress: c.inProgress, blocked: c.blocked, done: c.done, deferred: c.deferred })
 
-const getWsjfFields = (t: any) => [
-  { key: 'value_score' as const,    label: t.misc_wsjf_value,   color: palette.accent },
-  { key: 'urgency_score' as const,  label: t.misc_wsjf_urgency, color: palette.danger },
-  { key: 'risk_score' as const,     label: t.misc_wsjf_risk,    color: palette.warning },
-  { key: 'effort_score' as const,   label: t.misc_wsjf_effort,    color: palette.backlog },
-  { key: 'friction_score' as const, label: t.misc_wsjf_friction,   color: palette.backlog },
+const getWsjfFields = (t: any, colors: ColorScheme) => [
+  { key: 'value_score' as const,    label: t.misc_wsjf_value,   color: colors.accent },
+  { key: 'urgency_score' as const,  label: t.misc_wsjf_urgency, color: colors.accent },
+  { key: 'risk_score' as const,     label: t.misc_wsjf_risk,    color: colors.accent },
+  { key: 'effort_score' as const,   label: t.misc_wsjf_effort,    color: colors.backlog },
+  { key: 'friction_score' as const, label: t.misc_wsjf_friction,   color: colors.backlog },
 ] as const
 
 export default function TaskDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const goBack = useGoBack()
   const { colors } = useTheme()
+  const STATUS_COLORS = statusColors(colors)
   const [userId, setUserId] = useState<string | null>(null)
   const { t, lang } = useLang()
   const { isPro, isCheckingPro, requirePro } = useProGate(userId)
@@ -186,7 +187,7 @@ export default function TaskDetailScreen() {
 
   const errorFor = (at: 'wsjf' | 'date' | 'duration') =>
     inlineError?.at === at
-      ? <Text style={{ fontSize: fontSize.xs, color: palette.danger, marginTop: spacing[1] }}>{inlineError.message}</Text>
+      ? <Text style={{ fontSize: fontSize.xs, color: colors.danger, marginTop: spacing[1] }}>{inlineError.message}</Text>
       : null
 
   function handleDelete() {
@@ -197,7 +198,7 @@ export default function TaskDetailScreen() {
   }
 
   if (loading) return (
-    <ScreenBackground><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color={palette.accent} /></View></ScreenBackground>
+    <ScreenBackground><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator size="large" color={colors.accent} /></View></ScreenBackground>
   )
 
   if (!task) return (
@@ -217,8 +218,8 @@ export default function TaskDetailScreen() {
         onBack={goBack}
         right={
           <>
-            {saving && <ActivityIndicator size="small" color={palette.accent} />}
-            <HeaderIconButton icon="trash-outline" label={t.misc_delete_task_a11y} onPress={handleDelete} color={palette.danger} />
+            {saving && <ActivityIndicator size="small" color={colors.accent} />}
+            <HeaderIconButton icon="trash-outline" label={t.misc_delete_task_a11y} onPress={handleDelete} color={colors.danger} />
           </>
         }
       />
@@ -262,7 +263,7 @@ export default function TaskDetailScreen() {
         {/* Priority score */}
         <GlassCard>
           <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: colors.textSubtle, marginBottom: 4 }}>{t.task_priority}</Text>
-          <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.extrabold, color: palette.accent }}>
+          <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.extrabold, color: colors.accent }}>
             {task.priority_score != null && hasCustomPriority(task) ? priorityWord(t, task.priority_score) : t.task_priority_unset}
           </Text>
         </GlassCard>
@@ -279,9 +280,9 @@ export default function TaskDetailScreen() {
                   onPress={() => handleStatusChange(s)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
-                  style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: active ? STATUS_COLORS[s] : `${STATUS_COLORS[s]}18`, borderWidth: 1, borderColor: active ? STATUS_COLORS[s] : `${STATUS_COLORS[s]}35` }}
+                  style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: active ? tintOf(colors, STATUS_COLORS[s]) : colors.glassInner, borderWidth: 1, borderColor: active ? STATUS_COLORS[s] : colors.border }}
                 >
-                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: active ? '#fff' : STATUS_COLORS[s] }}>{getStatusLabels(t)[s]}</Text>
+                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: STATUS_COLORS[s] }}>{getStatusLabels(t)[s]}</Text>
                 </TouchableOpacity>
               )
             })}
@@ -306,10 +307,10 @@ export default function TaskDetailScreen() {
               disabled={aiLoading || isCheckingPro}
               accessibilityRole="button"
               accessibilityState={{ disabled: aiLoading || isCheckingPro, busy: aiLoading }}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: `${palette.accent}15`, borderWidth: 1, borderColor: `${palette.accent}30`, opacity: aiLoading || !isPro ? 0.6 : 1 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: `${colors.accent}15`, borderWidth: 1, borderColor: `${colors.accent}30`, opacity: aiLoading || !isPro ? 0.6 : 1 }}
             >
-              {aiLoading ? <ActivityIndicator size="small" color={palette.accent} /> : <Ionicons name={isPro ? 'sparkles' : 'lock-closed-outline'} size={14} color={palette.accent} />}
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>{isPro ? t.misc_ai_suggest : t.misc_pro_ai_suggest}</Text>
+              {aiLoading ? <ActivityIndicator size="small" color={colors.accent} /> : <Ionicons name={isPro ? 'sparkles' : 'lock-closed-outline'} size={14} color={colors.accent} />}
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.accent }}>{isPro ? t.misc_ai_suggest : t.misc_pro_ai_suggest}</Text>
             </TouchableOpacity>
           </View>
 
@@ -317,14 +318,14 @@ export default function TaskDetailScreen() {
             <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary, marginTop: spacing[2], marginBottom: spacing[4] }}>{t.task_priority_explain}</Text>
           )}
           {aiReasoning && (
-            <View style={{ marginBottom: spacing[4], padding: spacing[3], borderRadius: radius.lg, backgroundColor: `${palette.accent}10`, borderWidth: 1, borderColor: `${palette.accent}20` }}>
+            <View style={{ marginBottom: spacing[4], padding: spacing[3], borderRadius: radius.lg, backgroundColor: `${colors.accent}10`, borderWidth: 1, borderColor: `${colors.accent}20` }}>
               <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary, lineHeight: 20 }}>{aiReasoning}</Text>
             </View>
           )}
           {errorFor('wsjf')}
 
           {priorityOpen && <View style={{ gap: spacing[4] }}>
-            {getWsjfFields(t).map((field) => {
+            {getWsjfFields(t, colors).map((field) => {
               const value = task[field.key] as number
               return (
                 <View key={field.key}>
@@ -341,9 +342,9 @@ export default function TaskDetailScreen() {
                         accessibilityRole="button"
                         accessibilityLabel={`${field.label} ${v}`}
                         accessibilityState={{ selected: value === v }}
-                        style={{ flex: 1, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? field.color : `${field.color}18`, borderWidth: 1, borderColor: value === v ? field.color : `${field.color}30` }}
+                        style={{ flex: 1, height: 36, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? tintOf(colors, field.color) : colors.glassInner, borderWidth: 1, borderColor: value === v ? field.color : colors.border }}
                       >
-                        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: value === v ? '#fff' : field.color }}>{v}</Text>
+                        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: field.color }}>{v}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -377,18 +378,18 @@ export default function TaskDetailScreen() {
                         onPress={() => handleDate(todayStr)}
                         accessibilityRole="button"
                         accessibilityState={{ selected: isToday, disabled: chipsDisabled }}
-                        style={{ minWidth: 44, minHeight: 44, paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: isToday ? palette.accent : colors.glassInner, borderWidth: 1, borderColor: isToday ? palette.accent : colors.border, alignItems: 'center', justifyContent: 'center' }}
+                        style={{ minWidth: 44, minHeight: 44, paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: isToday ? colors.accent : colors.glassInner, borderWidth: 1, borderColor: isToday ? colors.accent : colors.border, alignItems: 'center', justifyContent: 'center' }}
                       >
-                        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: isToday ? '#fff' : colors.textPrimary }}>{t.misc_today}</Text>
+                        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: isToday ? colors.accent : colors.textPrimary }}>{t.misc_today}</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
                         disabled={chipsDisabled}
                         onPress={() => handleDate(tomorrowStr)}
                         accessibilityRole="button"
                         accessibilityState={{ selected: isTomorrow, disabled: chipsDisabled }}
-                        style={{ minWidth: 44, minHeight: 44, paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: isTomorrow ? palette.accent : colors.glassInner, borderWidth: 1, borderColor: isTomorrow ? palette.accent : colors.border, alignItems: 'center', justifyContent: 'center' }}
+                        style={{ minWidth: 44, minHeight: 44, paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: isTomorrow ? colors.accent : colors.glassInner, borderWidth: 1, borderColor: isTomorrow ? colors.accent : colors.border, alignItems: 'center', justifyContent: 'center' }}
                       >
-                        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: isTomorrow ? '#fff' : colors.textPrimary }}>{t.misc_tomorrow}</Text>
+                        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: isTomorrow ? colors.accent : colors.textPrimary }}>{t.misc_tomorrow}</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
                         disabled={chipsDisabled}
@@ -412,7 +413,7 @@ export default function TaskDetailScreen() {
               {errorFor('date')}
             </View>
 
-            {task.due_date && <DetailRow label={t.misc_due_date} value={task.due_date} color={palette.danger} />}
+            {task.due_date && <DetailRow label={t.misc_due_date} value={task.due_date} color={colors.accent} />}
 
             {editingDuration ? (
               <View style={{ gap: spacing[2] }}>
@@ -435,8 +436,8 @@ export default function TaskDetailScreen() {
                 <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing[2] }}>{t.misc_tags}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
                   {task.tags.map((tag) => (
-                    <View key={tag} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, backgroundColor: `${palette.accent}15`, borderWidth: 1, borderColor: `${palette.accent}25` }}>
-                      <Text style={{ fontSize: fontSize.xs, color: palette.accent, fontWeight: fontWeight.medium }}>#{tag}</Text>
+                    <View key={tag} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, backgroundColor: `${colors.accent}15`, borderWidth: 1, borderColor: `${colors.accent}25` }}>
+                      <Text style={{ fontSize: fontSize.xs, color: colors.accent, fontWeight: fontWeight.medium }}>#{tag}</Text>
                     </View>
                   ))}
                 </View>

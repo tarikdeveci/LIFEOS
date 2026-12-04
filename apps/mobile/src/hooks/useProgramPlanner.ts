@@ -7,7 +7,7 @@ import { supabase } from '@/src/lib/supabase'
 import { createRecurringEvent, findWritableCalendarId, requestCalendarPermission } from '@/src/utils/calendarSync'
 import { useLang } from '@/src/contexts/LangContext'
 import { activeDays, describeDay, programDayLabel } from '@/src/components/workout/programDays'
-import { palette } from '@/src/theme/tokens'
+
 
 interface Options {
   userId: string | null
@@ -103,7 +103,6 @@ export function useProgramPlanner({ userId, liveProgram, onScheduled }: Options)
             end_time: session.endTime,
             block_type: 'workout' as const,
             label: `${liveProgram.name} · ${session.dayName}`,
-            color: palette.workout,
           })),
         )
         const { inserted, skipped } = await createTimeBlocks(supabase, userId, rows)

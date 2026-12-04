@@ -8,7 +8,7 @@ import { Button } from '../ui/Button'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import { supabase } from '../../lib/supabase'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
 
 interface Props {
   exercise: Exercise
@@ -77,11 +77,11 @@ export function ProgressionHint({ exercise, userId, excludeWorkoutId, onApply }:
   return (
     <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radius.lg, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-        <Ionicons name="trending-up-outline" size={16} color={palette.success} />
+        <Ionicons name="trending-up-outline" size={16} color={colors.success} />
         <Text style={{ flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
           {t.wk_suggestion.replace('{s}', `${target.sets} x ${target.reps}${load}`)}
         </Text>
-        <Button label={t.wk_apply} size="sm" variant="secondary" onPress={() => onApply(target.sets, target.reps, target.weightKg)} />
+        <Button tone="workout" label={t.wk_apply} size="sm" variant="secondary" onPress={() => onApply(target.sets, target.reps, target.weightKg)} />
       </View>
       <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{target.reason}</Text>
       {best !== null && (

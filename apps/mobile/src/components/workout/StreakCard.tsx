@@ -4,7 +4,7 @@ import { streakMessage, type WorkoutStreak } from '@lifeos/shared'
 import { GlassCard } from '../ui/GlassCard'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing } from '../../theme/tokens'
 
 /**
  * Haftalık antrenman serisi kartı.
@@ -23,7 +23,7 @@ export function StreakCard({ streak }: { streak: WorkoutStreak }) {
   const message = streakMessage(streak, lang)
   if (!message) return null
 
-  const tint = streak.atRisk ? palette.warning : palette.workout
+  const tint = streak.atRisk ? colors.warning : colors.workout
 
   return (
     <GlassCard style={{ marginBottom: spacing[4], borderColor: `${tint}40`, borderWidth: 1 }}>

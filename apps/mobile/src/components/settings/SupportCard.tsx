@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 
 const IOS_APP_ID = '6789708836'
 const ANDROID_PACKAGE = 'tr.lifeos.app'
@@ -78,7 +78,7 @@ export function SupportCard() {
             accessibilityRole="button"
             style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingTop: i > 0 ? spacing[3] : 0, paddingBottom: i < rows.length - 1 ? spacing[3] : 0 }}
           >
-            <Ionicons name={row.icon as never} size={18} color={palette.accent} />
+            <Ionicons name={row.icon as never} size={18} color={colors.accent} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{row.title}</Text>
               <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{row.sub}</Text>

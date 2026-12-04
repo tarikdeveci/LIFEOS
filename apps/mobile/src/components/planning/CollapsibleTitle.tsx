@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 
 interface Props {
   title: string
@@ -25,8 +25,8 @@ export function CollapsibleTitle({ title, summary, open, onToggle, onAdd, addLab
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textSubtle} />
       </TouchableOpacity>
       <TouchableOpacity onPress={onAdd} accessibilityLabel={addLabel}
-        style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: `${palette.accent}18`, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name="add" size={18} color={palette.accent} />
+        style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: `${colors.domain.plan}18`, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name="add" size={18} color={colors.domain.plan} />
       </TouchableOpacity>
     </View>
   )

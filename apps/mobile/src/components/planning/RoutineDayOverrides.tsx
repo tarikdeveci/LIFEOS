@@ -7,7 +7,7 @@ import { Input } from '@/src/components/ui/Input'
 import { TimeField } from '@/src/components/ui/PickerField'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf } from '@/src/theme/tokens'
 import type { DayRow, DayRows } from '@/src/planning/dayRows'
 
 /**
@@ -60,10 +60,10 @@ export function RoutineDayOverridesEditor({ days, rows, onChange, start, end }: 
 
   const chip = (active: boolean) => ({
     paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: radius.md, borderWidth: 1,
-    backgroundColor: active ? palette.accent : colors.glassInner,
-    borderColor: active ? palette.accent : colors.border,
+    backgroundColor: active ? tintOf(colors, colors.domain.plan) : colors.glassInner,
+    borderColor: active ? tintOf(colors, colors.domain.plan) : colors.border,
   })
-  const chipText = (active: boolean) => ({ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: active ? '#fff' : colors.textMuted })
+  const chipText = (active: boolean) => ({ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: active ? colors.domain.plan : colors.textMuted })
 
   const modes: [DayRow['mode'] | 'same', string][] = [
     ['same', t.routines_per_day_same], ['time', t.routines_per_day_time], ['minutes', t.routines_per_day_minutes],

@@ -8,7 +8,7 @@ import { supabase } from '@/src/lib/supabase'
 import { RoutineSheet } from '@/src/components/planning/RoutineSheet'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { celebrate } from '@/src/components/Celebration'
 
 interface Props { userId: string }
@@ -64,8 +64,8 @@ export function HabitsCard({ userId }: Props) {
         {habits.length > 0 && (
           <TouchableOpacity onPress={() => openSheet(null)} hitSlop={10} accessibilityLabel={t.habits_add}
             style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-            <Ionicons name="add" size={16} color={palette.accent} />
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.add}</Text>
+            <Ionicons name="add" size={16} color={colors.domain.plan} />
+            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.domain.plan }}>{t.add}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -73,8 +73,8 @@ export function HabitsCard({ userId }: Props) {
       {habits.length === 0 ? (
         <TouchableOpacity onPress={() => openSheet(null)}
           style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border }}>
-          <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: `${palette.accent}18` }}>
-            <Ionicons name="add" size={18} color={palette.accent} />
+          <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.domain.plan}18` }}>
+            <Ionicons name="add" size={18} color={colors.domain.plan} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.habits_add}</Text>
@@ -116,20 +116,20 @@ export function HabitsCard({ userId }: Props) {
                 style={{
                   flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingVertical: spacing[2], paddingLeft: spacing[2], paddingRight: spacing[3],
                   borderRadius: radius.full, borderWidth: 1,
-                  backgroundColor: doneToday ? `${palette.success}1A` : colors.glassSolid,
-                  borderColor: doneToday ? `${palette.success}55` : colors.border,
+                  backgroundColor: doneToday ? `${colors.success}1A` : colors.glassSolid,
+                  borderColor: doneToday ? `${colors.success}55` : colors.border,
                 }}>
                 {perDay && !doneToday ? (
-                  <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: count > 0 ? `${palette.accent}22` : 'transparent', borderWidth: 1.5, borderColor: count > 0 ? palette.accent : colors.textSubtle }}>
-                    <Ionicons name="add" size={14} color={count > 0 ? palette.accent : colors.textSubtle} />
+                  <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: count > 0 ? `${colors.domain.plan}22` : 'transparent', borderWidth: 1.5, borderColor: count > 0 ? colors.domain.plan : colors.textSubtle }}>
+                    <Ionicons name="add" size={14} color={count > 0 ? colors.domain.plan : colors.textSubtle} />
                   </View>
                 ) : (
-                  <Ionicons name={doneToday ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={doneToday ? palette.success : colors.textSubtle} />
+                  <Ionicons name={doneToday ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={doneToday ? colors.success : colors.textSubtle} />
                 )}
                 <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary, maxWidth: 160 }} numberOfLines={1}>{h.title}</Text>
                 {hint !== undefined && <Ionicons name="link" size={14} color={colors.textSubtle} accessibilityElementsHidden importantForAccessibility="no" />}
                 {!h.is_untracked && (
-                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: doneToday || week.met ? palette.success : colors.textSubtle, fontVariant: ['tabular-nums'] }}>
+                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: doneToday || week.met ? colors.success : colors.textSubtle, fontVariant: ['tabular-nums'] }}>
                     {counter}
                   </Text>
                 )}

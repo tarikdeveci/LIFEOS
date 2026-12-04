@@ -15,7 +15,7 @@ import type { DayRows } from '@/src/planning/dayRows'
 import { DAY_PARTS, dayPartKey } from '@/src/planning/dayPart'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '@/src/theme/tokens'
 
 /** Ekranda Pazartesi başlangıçlı sıra. */
 export const WEEKDAY_ORDER: Weekday[] = [1, 2, 3, 4, 5, 6, 0]
@@ -211,11 +211,11 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
 
   const chip = (active: boolean, disabled = false) => ({
     paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: radius.md, borderWidth: 1,
-    backgroundColor: active ? palette.accent : colors.glassInner,
-    borderColor: active ? palette.accent : colors.border,
+    backgroundColor: active ? tintOf(colors, colors.domain.plan) : colors.glassInner,
+    borderColor: active ? tintOf(colors, colors.domain.plan) : colors.border,
     opacity: disabled ? 0.4 : 1,
   })
-  const chipText = (active: boolean) => ({ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: active ? '#fff' : colors.textMuted })
+  const chipText = (active: boolean) => ({ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: active ? colors.domain.plan : colors.textMuted })
 
   const kinds: [RoutineKind, string][] = [
     ['block', t.routines_kind_block], ['task', t.routines_kind_task], ['habit', t.routines_kind_habit],
@@ -361,10 +361,10 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
         )}
 
         {notice && (
-          <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: notice.warn ? palette.warning : palette.danger }}>{notice.text}</Text>
+          <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: notice.warn ? colors.warning : colors.danger }}>{notice.text}</Text>
         )}
-        <Button label={notice?.warn ? t.ux_routine_save_anyway : t.routines_save} onPress={() => void handleSave()} loading={saving} fullWidth style={{ marginTop: spacing[2] }} />
-        {routine && onDelete && <Button label={t.routines_delete} onPress={handleDelete} variant="danger" fullWidth />}
+        <Button tone="plan" label={notice?.warn ? t.ux_routine_save_anyway : t.routines_save} onPress={() => void handleSave()} loading={saving} fullWidth style={{ marginTop: spacing[2] }} />
+        {routine && onDelete && <Button tone="plan" label={t.routines_delete} onPress={handleDelete} variant="danger" fullWidth />}
       </View>
     </BottomSheet>
   )

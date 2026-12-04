@@ -7,7 +7,7 @@ import { useLang } from '@/src/contexts/LangContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { supabase } from '@/src/lib/supabase'
 import { celebrate } from '@/src/components/Celebration'
-import { palette, fontSize, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, spacing, radius } from '@/src/theme/tokens'
 
 interface GoalStepsProps { goal: Goal; userId: string }
 
@@ -52,7 +52,7 @@ export function GoalSteps({ goal, userId }: GoalStepsProps) {
           {state.open ? '▾' : '▸'} {t.goal_steps}{steps.length > 0 ? ` ${doneCount}/${steps.length}` : ''}
         </Text>
       </TouchableOpacity>
-      {state.error && <Text accessibilityRole="alert" style={{ color: palette.danger, fontSize: fontSize.xs }}>{t.goal_step_error}</Text>}
+      {state.error && <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: fontSize.xs }}>{t.goal_step_error}</Text>}
       {state.open && (
         <View style={{ gap: spacing[2] }}>
           {steps.length === 0 && <Text style={{ color: colors.textMuted, fontSize: fontSize.xs }}>{goal.count_mode === 'units' ? t.goal_steps_empty_units : t.goal_steps_empty}</Text>}
@@ -61,7 +61,7 @@ export function GoalSteps({ goal, userId }: GoalStepsProps) {
             return (
               <TouchableOpacity key={step.id} accessibilityRole="checkbox" accessibilityState={{ checked: done }}
                 onPress={() => void toggle(step)} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-                <Ionicons name={done ? 'checkbox' : 'square-outline'} size={18} color={done ? palette.success : colors.textMuted} />
+                <Ionicons name={done ? 'checkbox' : 'square-outline'} size={18} color={done ? colors.success : colors.textMuted} />
                 <Text style={{ flex: 1, fontSize: fontSize.sm, color: done ? colors.textMuted : colors.textPrimary,
                   textDecorationLine: done ? 'line-through' : 'none' }}>{step.title}</Text>
               </TouchableOpacity>
@@ -76,7 +76,7 @@ export function GoalSteps({ goal, userId }: GoalStepsProps) {
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={t.goal_step_placeholder}
               disabled={state.saving || !state.draft.trim()} onPress={() => void submit()}
               style={{ padding: spacing[2], opacity: state.saving || !state.draft.trim() ? 0.4 : 1 }}>
-              <Ionicons name="add-circle" size={24} color={palette.accent} />
+              <Ionicons name="add-circle" size={24} color={colors.domain.plan} />
             </TouchableOpacity>
           </View>
         </View>

@@ -1,7 +1,7 @@
 import { TextInput, TouchableOpacity, View, Text, type TextInputProps, type ViewStyle, type StyleProp } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTheme } from '../../contexts/ThemeContext'
-import { palette, radius, fontSize, spacing } from '../../theme/tokens'
+import { radius, fontSize, spacing } from '../../theme/tokens'
 
 interface BaseProps extends TextInputProps {
   label?: string
@@ -31,7 +31,7 @@ export function Input({ label, containerStyle, style, onClear, clearLabel, error
             {
               backgroundColor: colors.inputBg,
               borderWidth: 1,
-              borderColor: error ? palette.danger : colors.inputBorder,
+              borderColor: error ? colors.danger : colors.inputBorder,
               borderRadius: radius.lg,
               paddingHorizontal: spacing[4],
               paddingVertical: 13,
@@ -56,7 +56,7 @@ export function Input({ label, containerStyle, style, onClear, clearLabel, error
         )}
       </View>
       {!!error && (
-        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: palette.danger, marginTop: spacing[1] }}>
+        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: colors.danger, marginTop: spacing[1] }}>
           {error}
         </Text>
       )}

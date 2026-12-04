@@ -5,7 +5,7 @@ import { supabase } from '@/src/lib/supabase'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 
 interface Props { tasks: Task[] }
 
@@ -26,8 +26,8 @@ export function CarryPrompt({ tasks }: Props) {
 
   const action = (label: string, onPress: () => void, primary = false) => (
     <TouchableOpacity onPress={onPress}
-      style={{ paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.md, backgroundColor: primary ? `${palette.accent}18` : colors.glassInner }}>
-      <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: primary ? palette.accent : colors.textMuted }}>{label}</Text>
+      style={{ paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.md, backgroundColor: primary ? `${colors.accent}18` : colors.glassInner }}>
+      <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: primary ? colors.accent : colors.textMuted }}>{label}</Text>
     </TouchableOpacity>
   )
 

@@ -18,7 +18,7 @@ import type { ThemeMode } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import type { Language } from '@/src/i18n'
 import { PRIVACY_URL, openLegalPage } from '@/src/lib/legal'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 
 const THEME_OPTIONS_DEF: { mode: ThemeMode; trLabel: string; enLabel: string; icon: string }[] = [
   { mode: 'light',  trLabel: 'Açık',   enLabel: 'Light',  icon: 'sunny-outline' },
@@ -73,12 +73,12 @@ export default function SettingsScreen() {
           <GlassCard style={{ marginBottom: spacing[4] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flex: 1 }}>
-                <Ionicons name="calendar-outline" size={18} color={palette.accent} />
+                <Ionicons name="calendar-outline" size={18} color={colors.accent} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                     {t.acc_calendar_sync}
                   </Text>
-                  <Text style={{ fontSize: fontSize.xs, color: calendarGranted ? palette.success : colors.textMuted, marginTop: 2 }}>
+                  <Text style={{ fontSize: fontSize.xs, color: calendarGranted ? colors.success : colors.textMuted, marginTop: 2 }}>
                     {calendarGranted ? t.acc_access_granted : t.acc_no_permission}
                   </Text>
                 </View>
@@ -93,7 +93,7 @@ export default function SettingsScreen() {
           <GlassCard style={{ marginBottom: spacing[4] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flex: 1 }}>
-                <Ionicons name="key-outline" size={18} color={palette.accent} />
+                <Ionicons name="key-outline" size={18} color={colors.accent} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                     {t.acc_api_automation}
@@ -113,7 +113,7 @@ export default function SettingsScreen() {
           <GlassCard style={{ marginBottom: spacing[4] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flex: 1 }}>
-                <Ionicons name="cloud-upload-outline" size={18} color={palette.accent} />
+                <Ionicons name="cloud-upload-outline" size={18} color={colors.accent} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                     {t.acc_import_workout}
@@ -136,7 +136,7 @@ export default function SettingsScreen() {
           <GlassCard style={{ marginBottom: spacing[4] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flex: 1 }}>
-                <Ionicons name="notifications-outline" size={18} color={palette.accent} />
+                <Ionicons name="notifications-outline" size={18} color={colors.accent} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                     {t.acc_notifications}
@@ -159,10 +159,10 @@ export default function SettingsScreen() {
               <TouchableOpacity
                 key={opt.lang}
                 onPress={() => setLang(opt.lang)}
-                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: lang === opt.lang ? `${palette.accent}18` : colors.glassInner, borderWidth: 1.5, borderColor: lang === opt.lang ? palette.accent : colors.border }}
+                style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: lang === opt.lang ? `${colors.accent}18` : colors.glassInner, borderWidth: 1.5, borderColor: lang === opt.lang ? colors.accent : colors.border }}
               >
                 <Text style={{ fontSize: 20 }}>{opt.flag}</Text>
-                <Text style={{ fontSize: fontSize.sm, fontWeight: lang === opt.lang ? fontWeight.bold : fontWeight.regular, color: lang === opt.lang ? palette.accent : colors.textMuted }}>{opt.label}</Text>
+                <Text style={{ fontSize: fontSize.sm, fontWeight: lang === opt.lang ? fontWeight.bold : fontWeight.regular, color: lang === opt.lang ? colors.accent : colors.textMuted }}>{opt.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -176,10 +176,10 @@ export default function SettingsScreen() {
               <TouchableOpacity
                 key={opt.mode}
                 onPress={() => setMode(opt.mode)}
-                style={{ flex: 1, alignItems: 'center', gap: spacing[2], paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: mode === opt.mode ? `${palette.accent}18` : colors.glassInner, borderWidth: 1, borderColor: mode === opt.mode ? palette.accent : colors.border }}
+                style={{ flex: 1, alignItems: 'center', gap: spacing[2], paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: mode === opt.mode ? `${colors.accent}18` : colors.glassInner, borderWidth: 1, borderColor: mode === opt.mode ? colors.accent : colors.border }}
               >
-                <Ionicons name={opt.icon as never} size={20} color={mode === opt.mode ? palette.accent : colors.textMuted} />
-                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: mode === opt.mode ? palette.accent : colors.textMuted }}>
+                <Ionicons name={opt.icon as never} size={20} color={mode === opt.mode ? colors.accent : colors.textMuted} />
+                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: mode === opt.mode ? colors.accent : colors.textMuted }}>
                   {lang === 'tr' ? opt.trLabel : opt.enLabel}
                 </Text>
               </TouchableOpacity>
@@ -197,7 +197,7 @@ export default function SettingsScreen() {
         <TouchableOpacity onPress={() => openLegalPage(PRIVACY_URL)} accessibilityRole="link" activeOpacity={0.8}>
           <GlassCard style={{ marginBottom: spacing[4] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-              <Ionicons name="shield-checkmark-outline" size={19} color={palette.accent} />
+              <Ionicons name="shield-checkmark-outline" size={19} color={colors.accent} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.acc_privacy_title}</Text>
                 <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 }}>{t.acc_privacy_sub}</Text>

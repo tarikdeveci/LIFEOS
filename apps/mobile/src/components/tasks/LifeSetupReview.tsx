@@ -4,7 +4,7 @@ import type { LifeSetupProposal, LifeSetupRuleKey as RuleKey, LifeSetupSelection
 import { lifeSetupGoalMeta as goalMeta, lifeSetupRoutineMeta as routineMeta, lifeSetupRuleKeys as ruleKeysOf, lifeSetupRuleText as ruleText, lifeSetupTaskMeta as taskMeta } from '@lifeos/shared'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 
 interface Props {
   proposal: LifeSetupProposal
@@ -18,7 +18,8 @@ interface Props {
 type T = Record<string, string>
 
 function Badge({ label, tone }: { label: string; tone: 'accent' | 'success' | 'warning' }) {
-  const color = tone === 'accent' ? palette.accent : tone === 'success' ? palette.success : palette.warning
+  const { colors } = useTheme()
+  const color = tone === 'accent' ? colors.accent : tone === 'success' ? colors.success : colors.warning
   return (
     <View style={{ borderRadius: radius.full, borderWidth: 1, borderColor: color, paddingHorizontal: spacing[2], paddingVertical: 1 }}>
       <Text style={{ fontSize: fontSize.xs, color, fontWeight: fontWeight.medium }}>{label}</Text>
@@ -46,7 +47,7 @@ function Row({ title, meta, checked, locked, onPress, badges = [] }: RowProps) {
       accessibilityState={{ checked, disabled: locked }}
       style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[2], borderRadius: radius.md, backgroundColor: colors.glassInner, padding: spacing[2], opacity: locked ? 0.7 : 1 }}
     >
-      <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={20} color={checked ? palette.accent : colors.textSubtle} style={{ marginTop: 1 }} />
+      <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={20} color={checked ? colors.accent : colors.textSubtle} style={{ marginTop: 1 }} />
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: checked ? colors.textPrimary : colors.textSubtle }}>{title}</Text>
         {meta ? <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{meta}</Text> : null}

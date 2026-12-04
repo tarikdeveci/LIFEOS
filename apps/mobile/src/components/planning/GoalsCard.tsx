@@ -12,7 +12,7 @@ import { Input } from '@/src/components/ui/Input'
 import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '@/src/theme/tokens'
 import { GoalProgressEntries } from './GoalProgressEntries'
 import { GoalSteps } from './GoalSteps'
 
@@ -86,8 +86,8 @@ export function GoalsCard({ userId }: Props) {
 
   const chip = (active: boolean) => ({
     paddingHorizontal: spacing[3], minHeight: MIN_TOUCH, justifyContent: 'center' as const, borderRadius: radius.md, borderWidth: 1,
-    backgroundColor: active ? palette.accent : colors.glassInner,
-    borderColor: active ? palette.accent : colors.border,
+    backgroundColor: active ? tintOf(colors, colors.domain.plan) : colors.glassInner,
+    borderColor: active ? tintOf(colors, colors.domain.plan) : colors.border,
   })
 
   return (
@@ -95,11 +95,11 @@ export function GoalsCard({ userId }: Props) {
       <CollapsibleTitle title={t.goals_title} summary={summary} open={open} onToggle={() => setOpen((v) => !v)}
         onAdd={() => setSheet(true)} addLabel={t.goals_add} />
 
-      {open && error && !loadFailed && <Text style={{ color: palette.danger, fontSize: fontSize.sm }}>{t.goals_error}</Text>}
+      {open && error && !loadFailed && <Text style={{ color: colors.danger, fontSize: fontSize.sm }}>{t.goals_error}</Text>}
 
       {open && loadFailed && (
         <TouchableOpacity onPress={() => void fetchGoals(supabase, userId)} style={{ alignItems: 'center', paddingVertical: spacing[3] }}>
-          <Text style={{ fontSize: fontSize.sm, color: palette.accent, fontWeight: fontWeight.semibold }}>{t.retry}</Text>
+          <Text style={{ fontSize: fontSize.sm, color: colors.domain.plan, fontWeight: fontWeight.semibold }}>{t.retry}</Text>
         </TouchableOpacity>
       )}
 
@@ -115,7 +115,7 @@ export function GoalsCard({ userId }: Props) {
           const p = progress.get(g.id)
           const pct = p?.pct ?? 0
           const done = isDone(g)
-          const tint = done ? palette.success : palette.accent
+          const tint = done ? colors.success : colors.domain.plan
           return (
             <View key={g.id}>
             <TouchableOpacity onLongPress={() => confirmDelete(g.id)} delayLongPress={400}
@@ -128,7 +128,7 @@ export function GoalsCard({ userId }: Props) {
               <View style={{ flex: 1, gap: 6 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Text style={{ flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }} numberOfLines={1}>{g.title}</Text>
-                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: done ? palette.success : colors.textMuted, fontVariant: ['tabular-nums'] }}>
+                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: done ? colors.success : colors.textMuted, fontVariant: ['tabular-nums'] }}>
                     {done ? '✓ ' : ''}{p?.current ?? 0}/{p?.total ?? g.target ?? 0}{g.unit ? ` ${g.unit}` : ''}
                   </Text>
                 </View>
@@ -163,13 +163,13 @@ export function GoalsCard({ userId }: Props) {
             {(['tasks', 'hours', 'units'] as const).map((m) => (
               <TouchableOpacity key={m} onPress={() => patch({ countMode: m })} style={chip(draft.countMode === m)}
                 accessibilityRole="radio" accessibilityState={{ selected: draft.countMode === m }}>
-                <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: draft.countMode === m ? '#fff' : colors.textMuted }}>
+                <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: draft.countMode === m ? colors.domain.plan : colors.textMuted }}>
                   {m === 'tasks' ? t.goals_count_tasks : m === 'hours' ? t.goals_count_hours : t.goal_count_units}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
-          <Button label={t.goals_save} onPress={() => void save()} loading={saving} fullWidth />
+          <Button tone="plan" label={t.goals_save} onPress={() => void save()} loading={saving} fullWidth />
         </View>
       </BottomSheet>
     </GlassCard>

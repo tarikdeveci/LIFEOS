@@ -5,7 +5,7 @@ import { BottomSheet } from '@/src/components/ui/BottomSheet'
 import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, spacing, radius } from '@/src/theme/tokens'
 import { LifeSetupReview } from './LifeSetupReview'
 
 interface Props {
@@ -52,7 +52,7 @@ export function LifeSetupSheet({ visible, onClose, onDone, userId, requirePro }:
           </Text>
           {ls.busy === 'ai' && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-              <ActivityIndicator size="small" color={palette.accent} />
+              <ActivityIndicator size="small" color={colors.accent} />
               <Text style={{ flex: 1, fontSize: fontSize.xs, color: colors.textMuted }}>{t.setup_loading}</Text>
             </View>
           )}
@@ -86,7 +86,7 @@ export function LifeSetupSheet({ visible, onClose, onDone, userId, requirePro }:
           </View>
         </View>
       )}
-      {ls.error && <Text style={{ fontSize: fontSize.xs, color: palette.danger, marginTop: spacing[2], lineHeight: 18 }}>{ls.error}</Text>}
+      {ls.error && <Text style={{ fontSize: fontSize.xs, color: colors.danger, marginTop: spacing[2], lineHeight: 18 }}>{ls.error}</Text>}
     </BottomSheet>
   )
 }

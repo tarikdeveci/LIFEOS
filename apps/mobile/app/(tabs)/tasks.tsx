@@ -25,7 +25,7 @@ import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
 import { useProGate } from '@/src/hooks/useProGate'
 import { useAiHint } from '@/src/hooks/useAiHint'
 import { useTaskCompletion } from '@/src/hooks/useTaskCompletion'
-import { palette, fontSize, fontWeight, spacing, radius, hitSlopFor } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, hitSlopFor, tintOf } from '@/src/theme/tokens'
 import { PriorityLabel } from '@/src/components/tasks/PriorityLabel'
 import { ScreenHeader, HeaderIconButton } from '@/src/components/ui/ScreenHeader'
 import { filterTasks, sortTasks, type TaskFilter, type TaskSort } from '@/src/lib/taskFilters'
@@ -211,16 +211,16 @@ export default function TasksScreen() {
           title={t.tasks_title}
           right={
             <>
-              <HeaderIconButton icon="bulb-outline" label={t.brain_button} onPress={() => setShowBrain(true)} color={palette.accent} />
+              <HeaderIconButton icon="bulb-outline" label={t.brain_button} onPress={() => setShowBrain(true)} color={colors.accent} />
               <TouchableOpacity
                 onPress={() => setShowAdd(true)}
                 accessibilityRole="button"
                 accessibilityLabel={t.tasks_new}
-                style={{ height: 40, paddingHorizontal: spacing[4], borderRadius: 20, backgroundColor: palette.accent, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+                style={{ height: 40, paddingHorizontal: spacing[4], borderRadius: 20, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: 6 }}
                 hitSlop={hitSlopFor(40)}
               >
-                <Ionicons name="add" size={20} color="#fff" />
-                <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: '#fff' }}>{t.tasks_new}</Text>
+                <Ionicons name="add" size={20} color={colors.onInk} />
+                <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.onInk }}>{t.tasks_new}</Text>
               </TouchableOpacity>
             </>
           }
@@ -244,14 +244,14 @@ export default function TasksScreen() {
                       height: 32,
                       paddingHorizontal: spacing[3],
                       borderRadius: radius.full,
-                      backgroundColor: isSel ? palette.accent : colors.glassInner,
+                      backgroundColor: isSel ? tintOf(colors, colors.accent) : colors.glassInner,
                       borderWidth: 1,
-                      borderColor: isSel ? palette.accent : colors.border,
+                      borderColor: isSel ? tintOf(colors, colors.accent) : colors.border,
                       alignItems: 'center',
                       justifyContent: 'center'
                     }}
                   >
-                    <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: isSel ? '#fff' : colors.textPrimary }}>
+                    <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: isSel ? colors.accent : colors.textPrimary }}>
                       {label}
                     </Text>
                   </TouchableOpacity>
@@ -262,10 +262,10 @@ export default function TasksScreen() {
               <TouchableOpacity
                 onPress={() => setHideDone((v) => !v)}
                 hitSlop={hitSlopFor(28)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.full, backgroundColor: hideDone ? `${palette.accent}18` : colors.glassInner, borderWidth: 1, borderColor: hideDone ? `${palette.accent}30` : colors.border }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.full, backgroundColor: hideDone ? `${colors.accent}18` : colors.glassInner, borderWidth: 1, borderColor: hideDone ? `${colors.accent}30` : colors.border }}
               >
-                <Ionicons name={hideDone ? 'eye-off-outline' : 'eye-outline'} size={13} color={hideDone ? palette.accent : colors.textMuted} />
-                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: hideDone ? palette.accent : colors.textMuted }}>
+                <Ionicons name={hideDone ? 'eye-off-outline' : 'eye-outline'} size={13} color={hideDone ? colors.accent : colors.textMuted} />
+                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: hideDone ? colors.accent : colors.textMuted }}>
                   {hideDone ? t.tasks_done_hidden : t.tasks_done_visible}
                 </Text>
               </TouchableOpacity>
@@ -296,12 +296,12 @@ export default function TasksScreen() {
 
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: spacing[5], paddingBottom: bottomPadding, gap: spacing[3] }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={palette.accent} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent} />}
           showsVerticalScrollIndicator={false}
         >
           <View style={{ flexDirection: 'row', gap: spacing[3], marginTop: spacing[1] }}>
-            <StatCard label={t.tasks_open} value={open} color={palette.accent} />
-            <StatCard label={t.tasks_completed} value={done} color={palette.success} />
+            <StatCard label={t.tasks_open} value={open} color={colors.accent} />
+            <StatCard label={t.tasks_completed} value={done} color={colors.domain.tasks} />
             <StatCard label={t.tasks_total} value={tasks.length} />
           </View>
 
@@ -345,7 +345,7 @@ export default function TasksScreen() {
       <BottomSheet visible={showAdd} onClose={() => { setShowAdd(false); setDraft(emptyDraft()) }} title={t.tasks_new} scrollable>
         <View style={{ gap: spacing[3] }}>
           <Input label={t.task_field_title} value={draft.title} onChangeText={(v) => setDraft((d) => ({ ...d, title: v }))} placeholder={t.qtask_nl_placeholder} autoFocus returnKeyType="next" />
-          {quickPreview && <Text style={{ fontSize: fontSize.xs, color: palette.accent, fontWeight: fontWeight.medium, marginTop: -spacing[2] }}>{quickPreview}</Text>}
+          {quickPreview && <Text style={{ fontSize: fontSize.xs, color: colors.accent, fontWeight: fontWeight.medium, marginTop: -spacing[2] }}>{quickPreview}</Text>}
           <View style={{ flexDirection: 'row', gap: spacing[3] }}>
             <DateField label={t.task_field_date} value={draft.scheduled_date} onChange={(v) => setDraft((d) => ({ ...d, scheduled_date: v }))} placeholder={relativeDateLabel(todayStr, lang)} onClear={() => setDraft((d) => ({ ...d, scheduled_date: '' }))} containerStyle={{ flex: 1 }} />
             <Input label={t.task_field_minutes} value={draft.estimated_minutes} onChangeText={(v) => setDraft((d) => ({ ...d, estimated_minutes: v }))} keyboardType="number-pad" placeholder={String(DEFAULT_TASK_MINUTES)} containerStyle={{ flex: 1 }} returnKeyType="done" />
@@ -359,8 +359,8 @@ export default function TasksScreen() {
                   value={draft.add_to_calendar}
                   onValueChange={(next) => setDraft((d) => ({ ...d, add_to_calendar: next, start_time: next && !d.start_time ? '09:00' : d.start_time }))}
                   accessibilityLabel={t.task_add_to_calendar}
-                  trackColor={{ false: colors.glassBorder, true: `${palette.accent}80` }}
-                  thumbColor={draft.add_to_calendar ? palette.accent : colors.textSubtle}
+                  trackColor={{ false: colors.glassBorder, true: `${colors.accent}80` }}
+                  thumbColor={draft.add_to_calendar ? colors.accent : colors.textSubtle}
                 />
               </View>
               {draft.add_to_calendar && (
@@ -379,8 +379,8 @@ export default function TasksScreen() {
             accessibilityState={{ expanded: draft.priority_open }}
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44 }}
           >
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: palette.accent }}>{t.task_priority_set}</Text>
-            <Ionicons name={draft.priority_open ? 'chevron-up' : 'chevron-down'} size={16} color={palette.accent} />
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.accent }}>{t.task_priority_set}</Text>
+            <Ionicons name={draft.priority_open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.accent} />
           </TouchableOpacity>
           {draft.priority_open && (
             <>
@@ -401,7 +401,7 @@ function DayHeader({ label, count, minutes, isToday }: { label: string; count: n
   const { lang } = useLang()
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing[2] }}>
-      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: isToday ? palette.accent : colors.textSecondary }}>
+      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: isToday ? colors.accent : colors.textSecondary }}>
         {label}
       </Text>
       <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>
@@ -454,8 +454,8 @@ function ScoreRow({ label, value, onChange }: { label: string; value: number; on
       <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary, fontWeight: fontWeight.medium }}>{label}</Text>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <TouchableOpacity key={n} onPress={() => onChange(n)} hitSlop={hitSlopFor(32)} accessibilityRole="button" accessibilityLabel={`${label} ${n}`} accessibilityState={{ selected: value === n }} style={{ width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: value === n ? palette.accent : colors.glassInner, borderWidth: 1, borderColor: value === n ? palette.accent : colors.border }}>
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: value === n ? '#fff' : colors.textMuted }}>{n}</Text>
+          <TouchableOpacity key={n} onPress={() => onChange(n)} hitSlop={hitSlopFor(32)} accessibilityRole="button" accessibilityLabel={`${label} ${n}`} accessibilityState={{ selected: value === n }} style={{ width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: value === n ? tintOf(colors, colors.accent) : colors.glassInner, borderWidth: 1, borderColor: value === n ? tintOf(colors, colors.accent) : colors.border }}>
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: value === n ? colors.accent : colors.textMuted }}>{n}</Text>
           </TouchableOpacity>
         ))}
       </View>

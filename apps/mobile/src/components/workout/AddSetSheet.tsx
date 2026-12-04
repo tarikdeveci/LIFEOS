@@ -8,7 +8,7 @@ import { useLang } from '../../contexts/LangContext'
 import { BottomSheet } from '../ui/BottomSheet'
 import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
 import { ExerciseImage } from './ExerciseImage'
 import { ProgressionHint } from './ProgressionHint'
 import { categoryLabel, exerciseName, muscleGroupName } from './labels'
@@ -76,7 +76,7 @@ export function AddSetSheet({ exercise, workout, onClose }: Props) {
     <BottomSheet visible={!!exercise} onClose={onClose} title={t.wk_add_set}>
       <View style={{ gap: spacing[4] }}>
         {exercise && (
-          <View style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: `${palette.workout}10`, borderWidth: 1, borderColor: `${palette.workout}25` }}>
+          <View style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: `${colors.workout}10`, borderWidth: 1, borderColor: `${colors.workout}25` }}>
             <ExerciseImage uri={exercise.image_url} startUri={exercise.image_start_url} style={{ width: '100%', height: 160, borderRadius: radius.md, marginBottom: spacing[2] }} />
             <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{exerciseName(exercise, lang, t)}</Text>
             <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 }}>
@@ -103,8 +103,8 @@ export function AddSetSheet({ exercise, workout, onClose }: Props) {
             <Input label={t.wk_weight_kg} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" placeholder="60" containerStyle={{ flex: 1 }} />
           )}
         </View>
-        {error && <Text accessibilityRole="alert" style={{ fontSize: fontSize.sm, color: palette.danger }}>{error}</Text>}
-        <Button label={adding ? t.wk_adding : applySets !== null ? t.wkf_add_n_sets.replace('{n}', String(applySets)) : t.wk_add_set} onPress={handleAdd} loading={adding} fullWidth />
+        {error && <Text accessibilityRole="alert" style={{ fontSize: fontSize.sm, color: colors.danger }}>{error}</Text>}
+        <Button tone="workout" label={adding ? t.wk_adding : applySets !== null ? t.wkf_add_n_sets.replace('{n}', String(applySets)) : t.wk_add_set} onPress={handleAdd} loading={adding} fullWidth />
       </View>
     </BottomSheet>
   )

@@ -4,7 +4,7 @@ import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated'
 import type { SkipReason } from '@lifeos/shared'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { Reveal } from './motion'
 import { SectionTitle } from './ReportSections'
 import { fill, type ViewItem } from '@lifeos/shared'
@@ -33,9 +33,9 @@ const REASONS: SkipReason[] = ['energy', 'time', 'interrupted', 'not_needed', 'a
 const TOUCH = 44
 
 function ItemCard({ item, onDone, onUndo, onMark, onReason }: CardProps) {
-  const { colors, isDark } = useTheme()
+  const { colors } = useTheme()
   const { t } = useLang()
-  const accent = isDark ? palette.accent2 : palette.accent
+  const accent = colors.accent
   const marked = item.outcome === 'partial' || item.outcome === 'skipped'
   const reasonLabel: Record<SkipReason, string> = {
     energy: t.report_reason_energy,
@@ -51,7 +51,7 @@ function ItemCard({ item, onDone, onUndo, onMark, onReason }: CardProps) {
   if (item.outcome === 'done') {
     return (
       <Animated.View layout={LinearTransition.duration(220)} style={[card, { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing[2] }]}>
-        <Ionicons name="checkmark-circle" size={22} color={palette.success} />
+        <Ionicons name="checkmark-circle" size={22} color={colors.success} />
         <Text style={{ flex: 1, fontSize: fontSize.base, color: colors.textSecondary }} numberOfLines={2}>{item.title}</Text>
         <TouchableOpacity onPress={() => onUndo(item.key)} accessibilityRole="button" accessibilityLabel={`${item.title}: ${t.report_undo}`}
           style={{ minHeight: TOUCH, minWidth: TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>

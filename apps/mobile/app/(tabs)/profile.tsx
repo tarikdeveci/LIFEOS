@@ -26,7 +26,7 @@ import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { PRIVACY_URL } from '@/src/lib/legal'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 
 const ACTIVITY_LEVELS_DEF = [
   { key: 'sedentary',          trLabel: 'Hareketsiz',  enLabel: 'Sedentary',      trSub: 'Masabaşı, spor yok',       enSub: 'Desk job, no exercise' },
@@ -317,8 +317,8 @@ export default function ProfileScreen() {
         {/* User card */}
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }}>
-            <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: `${palette.accent}18`, borderWidth: 1.5, borderColor: `${palette.accent}35`, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: palette.accent }}>{initials}</Text>
+            <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: `${colors.accent}18`, borderWidth: 1.5, borderColor: `${colors.accent}35`, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: colors.accent }}>{initials}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{profile.displayName || t.acc_user}</Text>
@@ -343,8 +343,8 @@ export default function ProfileScreen() {
                 {subscription.isPro ? membershipSubtitle : (lang === 'tr' ? 'Pro planları incele' : 'See Pro plans')}
               </Text>
             </View>
-            <View style={{ paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: radius.full, backgroundColor: subscription.isPro ? `${palette.success}18` : colors.glassInner, borderWidth: 1, borderColor: subscription.isPro ? `${palette.success}35` : colors.border }}>
-              <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: subscription.isPro ? palette.success : colors.textMuted }}>
+            <View style={{ paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: radius.full, backgroundColor: subscription.isPro ? `${colors.success}18` : colors.glassInner, borderWidth: 1, borderColor: subscription.isPro ? `${colors.success}35` : colors.border }}>
+              <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: subscription.isPro ? colors.success : colors.textMuted }}>
                 {subscription.isPro ? 'PRO' : 'FREE'}
               </Text>
             </View>
@@ -384,11 +384,11 @@ export default function ProfileScreen() {
         <SectionCard title={lang === 'tr' ? 'Beslenme Hedefleri' : 'Nutrition Goals'} icon="nutrition-outline" onEdit={() => setShowNutrition(true)} style={{ marginBottom: spacing[4] }}>
           {hasNutrition ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-              <InfoChip label={t.acc_calorie_label} value={nutrition.calories ? `${nutrition.calories} kcal` : '—'} color={palette.warning} />
-              <InfoChip label={t.acc_protein_label} value={nutrition.protein ? `${nutrition.protein}g` : '—'} color={palette.info} />
-              <InfoChip label={t.acc_carb_label} value={nutrition.carbs ? `${nutrition.carbs}g` : '—'} color={palette.success} />
-              <InfoChip label={t.acc_fat_label} value={nutrition.fat ? `${nutrition.fat}g` : '—'} color={palette.danger} />
-              <InfoChip label={t.acc_fiber_label} value={nutrition.fiber ? `${nutrition.fiber}g` : '—'} color="#10B981" />
+              <InfoChip label={t.acc_calorie_label} value={nutrition.calories ? `${nutrition.calories} kcal` : '—'} color={colors.domain.nutrition} />
+              <InfoChip label={t.acc_protein_label} value={nutrition.protein ? `${nutrition.protein}g` : '—'} color={colors.domain.nutrition} />
+              <InfoChip label={t.acc_carb_label} value={nutrition.carbs ? `${nutrition.carbs}g` : '—'} color={colors.domain.nutrition} />
+              <InfoChip label={t.acc_fat_label} value={nutrition.fat ? `${nutrition.fat}g` : '—'} color={colors.domain.nutrition} />
+              <InfoChip label={t.acc_fiber_label} value={nutrition.fiber ? `${nutrition.fiber}g` : '—'} color={colors.domain.nutrition} />
             </View>
           ) : (
             <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle }}>{t.acc_no_nutrition_targets}</Text>
@@ -401,7 +401,7 @@ export default function ProfileScreen() {
           <GlassCard style={{ marginBottom: spacing[4] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flex: 1 }}>
-                <Ionicons name="bar-chart-outline" size={18} color={palette.accent} />
+                <Ionicons name="bar-chart-outline" size={18} color={colors.accent} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                     {lang === 'tr' ? 'Haftalık Değerlendirme' : 'Weekly Review'}
@@ -418,7 +418,7 @@ export default function ProfileScreen() {
 
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginBottom: spacing[3] }}>
-            <Ionicons name="shield-checkmark-outline" size={19} color={palette.accent} />
+            <Ionicons name="shield-checkmark-outline" size={19} color={colors.accent} />
             <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
               {lang === 'tr' ? 'Hesap ve Gizlilik' : 'Account & Privacy'}
             </Text>
@@ -433,10 +433,10 @@ export default function ProfileScreen() {
           <View style={{ height: 1, backgroundColor: colors.border }} />
           <TouchableOpacity onPress={handleDeleteAccount} disabled={deleting} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: spacing[3] }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.danger }}>{deleting ? (lang === 'tr' ? 'Hesap siliniyor...' : 'Deleting account...') : (isAnonymous ? t.guest_delete_title : (lang === 'tr' ? 'Hesabı kalıcı olarak sil' : 'Permanently delete account'))}</Text>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.danger }}>{deleting ? (lang === 'tr' ? 'Hesap siliniyor...' : 'Deleting account...') : (isAnonymous ? t.guest_delete_title : (lang === 'tr' ? 'Hesabı kalıcı olarak sil' : 'Permanently delete account'))}</Text>
               <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{lang === 'tr' ? 'Tüm LifeOS verilerini geri alınamaz biçimde siler' : 'Permanently removes all LifeOS data'}</Text>
             </View>
-            <Ionicons name="trash-outline" size={17} color={palette.danger} />
+            <Ionicons name="trash-outline" size={17} color={colors.danger} />
           </TouchableOpacity>
         </GlassCard>
 
@@ -464,7 +464,7 @@ function SectionCard({ title, icon, onEdit, children, style }: { title: string; 
     <GlassCard style={style}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[4] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-          <Ionicons name={icon as never} size={18} color={palette.accent} />
+          <Ionicons name={icon as never} size={18} color={colors.accent} />
           <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{title}</Text>
         </View>
         <TouchableOpacity onPress={onEdit} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

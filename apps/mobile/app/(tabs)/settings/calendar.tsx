@@ -9,7 +9,7 @@ import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { useCalendarStore } from '@/src/stores/calendarStore'
 import { useOnAppActive } from '@/src/hooks/useOnAppActive'
 import { requestOrOpenSettings } from '@/src/utils/permissions'
@@ -97,8 +97,8 @@ export default function CalendarSettingsScreen() {
                     accessibilityLabel={calendar.title}
                     value={selectedCalendarIds.includes(calendar.id)}
                     onValueChange={() => void toggleCalendar(calendar.id)}
-                    trackColor={{ false: colors.glassBorder, true: `${palette.accent}80` }}
-                    thumbColor={selectedCalendarIds.includes(calendar.id) ? palette.accent : colors.textSubtle}
+                    trackColor={{ false: colors.glassBorder, true: `${colors.accent}80` }}
+                    thumbColor={selectedCalendarIds.includes(calendar.id) ? colors.accent : colors.textSubtle}
                   />
                 </View>
               </GlassCard>
@@ -116,7 +116,7 @@ export default function CalendarSettingsScreen() {
               fullWidth
             />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], justifyContent: 'center' }}>
-              {isSyncing && <ActivityIndicator size="small" color={palette.accent} />}
+              {isSyncing && <ActivityIndicator size="small" color={colors.accent} />}
               <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>
                 {t.acc_last_sync}{lastSyncText}
               </Text>

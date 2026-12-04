@@ -7,7 +7,7 @@ import { useHealthStore } from '../../stores/healthStore'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import { useOnAppActive } from '../../hooks/useOnAppActive'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
 
 interface Props {
   userId: string | null
@@ -136,12 +136,12 @@ export function HealthSettingsCard({ userId }: Props) {
         onPress={() => enabled && setExpanded((e) => !e)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}
       >
-        <Ionicons name="heart-outline" size={18} color={palette.danger} />
+        <Ionicons name="heart-outline" size={18} color={colors.danger} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
             {providerName}
           </Text>
-          <Text style={{ fontSize: fontSize.xs, color: !enabled ? colors.textMuted : permissionDenied ? palette.warning : palette.success, marginTop: 2 }}>
+          <Text style={{ fontSize: fontSize.xs, color: !enabled ? colors.textMuted : permissionDenied ? colors.warning : colors.success, marginTop: 2 }}>
             {enabled && permissionDenied
               ? t.health_permission_off
               : enabled
@@ -156,9 +156,9 @@ export function HealthSettingsCard({ userId }: Props) {
         <TouchableOpacity
           onPress={openSystemSettings}
           accessibilityRole="button"
-          style={{ marginTop: spacing[3], minHeight: 44, paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: palette.accent, alignItems: 'center', justifyContent: 'center' }}
+          style={{ marginTop: spacing[3], minHeight: 44, paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: '#fff' }}>
+          <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.onInk }}>
             {t.health_open_settings.replace('{provider}', providerName)}
           </Text>
         </TouchableOpacity>
@@ -177,9 +177,9 @@ export function HealthSettingsCard({ userId }: Props) {
           <TouchableOpacity
             onPress={handleConnect}
             disabled={isConnecting}
-            style={{ marginTop: spacing[3], paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: palette.accent, alignItems: 'center', opacity: isConnecting ? 0.6 : 1 }}
+            style={{ marginTop: spacing[3], paddingVertical: spacing[3], borderRadius: radius.lg, backgroundColor: colors.ink, alignItems: 'center', opacity: isConnecting ? 0.6 : 1 }}
           >
-            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: '#fff' }}>
+            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.onInk }}>
               {isConnecting ? t.health_syncing : connectLabel}
             </Text>
           </TouchableOpacity>
@@ -198,9 +198,9 @@ export function HealthSettingsCard({ userId }: Props) {
                   <TouchableOpacity
                     key={goal}
                     onPress={() => setStepGoal(goal)}
-                    style={{ flex: 1, paddingVertical: spacing[2], borderRadius: radius.md, alignItems: 'center', backgroundColor: active ? `${palette.accent}18` : colors.glassInner, borderWidth: 1, borderColor: active ? palette.accent : colors.border }}
+                    style={{ flex: 1, paddingVertical: spacing[2], borderRadius: radius.md, alignItems: 'center', backgroundColor: active ? `${colors.accent}18` : colors.glassInner, borderWidth: 1, borderColor: active ? colors.accent : colors.border }}
                   >
-                    <Text style={{ fontSize: fontSize.xs, fontWeight: active ? fontWeight.bold : fontWeight.regular, color: active ? palette.accent : colors.textMuted }}>
+                    <Text style={{ fontSize: fontSize.xs, fontWeight: active ? fontWeight.bold : fontWeight.regular, color: active ? colors.accent : colors.textMuted }}>
                       {formatSteps(goal, lang)}
                     </Text>
                   </TouchableOpacity>
@@ -221,9 +221,9 @@ export function HealthSettingsCard({ userId }: Props) {
                   <TouchableOpacity
                     key={goal}
                     onPress={() => setSleepGoal(goal)}
-                    style={{ flex: 1, paddingVertical: spacing[2], borderRadius: radius.md, alignItems: 'center', backgroundColor: active ? `${palette.accent}18` : colors.glassInner, borderWidth: 1, borderColor: active ? palette.accent : colors.border }}
+                    style={{ flex: 1, paddingVertical: spacing[2], borderRadius: radius.md, alignItems: 'center', backgroundColor: active ? `${colors.accent}18` : colors.glassInner, borderWidth: 1, borderColor: active ? colors.accent : colors.border }}
                   >
-                    <Text style={{ fontSize: fontSize.xs, fontWeight: active ? fontWeight.bold : fontWeight.regular, color: active ? palette.accent : colors.textMuted }}>
+                    <Text style={{ fontSize: fontSize.xs, fontWeight: active ? fontWeight.bold : fontWeight.regular, color: active ? colors.accent : colors.textMuted }}>
                       {formatSleepDuration(goal, lang)}
                     </Text>
                   </TouchableOpacity>
@@ -246,7 +246,7 @@ export function HealthSettingsCard({ userId }: Props) {
               accessibilityLabel={t.health_burn_to_budget}
               value={settings?.add_active_energy_to_budget ?? false}
               onValueChange={toggleBudget}
-              trackColor={{ true: palette.accent, false: colors.border }}
+              trackColor={{ true: colors.accent, false: colors.border }}
             />
           </View>
 
@@ -257,8 +257,8 @@ export function HealthSettingsCard({ userId }: Props) {
               disabled={isSyncing}
               style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, paddingVertical: spacing[3], borderRadius: radius.md, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}
             >
-              <Ionicons name="sync-outline" size={15} color={palette.accent} />
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>
+              <Ionicons name="sync-outline" size={15} color={colors.accent} />
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.accent }}>
                 {isSyncing ? t.health_syncing : t.health_sync_now}
               </Text>
             </TouchableOpacity>
@@ -273,7 +273,7 @@ export function HealthSettingsCard({ userId }: Props) {
           </View>
 
           <TouchableOpacity onPress={disconnect} style={{ alignItems: 'center', paddingVertical: spacing[2] }}>
-            <Text style={{ fontSize: fontSize.sm, color: palette.danger }}>
+            <Text style={{ fontSize: fontSize.sm, color: colors.danger }}>
               {t.health_disconnect.replace('{provider}', providerName)}
             </Text>
           </TouchableOpacity>
@@ -294,10 +294,10 @@ function DisclosureRow({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; t
           borderRadius: radius.sm,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: `${palette.accent}12`,
+          backgroundColor: `${colors.accent}12`,
         }}
       >
-        <Ionicons name={icon} size={14} color={palette.accent} />
+        <Ionicons name={icon} size={14} color={colors.accent} />
       </View>
       <Text style={{ flex: 1, fontSize: fontSize.xs, color: colors.textSecondary, lineHeight: 18 }}>{text}</Text>
     </View>

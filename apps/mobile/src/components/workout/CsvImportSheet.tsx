@@ -11,7 +11,7 @@ import { Button } from '../ui/Button'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import { supabase } from '../../lib/supabase'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
 
 interface Props {
   visible: boolean
@@ -119,7 +119,7 @@ export function CsvImportSheet({ visible, onClose, userId }: Props) {
             <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>
               {t.wk_csv_intro}
             </Text>
-            <Button
+            <Button tone="workout"
               label={picking ? t.wk_csv_reading : t.wk_csv_choose}
               onPress={() => void handlePick()}
               loading={picking}
@@ -135,9 +135,9 @@ export function CsvImportSheet({ visible, onClose, userId }: Props) {
               <Row label={t.wk_csv_days} value={String(parsed.workouts.length)} />
               <Row label={t.wk_csv_sets} value={String(totalSets)} />
               {parsed.warmupSets > 0 && <Row label={t.wk_csv_warmups} value={String(parsed.warmupSets)} />}
-              {parsed.skippedRows > 0 && <Row label={t.wk_csv_skipped_rows} value={String(parsed.skippedRows)} color={palette.warning} />}
+              {parsed.skippedRows > 0 && <Row label={t.wk_csv_skipped_rows} value={String(parsed.skippedRows)} color={colors.warning} />}
               {unmatchedNames.length > 0 && (
-                <Row label={t.wk_csv_new_exercises} value={t.wk_csv_auto_created.replace('{n}', String(unmatchedNames.length))} color={palette.info} />
+                <Row label={t.wk_csv_new_exercises} value={t.wk_csv_auto_created.replace('{n}', String(unmatchedNames.length))} color={colors.info} />
               )}
             </View>
 
@@ -167,10 +167,10 @@ export function CsvImportSheet({ visible, onClose, userId }: Props) {
 
             <View style={{ flexDirection: 'row', gap: spacing[2] }}>
               <View style={{ flex: 1 }}>
-                <Button label={t.cancel} variant="secondary" onPress={reset} disabled={importing} fullWidth />
+                <Button tone="workout" label={t.cancel} variant="secondary" onPress={reset} disabled={importing} fullWidth />
               </View>
               <View style={{ flex: 1 }}>
-                <Button
+                <Button tone="workout"
                   label={importing ? t.wk_csv_importing : t.wk_csv_import}
                   onPress={() => void handleConfirm()}
                   loading={importing}
@@ -184,7 +184,7 @@ export function CsvImportSheet({ visible, onClose, userId }: Props) {
         {outcome && (
           <>
             <View style={{ alignItems: 'center', gap: spacing[2], paddingVertical: spacing[3] }}>
-              <Ionicons name="checkmark-circle" size={40} color={palette.success} />
+              <Ionicons name="checkmark-circle" size={40} color={colors.success} />
               <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                 {t.wk_csv_done.replace('{w}', String(outcome.workoutsImported)).replace('{s}', String(outcome.setsImported))}
               </Text>
@@ -197,7 +197,7 @@ export function CsvImportSheet({ visible, onClose, userId }: Props) {
                 </Text>
               )}
             </View>
-            <Button label={t.close} onPress={handleClose} fullWidth />
+            <Button tone="workout" label={t.close} onPress={handleClose} fullWidth />
           </>
         )}
       </View>

@@ -18,7 +18,7 @@ import { useLang } from '@/src/contexts/LangContext'
 import { useSubscriptionStatus } from '@/src/contexts/SubscriptionContext'
 import { useAuth } from '@/src/contexts/AuthContext'
 import { markOnboardingSeen } from '@/src/onboarding/storage'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 
 type SlideKey = 'priority' | 'day' | 'nutrition' | 'health'
 
@@ -114,7 +114,7 @@ export default function OnboardingScreen() {
             {slides.map((slide, i) => (
               <View
                 key={slide.key}
-                style={{ height: 3, flex: 1, borderRadius: radius.full, backgroundColor: i <= index ? palette.accent : colors.border }}
+                style={{ height: 3, flex: 1, borderRadius: radius.full, backgroundColor: i <= index ? colors.accent : colors.border }}
               />
             ))}
           </View>
@@ -129,13 +129,13 @@ export default function OnboardingScreen() {
               gap: spacing[2],
               paddingVertical: 15,
               borderRadius: radius.lg,
-              backgroundColor: palette.accent,
+              backgroundColor: colors.ink,
             }}
           >
-            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: '#fff' }}>
+            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.onInk }}>
               {isLast ? t.onb_start : t.onb_next}
             </Text>
-            {!isLast && <Ionicons name="arrow-forward" size={17} color="#fff" />}
+            {!isLast && <Ionicons name="arrow-forward" size={17} color={colors.onInk} />}
           </TouchableOpacity>
 
           {/* Mevcut hesabı olan misafir ilk adımda girişe geçebilir; veri uyarısı giriş ekranında. */}
@@ -145,7 +145,7 @@ export default function OnboardingScreen() {
               accessibilityRole="button"
               style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.guest_have_account}</Text>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.accent }}>{t.guest_have_account}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -192,16 +192,16 @@ function PriorityPreview() {
               paddingVertical: 3,
               borderRadius: radius.sm,
               alignItems: 'center',
-              backgroundColor: row.hot ? `${palette.accent}22` : colors.glassInner,
+              backgroundColor: row.hot ? `${colors.accent}22` : colors.glassInner,
               borderWidth: 1,
-              borderColor: row.hot ? `${palette.accent}55` : colors.border,
+              borderColor: row.hot ? `${colors.accent}55` : colors.border,
             }}
           >
             <Text
               style={{
                 fontSize: fontSize.xs,
                 fontWeight: fontWeight.bold,
-                color: row.hot ? palette.accent : colors.textSubtle,
+                color: row.hot ? colors.accent : colors.textSubtle,
                 fontVariant: ['tabular-nums'],
               }}
             >
@@ -221,9 +221,9 @@ function DayPreview({ nowLabel }: { nowLabel: string }) {
   const { colors } = useTheme()
   const { t } = useLang()
   const blocks = [
-    { time: '08:00', label: t.onb_block_focus,   tone: palette.focus,   now: true },
-    { time: '12:30', label: t.onb_block_meal,    tone: palette.meal,    now: false },
-    { time: '17:30', label: t.onb_block_workout, tone: palette.workout, now: false },
+    { time: '08:00', label: t.onb_block_focus,   tone: colors.focus,   now: true },
+    { time: '12:30', label: t.onb_block_meal,    tone: colors.meal,    now: false },
+    { time: '17:30', label: t.onb_block_workout, tone: colors.workout, now: false },
   ]
   return (
     <PreviewCard>
@@ -237,8 +237,8 @@ function DayPreview({ nowLabel }: { nowLabel: string }) {
             {block.label}
           </Text>
           {block.now && (
-            <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.full, backgroundColor: `${palette.accent}22` }}>
-              <Text style={{ fontSize: 10, fontWeight: fontWeight.bold, color: palette.accent }}>{nowLabel}</Text>
+            <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.full, backgroundColor: `${colors.accent}22` }}>
+              <Text style={{ fontSize: 10, fontWeight: fontWeight.bold, color: colors.accent }}>{nowLabel}</Text>
             </View>
           )}
         </View>
@@ -251,9 +251,9 @@ function NutritionPreview() {
   const { colors } = useTheme()
   const { t } = useLang()
   const macros = [
-    { label: t.onb_macro_calories, value: 1840, target: 2300, tone: palette.warning },
-    { label: t.onb_macro_protein,  value: 118,  target: 150,  tone: palette.info },
-    { label: t.onb_macro_carbs,    value: 190,  target: 240,  tone: palette.success },
+    { label: t.onb_macro_calories, value: 1840, target: 2300, tone: colors.warning },
+    { label: t.onb_macro_protein,  value: 118,  target: 150,  tone: colors.info },
+    { label: t.onb_macro_carbs,    value: 190,  target: 240,  tone: colors.success },
   ]
   return (
     <PreviewCard>
@@ -285,9 +285,9 @@ function HealthPreview() {
   const { colors } = useTheme()
   const { t } = useLang()
   const metrics = [
-    { icon: 'footsteps-outline' as const, label: t.onb_health_steps, value: '8.240',    tone: palette.info },
-    { icon: 'flame-outline' as const,     label: t.onb_health_active, value: '412 kcal', tone: palette.warning },
-    { icon: 'moon-outline' as const,      label: t.onb_health_sleep,  value: '7s 20d',   tone: palette.deferred },
+    { icon: 'footsteps-outline' as const, label: t.onb_health_steps, value: '8.240',    tone: colors.info },
+    { icon: 'flame-outline' as const,     label: t.onb_health_active, value: '412 kcal', tone: colors.warning },
+    { icon: 'moon-outline' as const,      label: t.onb_health_sleep,  value: '7s 20d',   tone: colors.deferred },
   ]
   return (
     <PreviewCard>

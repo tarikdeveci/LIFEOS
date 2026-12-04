@@ -25,7 +25,7 @@ import { dayPartKey } from '@/src/planning/dayPart'
 import { Button } from '@/src/components/ui/Button'
 import { CoachTarget } from '@/src/onboarding/coach'
 import { useTodayCoach } from '@/src/onboarding/useTodayCoach'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, type Domain, tintOf } from '@/src/theme/tokens'
 
 export default function TodayScreen() {
   const { colors } = useTheme()
@@ -141,8 +141,8 @@ export default function TodayScreen() {
   const totalFat   = dailySummary?.fat      ?? todayMeals.reduce((s, m) => s + (m.total_fat ?? 0), 0)
 
   const blockColors: Record<string, string> = {
-    task: palette.task, routine: palette.routine, break: palette.break,
-    focus: palette.focus, meal: palette.meal, workout: palette.workout,
+    task: colors.task, routine: colors.routine, break: colors.break,
+    focus: colors.focus, meal: colors.meal, workout: colors.workout,
   }
 
   // Sağlık senkronu açık ve "yakılanı bütçeye ekle" seçiliyse kalori hedefini
@@ -170,7 +170,7 @@ export default function TodayScreen() {
       />
       <ScrollView
         contentContainerStyle={{ padding: spacing[5], paddingBottom: bottomPadding }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={palette.accent} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent} />}
         showsVerticalScrollIndicator={false}
       >
         {/* Sağlık bağlı değilken tek satırlık tanıtım kartı (Guideline 2.5.1: HealthKit
@@ -182,11 +182,11 @@ export default function TodayScreen() {
 
         {/* Tasks */}
         <CoachTarget id="today_tasks" style={{ marginBottom: spacing[4] }}><GlassCard>
-          <SectionHeader title={t.today_tasks_section} linkLabel={t.today_all} onPress={() => router.push('/(tabs)/tasks')} />
+          <SectionHeader title={t.today_tasks_section} linkLabel={t.today_all} tone="tasks" onPress={() => router.push('/(tabs)/tasks')} />
           <TouchableOpacity accessible={false} activeOpacity={0.7} onPress={() => router.push('/(tabs)/tasks')} style={{ flexDirection: 'row', gap: spacing[3], marginBottom: spacing[4] }}>
-            <StatCard label={t.today_pending} value={todayTasks.length} color={palette.accent} />
-            <StatCard label={t.today_done_count} value={doneTasks} color={palette.success} />
-            <StatCard label={t.today_planned_hours} value={`${plannedHours}${lang === 'en' ? 'h' : 's'}`} color={palette.warning} />
+            <StatCard label={t.today_pending} value={todayTasks.length} color={colors.accent} />
+            <StatCard label={t.today_done_count} value={doneTasks} color={colors.domain.tasks} />
+            <StatCard label={t.today_planned_hours} value={`${plannedHours}${lang === 'en' ? 'h' : 's'}`} color={colors.domain.plan} />
           </TouchableOpacity>
           {[...todayTasks.slice(0, 3), ...justDoneTasks].map((task) => {
             const isDone = task.status === 'done'
@@ -210,9 +210,9 @@ export default function TodayScreen() {
           {todayTasks.length === 0 && justDoneTasks.length > 0 && (
             <TouchableOpacity onPress={() => router.push(`/report?date=${todayStr}` as never)} accessibilityRole="link"
               style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], minHeight: MIN_TOUCH }}>
-              <Ionicons name="sparkles" size={16} color={palette.success} />
+              <Ionicons name="sparkles" size={16} color={colors.accent} />
               <Text style={{ flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }} numberOfLines={1}>{t.today_all_done}</Text>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.today_day_report}</Text>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.accent }}>{t.today_day_report}</Text>
             </TouchableOpacity>
           )}
           {todayTasks.length === 0 && justDoneTasks.length === 0 && (
@@ -223,10 +223,10 @@ export default function TodayScreen() {
 
         {/* Planning */}
         <CoachTarget id="today_calendar" style={{ marginBottom: spacing[4] }}><GlassCard>
-          <SectionHeader title={t.today_calendar} linkLabel={t.today_open} onPress={() => router.push('/(tabs)/planning')} />
+          <SectionHeader title={t.today_calendar} linkLabel={t.today_open} tone="plan" onPress={() => router.push('/(tabs)/planning')} />
           <TouchableOpacity accessible={false} activeOpacity={0.7} onPress={() => router.push('/(tabs)/planning')}>
           {visibleBlocks.map(({ block, timing }) => {
-            const color = blockColors[block.block_type] ?? palette.accent
+            const color = blockColors[block.block_type] ?? colors.accent
             const isActive = timing.phase === 'active'
             const isPast = timing.phase === 'past'
             return (
@@ -254,8 +254,8 @@ export default function TodayScreen() {
                       {withProgramDay(block.label ?? '', programDays[block.id])}
                     </Text>
                     {isActive && (
-                      <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.full, backgroundColor: color }}>
-                        <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: '#fff' }}>{t.plan_now_badge}</Text>
+                      <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.full, backgroundColor: tintOf(colors, color) }}>
+                        <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color }}>{t.plan_now_badge}</Text>
                       </View>
                     )}
                   </View>
@@ -281,37 +281,37 @@ export default function TodayScreen() {
 
         {/* Nutrition */}
         <GlassCard>
-          <SectionHeader title={t.today_nutrition} linkLabel={t.today_open} onPress={() => router.push('/(tabs)/nutrition')} />
+          <SectionHeader title={t.today_nutrition} linkLabel={t.today_open} tone="nutrition" onPress={() => router.push('/(tabs)/nutrition')} />
 
           <TouchableOpacity accessible={false} activeOpacity={0.7} onPress={() => router.push('/(tabs)/nutrition')} style={{ gap: spacing[2], marginBottom: spacing[4] }}>
             <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-              <StatCard label={t.today_calories} value={`${totalCal}`} color={palette.warning} />
-              <StatCard label={t.nutr_protein} value={`${Math.round(totalProt)}g`} color={palette.info} />
+              <StatCard label={t.today_calories} value={`${totalCal}`} color={colors.domain.nutrition} />
+              <StatCard label={t.nutr_protein} value={`${Math.round(totalProt)}g`} color={colors.domain.nutrition} />
             </View>
             <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-              <StatCard label={t.nutr_carbs} value={`${Math.round(totalCarbs)}g`} color={palette.success} />
-              <StatCard label={t.nutr_fat} value={`${Math.round(totalFat)}g`} color={palette.danger} />
+              <StatCard label={t.nutr_carbs} value={`${Math.round(totalCarbs)}g`} color={colors.domain.nutrition} />
+              <StatCard label={t.nutr_fat} value={`${Math.round(totalFat)}g`} color={colors.domain.nutrition} />
             </View>
           </TouchableOpacity>
 
           {target ? (
             <View style={{ gap: spacing[3] }}>
               {(target.calories ?? 0) > 0 && (
-                <ProgressBar label={t.today_calories} value={totalCal} target={calorieTarget.budget} unit=" kcal" color={palette.warning} />
+                <ProgressBar label={t.today_calories} value={totalCal} target={calorieTarget.budget} unit=" kcal" color={colors.domain.nutrition} />
               )}
               {calorieTarget.bonus > 0 && (
-                <Text style={{ fontSize: fontSize.xs, color: palette.success, marginTop: -spacing[1] }}>
+                <Text style={{ fontSize: fontSize.xs, color: colors.success, marginTop: -spacing[1] }}>
                   +{calorieTarget.bonus} {t.health_budget_bonus}
                 </Text>
               )}
               {(target.protein ?? 0) > 0 && (
-                <ProgressBar label={t.nutr_protein} value={totalProt} target={target.protein} color={palette.info} />
+                <ProgressBar label={t.nutr_protein} value={totalProt} target={target.protein} color={colors.domain.nutrition} />
               )}
               {(target.carbs ?? 0) > 0 && (
-                <ProgressBar label={t.nutr_carbs} value={totalCarbs} target={target.carbs} color={palette.success} />
+                <ProgressBar label={t.nutr_carbs} value={totalCarbs} target={target.carbs} color={colors.domain.nutrition} />
               )}
               {(target.fat ?? 0) > 0 && (
-                <ProgressBar label={t.nutr_fat} value={totalFat} target={target.fat} color={palette.danger} />
+                <ProgressBar label={t.nutr_fat} value={totalFat} target={target.fat} color={colors.domain.nutrition} />
               )}
             </View>
           ) : (
@@ -331,10 +331,12 @@ interface SectionHeaderProps {
   title: string
   linkLabel: string
   onPress: () => void
+  /** Kartın ait olduğu sekmenin alan rengi. */
+  tone: Domain
 }
 
 /** Özet kartının başlığı: bütün satır sekmeye götürür, küçük "Aç" yazısı tek hedef değil (#3). */
-function SectionHeader({ title, linkLabel, onPress }: SectionHeaderProps) {
+function SectionHeader({ title, linkLabel, onPress, tone }: SectionHeaderProps) {
   const { colors } = useTheme()
   return (
     <TouchableOpacity
@@ -344,7 +346,7 @@ function SectionHeader({ title, linkLabel, onPress }: SectionHeaderProps) {
       style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[3] }}
     >
       <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{title}</Text>
-      <Text style={{ fontSize: fontSize.sm, color: palette.accent, fontWeight: fontWeight.semibold }}>{linkLabel}</Text>
+      <Text style={{ fontSize: fontSize.sm, color: colors.domain[tone], fontWeight: fontWeight.semibold }}>{linkLabel}</Text>
     </TouchableOpacity>
   )
 }
@@ -372,7 +374,7 @@ function MinimumDayControls({ day }: MinimumDayControlsProps) {
       {day.minimum && !day.hasProtected && (
         <TouchableOpacity onPress={() => router.push('/(tabs)/planning')} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
           <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary }}>{t.today_minimum_empty}</Text>
-          <Text style={{ fontSize: fontSize.sm, color: palette.accent, fontWeight: fontWeight.semibold, marginTop: 2 }}>{t.today_minimum_go_routines}</Text>
+          <Text style={{ fontSize: fontSize.sm, color: colors.domain.plan, fontWeight: fontWeight.semibold, marginTop: 2 }}>{t.today_minimum_go_routines}</Text>
         </TouchableOpacity>
       )}
       {day.minimum && closedRows.length > 0 && (
@@ -395,9 +397,10 @@ function MinimumDayControls({ day }: MinimumDayControlsProps) {
         </View>
       ))}
       {day.failed && (
-        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: palette.danger }}>{t.today_minimum_error}</Text>
+        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: colors.danger }}>{t.today_minimum_error}</Text>
       )}
       <Button
+        tone="plan"
         label={day.minimum ? t.today_minimum_off : t.today_minimum_on}
         onPress={() => void day.toggle()}
         loading={day.busy}

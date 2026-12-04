@@ -5,7 +5,7 @@ import { formatDuration, minutesToClock, type DayPosition } from '@lifeos/shared
 import { GlassCard } from '../ui/GlassCard'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, hitSlopFor } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, hitSlopFor } from '../../theme/tokens'
 
 interface Props {
   position: DayPosition
@@ -26,7 +26,7 @@ export function NowCard({ position, blockColors, blockLabels, onJumpToNow, child
   const { t, lang } = useLang()
   const { activeBlock, activeTiming, nextBlock, nextTiming, nowMinute, afterLastBlock, allDone } = position
 
-  const accent = activeBlock ? blockColors[activeBlock.block_type] ?? palette.accent : palette.accent
+  const accent = activeBlock ? blockColors[activeBlock.block_type] ?? colors.domain.plan : colors.domain.plan
   const label = (b: NonNullable<DayPosition['nextBlock']>) => b.label ?? blockLabels[b.block_type] ?? b.block_type
 
   return (
@@ -77,7 +77,7 @@ export function NowCard({ position, blockColors, blockLabels, onJumpToNow, child
           <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.textSubtle, textTransform: 'uppercase', letterSpacing: 0.6 }}>
             {t.plan_next}
           </Text>
-          <View style={{ width: 3, height: 14, borderRadius: 2, backgroundColor: blockColors[nextBlock.block_type] ?? palette.accent }} />
+          <View style={{ width: 3, height: 14, borderRadius: 2, backgroundColor: blockColors[nextBlock.block_type] ?? colors.domain.plan }} />
           <Text style={{ flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textSecondary }} numberOfLines={1}>
             {label(nextBlock)}
           </Text>

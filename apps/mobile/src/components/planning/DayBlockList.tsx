@@ -17,7 +17,7 @@ import { GlassCard } from '../ui/GlassCard'
 import { TaskCheckbox } from '../ui/TaskCheckbox'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
 import type { LocalCalendarEvent } from '../../utils/calendarSync'
 import { withProgramDay } from '../../hooks/useProgramDays'
 import { dayPartKey } from '../../planning/dayPart'
@@ -158,7 +158,7 @@ export function DayBlockList({
         timing={timing}
         isToday={isToday}
         isNext={index === nextIndex && activeIndex === -1}
-        color={blockColors[block.block_type] ?? palette.accent}
+        color={blockColors[block.block_type] ?? colors.domain.plan}
         typeLabel={blockLabels[block.block_type] ?? block.block_type}
         programDay={programDays?.[block.id]}
         onDelete={() => onDelete(block.id)}
@@ -182,7 +182,7 @@ export function DayBlockList({
         <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: spacing[3] }}>
           <Text style={{ flex: 1, fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{t.plan_agenda}</Text>
           {blocks.length > 0 && (
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: doneCount === blocks.length ? palette.success : colors.textSubtle }}>
+            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: doneCount === blocks.length ? colors.success : colors.textSubtle }}>
               ✓ {doneCount}/{blocks.length}
             </Text>
           )}
@@ -213,16 +213,17 @@ function GapRow({ minutes }: { minutes: number }) {
 }
 
 function NowLine({ nowMinute, onLayoutY }: { nowMinute: number; onLayoutY?: (y: number) => void }) {
+  const { colors } = useTheme()
   return (
     <View
       onLayout={onLayoutY ? (e) => onLayoutY(e.nativeEvent.layout.y) : undefined}
       style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: spacing[1] }}
     >
-      <Text style={{ width: TIME_COL + spacing[2], fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: palette.accent, fontVariant: ['tabular-nums'] }}>
+      <Text style={{ width: TIME_COL + spacing[2], fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.domain.plan, fontVariant: ['tabular-nums'] }}>
         {minutesToClock(nowMinute)}
       </Text>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: palette.accent }} />
-      <View style={{ flex: 1, height: 2, borderRadius: 1, backgroundColor: palette.accent }} />
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.domain.plan }} />
+      <View style={{ flex: 1, height: 2, borderRadius: 1, backgroundColor: colors.domain.plan }} />
     </View>
   )
 }

@@ -25,7 +25,7 @@ import { WeeklyRoutines } from '@/src/components/planning/WeeklyRoutines'
 import { GoalsCard } from '@/src/components/planning/GoalsCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, MIN_TOUCH } from '@/src/theme/tokens'
 import { useCalendarStore } from '@/src/stores/calendarStore'
 import { useCalendarAutoSync } from '@/src/hooks/useCalendarAutoSync'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
@@ -35,8 +35,6 @@ import { useRequireAccount } from '@/src/hooks/useRequireAccount'
 import { useFreeAiPlans } from '@/src/hooks/useFreeAiPlans'
 import { useProgramDays } from '@/src/hooks/useProgramDays'
 import { celebrate } from '@/src/components/Celebration'
-
-const BLOCK_COLORS: Record<BlockType, string> = { task: palette.task, routine: palette.routine, break: palette.break, focus: palette.focus, meal: palette.meal, workout: palette.workout }
 
 function getWeekDays(anchor: Date): Date[] {
   const start = new Date(anchor)
@@ -57,6 +55,10 @@ function inferRequestedDate(input: string, fallbackDate: string): string {
 
 export default function PlanningScreen() {
   const { colors } = useTheme()
+  const BLOCK_COLORS = useMemo<Record<BlockType, string>>(
+    () => ({ task: colors.task, routine: colors.routine, break: colors.break, focus: colors.focus, meal: colors.meal, workout: colors.workout }),
+    [colors],
+  )
   const { t, lang } = useLang()
   const bottomPadding = useBottomTabPadding()
   const { timeBlocks, dailyPlan, busy, fetchDayData, removeTimeBlock, setBlockDone } = usePlanningStore()
@@ -310,18 +312,18 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
         subtitle={dayTitle}
         right={
           <>
-            <TouchableOpacity onPress={openPlanning} disabled={isCheckingPro} accessibilityRole="button" accessibilityLabel={t.ritual_start} style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: `${palette.accent}18`, borderWidth: 1, borderColor: `${palette.accent}30`, alignItems: 'center', justifyContent: 'center', opacity: aiUnlocked || isViewingToday ? 1 : 0.55 }}>
-              <Ionicons name={aiUnlocked || isViewingToday ? 'sparkles-outline' : 'lock-closed-outline'} size={18} color={palette.accent} />
+            <TouchableOpacity onPress={openPlanning} disabled={isCheckingPro} accessibilityRole="button" accessibilityLabel={t.ritual_start} style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: `${colors.domain.plan}18`, borderWidth: 1, borderColor: `${colors.domain.plan}30`, alignItems: 'center', justifyContent: 'center', opacity: aiUnlocked || isViewingToday ? 1 : 0.55 }}>
+              <Ionicons name={aiUnlocked || isViewingToday ? 'sparkles-outline' : 'lock-closed-outline'} size={18} color={colors.domain.plan} />
               {hasFreePlan && freePlansLeft !== null && (
-                <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: palette.accent, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: '#fff' }}>{freePlansLeft}</Text>
+                <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.domain.plan, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.onFill }}>{freePlansLeft}</Text>
                 </View>
               )}
             </TouchableOpacity>
             {/* Yazılı düğme: tek başına + işareti ne eklediğini söylemiyordu. */}
-            <TouchableOpacity onPress={() => setBlockSheet('new')} accessibilityRole="button" accessibilityLabel={t.plan_new_block} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], minHeight: MIN_TOUCH, paddingHorizontal: spacing[4], borderRadius: MIN_TOUCH / 2, backgroundColor: palette.accent }}>
-              <Ionicons name="add" size={20} color="#fff" />
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: '#fff' }}>{t.add}</Text>
+            <TouchableOpacity onPress={() => setBlockSheet('new')} accessibilityRole="button" accessibilityLabel={t.plan_new_block} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], minHeight: MIN_TOUCH, paddingHorizontal: spacing[4], borderRadius: MIN_TOUCH / 2, backgroundColor: colors.ink }}>
+              <Ionicons name="add" size={20} color={colors.onInk} />
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.onInk }}>{t.add}</Text>
             </TouchableOpacity>
           </>
         }
@@ -329,7 +331,7 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={{ padding: spacing[5], paddingBottom: bottomPadding }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={palette.accent} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.domain.plan} />}
         showsVerticalScrollIndicator={false}
         // İçindeki kartların açtığı pencereler (rutin, alışkanlık, hedef) React ağacında bu
         // listenin çocuğu: varsayılan değerde klavye açıkken ilk dokunuşu bu liste yutar.
@@ -379,11 +381,11 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
           header={dayPosition && dayBlocks.length > 0 ? <CapacityRow /> : undefined}
           emptyContent={
             <View style={{ alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3] }}>
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: `${palette.accent}14`, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="calendar-outline" size={26} color={palette.accent} />
+              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: `${colors.domain.plan}14`, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="calendar-outline" size={26} color={colors.domain.plan} />
               </View>
               <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center' }}>{t.plan_no_blocks}</Text>
-              <Button
+              <Button tone="plan"
                 label={isViewingToday ? t.ritual_start : aiPlanLabel}
                 onPress={openPlanning}
                 // Abonelik durumu okunurken kullanıcı da henüz yüklenmemiş
@@ -426,7 +428,7 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
         visible={showAiChat}
         onClose={() => setShowAiChat(false)}
         title={freePlansLabel ? `${t.plan_ai_planning} · ${freePlansLabel}` : t.plan_ai_planning}
-        accent={palette.accent}
+        accent={colors.domain.plan}
         messages={aiChatMsgs}
         loading={aiLoading}
         input={aiInput}

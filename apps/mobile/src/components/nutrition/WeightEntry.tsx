@@ -5,7 +5,7 @@ import { BODY_LIMITS, formatWeightKg } from '@lifeos/shared'
 import { Button } from '../ui/Button'
 import { useLang } from '../../contexts/LangContext'
 import { useTheme } from '../../contexts/ThemeContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
 
 const { min: MIN_KG, max: MAX_KG } = BODY_LIMITS.weightKg
 
@@ -56,9 +56,9 @@ export function WeightEntry({ initialKg, savedToday, saving, disabled, onSave }:
         onPress={() => step(delta)}
         disabled={busy}
         accessibilityLabel={label}
-        style={{ width: 44, height: 44, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: `${palette.accent}14` }}
+        style={{ width: 44, height: 44, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.domain.nutrition}14` }}
       >
-        <Ionicons name={icon} size={22} color={palette.accent} />
+        <Ionicons name={icon} size={22} color={colors.domain.nutrition} />
       </TouchableOpacity>
     )
   }
@@ -89,11 +89,11 @@ export function WeightEntry({ initialKg, savedToday, saving, disabled, onSave }:
         {stepButton('add', STEP_KG, t.nut_weight_inc)}
       </View>
       {text.trim() !== '' && !valid && (
-        <Text style={{ fontSize: fontSize.xs, color: palette.danger, textAlign: 'center' }}>
+        <Text style={{ fontSize: fontSize.xs, color: colors.danger, textAlign: 'center' }}>
           {t.nut_weight_invalid.replace('{min}', String(MIN_KG)).replace('{max}', String(MAX_KG))}
         </Text>
       )}
-      <Button
+      <Button tone="nutrition"
         label={unchanged ? t.nut_weight_saved : savedToday ? t.nut_weight_update : t.nut_weight_save}
         onPress={() => {
           if (valid) void onSave(parsed)

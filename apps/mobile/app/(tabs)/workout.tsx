@@ -37,7 +37,7 @@ import { useProgramPlanner } from '@/src/hooks/useProgramPlanner'
 import { useProgramEditor } from '@/src/hooks/useProgramEditor'
 import { ProgramEditView } from '@/src/components/workout/ProgramEditView'
 import { useWorkoutCoach } from '@/src/hooks/useWorkoutCoach'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
 
 type WorkoutTab = 'today' | 'library' | 'programs' | 'history'
 
@@ -189,16 +189,16 @@ export default function WorkoutScreen() {
         title={t.work_title}
         right={
           tab === 'today' && todayWorkout && todayWorkout.status !== 'completed' ? (
-            <TouchableOpacity onPress={() => setTab('library')} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing[4], paddingVertical: 10, borderRadius: radius.full, backgroundColor: `${palette.workout}18`, borderWidth: 1, borderColor: `${palette.workout}30` }}>
-              <Ionicons name="search-outline" size={14} color={palette.workout} />
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.workout }}>{t.wk_add_exercise_btn}</Text>
+            <TouchableOpacity onPress={() => setTab('library')} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing[4], paddingVertical: 10, borderRadius: radius.full, backgroundColor: `${colors.workout}18`, borderWidth: 1, borderColor: `${colors.workout}30` }}>
+              <Ionicons name="search-outline" size={14} color={colors.workout} />
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>{t.wk_add_exercise_btn}</Text>
             </TouchableOpacity>
           ) : undefined
         }
       />
       <ScrollView
         contentContainerStyle={{ padding: spacing[5], paddingBottom: bottomPadding }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={palette.workout} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.workout} />}
         showsVerticalScrollIndicator={false}
       >
         {/* Tabs */}
@@ -292,7 +292,7 @@ export default function WorkoutScreen() {
       <BottomSheet visible={session.showStart} onClose={() => session.setShowStart(false)} title={t.work_start_modal}>
         <View style={{ gap: spacing[4] }}>
           <Input label={t.wk_workout_name} value={session.workoutName} onChangeText={session.setWorkoutName} placeholder={t.wk_workout_name_ph} autoFocus />
-          <Button label={session.starting ? t.wk_starting : t.wk_start} onPress={session.handleStart} loading={session.starting} fullWidth />
+          <Button tone="workout" label={session.starting ? t.wk_starting : t.wk_start} onPress={session.handleStart} loading={session.starting} fullWidth />
         </View>
       </BottomSheet>
 
@@ -418,7 +418,7 @@ export default function WorkoutScreen() {
         visible={coach.showCoach}
         onClose={() => coach.setShowCoach(false)}
         title={t.coach_title}
-        accent={palette.accent}
+        accent={colors.workout}
         messages={coach.coachMsgs}
         loading={coach.coachLoading}
         input={coach.coachInput}
