@@ -15,6 +15,7 @@ export type AiRoute =
   | 'nutrition_chat'
   | 'life_setup'
   | 'daily_report'
+  | 'year_review'
   | 'meal_extract'
   | 'meal_verify'
   | 'meal_portion'
@@ -30,6 +31,7 @@ export const AI_ROUTES: readonly AiRoute[] = [
   'nutrition_chat',
   'life_setup',
   'daily_report',
+  'year_review',
   'meal_extract',
   'meal_verify',
   'meal_portion',

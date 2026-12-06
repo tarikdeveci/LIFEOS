@@ -23,8 +23,8 @@ interface GoalsPanelProps {
   onStepToggle?: () => void
 }
 
-const HORIZONS: GoalHorizon[] = ['week', 'month', 'quarter']
-const PARENT_OF: Record<GoalHorizon, GoalHorizon | null> = { week: 'month', month: 'quarter', quarter: null }
+const HORIZONS: GoalHorizon[] = ['week', 'month', 'quarter', 'year']
+const PARENT_OF: Record<GoalHorizon, GoalHorizon | null> = { week: 'month', month: 'quarter', quarter: 'year', year: null }
 
 /** Çeyrek, ay ve hafta hedefleri. Eski localStorage haftalık hedeflerini bir kez DB'ye taşır. */
 export function GoalsPanel({ userId, onStepToggle }: GoalsPanelProps) {
@@ -117,7 +117,7 @@ export function GoalsPanel({ userId, onStepToggle }: GoalsPanelProps) {
             onClick={() => setTab(h)}
             className={`flex-1 rounded-lg py-1 text-[11px] font-medium ${tab === h ? 'bg-surface text-primary shadow-sm' : 'text-muted'}`}
           >
-            {h === 'week' ? t.goal_tab_week : h === 'month' ? t.goal_tab_month : t.goal_tab_quarter}
+            {h === 'week' ? t.goal_tab_week : h === 'month' ? t.goal_tab_month : h === 'quarter' ? t.goal_tab_quarter : t.goal_tab_year}
           </button>
         ))}
       </div>

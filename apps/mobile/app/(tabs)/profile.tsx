@@ -16,6 +16,7 @@ import { AccountCards } from '@/src/components/profile/AccountCards'
 import { ScreenHeader } from '@/src/components/ui/ScreenHeader'
 import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
 import { GlassCard } from '@/src/components/ui/GlassCard'
+import { YearReviewRow } from '@/src/components/year/YearReviewRow'
 import { HealthSettingsCard } from '@/src/components/health/HealthSettingsCard'
 import { HealthCard } from '@/src/components/health/HealthCard'
 import { AdaptiveTdeeCard } from '@/src/components/nutrition/AdaptiveTdeeCard'
@@ -415,6 +416,7 @@ export default function ProfileScreen() {
             </View>
           </GlassCard>
         </TouchableOpacity>
+        <YearReviewRow />
 
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginBottom: spacing[3] }}>

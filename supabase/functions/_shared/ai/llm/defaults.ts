@@ -47,6 +47,7 @@ export const DEFAULT_ROUTES: Readonly<Record<AiRoute, { primary: string; fallbac
   nutrition_chat: { primary: 'opus-5', fallback: 'sonnet-5' },
   life_setup: { primary: 'opus-5', fallback: 'sonnet-5' },
   daily_report: { primary: 'opus-5', fallback: 'sonnet-5' },
+  year_review: { primary: 'opus-5', fallback: 'sonnet-5' },
   meal_extract: { primary: 'opus-4-6', fallback: 'sonnet-5-nothink' },
   meal_verify: { primary: 'sonnet-5-nothink', fallback: null },
   meal_portion: { primary: 'sonnet-5-nothink', fallback: null },

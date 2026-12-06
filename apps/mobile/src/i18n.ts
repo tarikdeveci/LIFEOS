@@ -7,6 +7,7 @@ import { miscEn, miscTr } from './i18nMisc'
 import { uxEn, uxTr } from './i18nUx'
 import { guestEn, guestTr } from './i18nGuest'
 import { aiEn, aiTr } from './i18nAi'
+import { yearEn, yearTr } from './i18nYear'
 import { reportEn, reportTr } from '@lifeos/shared'
 import { lifeSetupEn, lifeSetupTr, REVIEW_I18N } from '@lifeos/shared'
 
@@ -861,11 +862,11 @@ const translations = {
   },
 } as const
 
-export type Translations = { [K in keyof typeof translations.en | keyof typeof workoutEn | keyof typeof workoutFlowEn | keyof typeof formsEn | keyof typeof accountEn | keyof typeof nutritionEn | keyof typeof miscEn | keyof typeof uxEn | keyof typeof guestEn | keyof typeof aiEn | keyof typeof reportEn | keyof typeof lifeSetupEn | keyof typeof REVIEW_I18N.en]: string }
+export type Translations = { [K in keyof typeof translations.en | keyof typeof workoutEn | keyof typeof workoutFlowEn | keyof typeof formsEn | keyof typeof accountEn | keyof typeof nutritionEn | keyof typeof miscEn | keyof typeof uxEn | keyof typeof guestEn | keyof typeof aiEn | keyof typeof yearEn | keyof typeof reportEn | keyof typeof lifeSetupEn | keyof typeof REVIEW_I18N.en]: string }
 
 const merged = {
-  en: { ...translations.en, ...workoutEn, ...workoutFlowEn, ...formsEn, ...accountEn, ...nutritionEn, ...miscEn, ...uxEn, ...guestEn, ...aiEn, ...reportEn, ...lifeSetupEn, ...REVIEW_I18N.en },
-  tr: { ...translations.tr, ...workoutTr, ...workoutFlowTr, ...formsTr, ...accountTr, ...nutritionTr, ...miscTr, ...uxTr, ...guestTr, ...aiTr, ...reportTr, ...lifeSetupTr, ...REVIEW_I18N.tr, wk_sched_cal_none: 'Telefon takviminde etkinlik eklenebilen bir takvim yok. Telefon ayarlarından bir takvim hesabı ekleyip tekrar dene.' },
+  en: { ...translations.en, ...workoutEn, ...workoutFlowEn, ...formsEn, ...accountEn, ...nutritionEn, ...miscEn, ...uxEn, ...guestEn, ...aiEn, ...yearEn, ...reportEn, ...lifeSetupEn, ...REVIEW_I18N.en },
+  tr: { ...translations.tr, ...workoutTr, ...workoutFlowTr, ...formsTr, ...accountTr, ...nutritionTr, ...miscTr, ...uxTr, ...guestTr, ...aiTr, ...yearTr, ...reportTr, ...lifeSetupTr, ...REVIEW_I18N.tr, wk_sched_cal_none: 'Telefon takviminde etkinlik eklenebilen bir takvim yok. Telefon ayarlarından bir takvim hesabı ekleyip tekrar dene.' },
 }
 
 export function getTranslations(lang: Language): Translations {

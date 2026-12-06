@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, Alert } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFocusEffect } from 'expo-router'
 import type { GoalCountMode } from '@lifeos/shared'
-import { goalPeriodStart, goalTreeProgress, todayDate, useGoalStore } from '@lifeos/shared'
+import { goalPeriodStart, goalTreeProgress, todayDate, useGoalStore, yearReviewSeason } from '@lifeos/shared'
 import { supabase } from '@/src/lib/supabase'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { CollapsibleTitle } from '@/src/components/planning/CollapsibleTitle'
@@ -16,6 +16,7 @@ import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '@/src/
 import { GoalProgressEntries } from './GoalProgressEntries'
 import { GoalSteps } from './GoalSteps'
 import { showError } from '@/src/components/ui/Notice'
+import { YearGoalList, yearGoalTree } from '@/src/components/year/YearGoalList'
 
 interface Props { userId: string }
 
@@ -23,7 +24,8 @@ interface Draft { title: string; target: string; unit: string; tags: string; cou
 const EMPTY: Draft = { title: '', target: '3', unit: '', tags: '', countMode: 'tasks' }
 
 /**
- * Bu haftanın hedefleri ve ilerlemesi. Ay ve çeyrek hedefleri web'de düzenlenir; burada sadece hafta.
+ * Bu haftanın hedefleri ve ilerlemesi; üstte Yılını planla'dan gelen yıl hedefleri ve çeyrekleri.
+ * Ay hedefleri web'de düzenlenir.
  * Kapalı başlar: haftada bir bakılan şey günlük akışı uzatmasın.
  */
 export function GoalsCard({ userId }: Props) {
@@ -37,6 +39,7 @@ export function GoalsCard({ userId }: Props) {
   const setSheet = (sheet: boolean) => setUi((state) => ({ ...state, sheet }))
   const setSaving = (saving: boolean) => setUi((state) => ({ ...state, saving }))
   const week = goalPeriodStart('week', todayDate())
+  const planYear = yearReviewSeason(todayDate()).planYear
 
   // Sekmeye her dönüşte: başka sekmede tamamlanan bağlı görev ilerlemeye yansısın.
   useFocusEffect(useCallback(() => { void fetchGoals(supabase, userId) }, [userId, fetchGoals]))
@@ -46,7 +49,10 @@ export function GoalsCard({ userId }: Props) {
   const isDone = (g: (typeof weekly)[number]) => (progress.get(g.id)?.pct ?? 0) >= 100 || g.status === 'done'
   // Yükleme hatası boş liste gibi görünmesin: "henüz hedef yok" mevcut hedefleri saklıyordu.
   const loadFailed = error !== null && goals.length === 0
+  const hasYear = yearGoalTree(goals, planYear).length > 0
   const summary = loadFailed ? t.goals_load_error
+    : weekly.length === 0 && hasYear
+    ? t.year_section_title.replace('{year}', String(planYear))
     : weekly.length === 0
     ? t.goals_none_yet
     : t.goals_summary.replace('{done}', String(weekly.filter(isDone).length)).replace('{n}', String(weekly.length))
@@ -93,7 +99,7 @@ export function GoalsCard({ userId }: Props) {
 
   return (
     <GlassCard style={{ marginBottom: spacing[3] }}>
-      <CollapsibleTitle title={t.goals_title} summary={summary} open={open} onToggle={() => { if (!loadFailed && weekly.length === 0) setSheet(true); else setOpen((v) => !v) }}
+      <CollapsibleTitle title={t.goals_title} summary={summary} open={open} onToggle={() => { if (!loadFailed && weekly.length === 0 && !hasYear) setSheet(true); else setOpen((v) => !v) }}
         onAdd={() => setSheet(true)} addLabel={t.goals_add} />
 
       {open && error && !loadFailed && <Text style={{ color: colors.danger, fontSize: fontSize.sm }}>{t.goals_error}</Text>}
@@ -102,6 +108,15 @@ export function GoalsCard({ userId }: Props) {
         <TouchableOpacity onPress={() => void fetchGoals(supabase, userId)} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing[3] }}>
           <Text style={{ fontSize: fontSize.sm, color: colors.domain.plan, fontWeight: fontWeight.semibold }}>{t.retry}</Text>
         </TouchableOpacity>
+      )}
+
+      {open && !loadFailed && hasYear && (
+        <View style={{ gap: spacing[2], marginBottom: spacing[4] }}>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted }}>
+            {t.year_section_title.replace('{year}', String(planYear))}
+          </Text>
+          <YearGoalList planYear={planYear} />
+        </View>
       )}
 
       {open && !loadFailed && weekly.length === 0 && (

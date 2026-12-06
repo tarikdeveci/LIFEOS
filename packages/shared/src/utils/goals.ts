@@ -24,6 +24,7 @@ function ymd(dateStr: string): [number, number, number] {
 export function goalPeriodStart(horizon: GoalHorizon, dateStr: string): string {
   if (horizon === 'week') return mondayOf(dateStr)
   const [y, m] = ymd(dateStr)
+  if (horizon === 'year') return `${y}-01-01`
   if (horizon === 'month') return `${y}-${pad(m)}-01`
   const qMonth = Math.floor((m - 1) / 3) * 3 + 1
   return `${y}-${pad(qMonth)}-01`
@@ -39,7 +40,7 @@ export function addMonths(monthStart: string, delta: number): string {
 /** Periyodun son günü (dahil). */
 export function goalPeriodEnd(horizon: GoalHorizon, periodStart: string): string {
   if (horizon === 'week') return shiftIsoDate(periodStart, 6)
-  const next = addMonths(periodStart, horizon === 'month' ? 1 : 3)
+  const next = addMonths(periodStart, horizon === 'month' ? 1 : horizon === 'quarter' ? 3 : 12)
   return shiftIsoDate(next, -1)
 }
 
@@ -94,10 +95,10 @@ export function computeGoalProgress(
   return { current, total, pct: Math.round((current / total) * 100) }
 }
 
-/** Tüm ağacın ilerlemesi; önce haftalar, sonra aylar, sonra çeyrekler hesaplanır. */
+/** Tüm ağacın ilerlemesi; önce haftalar, sonra aylar, çeyrekler ve en son yıllar hesaplanır. */
 export function goalTreeProgress(goals: Goal[], tasks: GoalTaskLike[], entries: GoalEntry[] = []): Map<string, GoalProgressInfo> {
   const out = new Map<string, GoalProgressInfo>()
-  for (const horizon of ['week', 'month', 'quarter'] as const) {
+  for (const horizon of ['week', 'month', 'quarter', 'year'] as const) {
     for (const goal of goals.filter((g) => g.horizon === horizon)) {
       const children = goals
         .filter((c) => c.parent_id === goal.id)
