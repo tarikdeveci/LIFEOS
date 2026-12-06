@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
-import type { Routine, RoutineDayOverride, Weekday } from '@lifeos/shared'
+import type { DayRow, DayRows, Routine, RoutineDayOverride, Weekday } from '@lifeos/shared'
 import { getRoutineDayOverrides } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
 import { Input } from '@/src/components/ui/Input'
@@ -8,7 +8,6 @@ import { TimeField } from '@/src/components/ui/PickerField'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH } from '@/src/theme/tokens'
-import type { DayRow, DayRows } from '@/src/planning/dayRows'
 
 /**
  * Düzenlenen rutinin kayıtlı satırları. Yeni rutinde hemen hazır, boş liste. Sonuç hangi rutine
