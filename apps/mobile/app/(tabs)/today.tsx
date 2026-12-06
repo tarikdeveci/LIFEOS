@@ -3,7 +3,7 @@ import { ScrollView, View, Text, TouchableOpacity, RefreshControl } from 'react-
 import { router } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { supabase } from '@/src/lib/supabase'
-import { useTaskStore, usePlanningStore, useNutritionStore, useRoutineStore, blockTiming, formatDuration, minutesOfDay, todayDate, calorieBudget } from '@lifeos/shared'
+import { useTaskStore, usePlanningStore, useNutritionStore, useRoutineStore, blockTiming, formatDuration, minutesOfDay, todayDate } from '@lifeos/shared'
 import type { Task } from '@lifeos/shared'
 import { nearestPendingTask } from '@lifeos/shared'
 import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
@@ -15,6 +15,7 @@ import { ProgressBar } from '@/src/components/ui/ProgressBar'
 import { HealthConnectPrompt } from '@/src/components/health/HealthCard'
 import { NextTaskRow } from '@/src/components/tasks/NextTaskRow'
 import { useHealthStore } from '@/src/stores/healthStore'
+import { useCalorieBudget } from '@/src/hooks/useCalorieBudget'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
@@ -146,14 +147,10 @@ export default function TodayScreen() {
     focus: colors.focus, meal: colors.meal, workout: colors.workout,
   }
 
-  // Sağlık senkronu açık ve "yakılanı bütçeye ekle" seçiliyse kalori hedefini
-  // aktif kaloriyle büyüt (yediğin - yaktığın). Veri yoksa bonus 0.
+  // Beslenme sekmesiyle aynı hedef: senkron açık ve "yakılanı bütçeye ekle" seçiliyse
+  // aktif kalori eklenir (yediğin - yaktığın). Veri yoksa bonus 0.
   const healthEnabled = health.settings?.enabled ?? false
-  const calorieTarget = calorieBudget(
-    target?.calories ?? 0,
-    health.today?.active_energy_kcal ?? null,
-    health.settings?.add_active_energy_to_budget ?? false,
-  )
+  const calorieTarget = useCalorieBudget(target?.calories ?? 0)
   const macros = [
     { label: t.today_calories, value: `${totalCal}` },
     { label: t.nutr_protein, value: `${Math.round(totalProt)}g` },
