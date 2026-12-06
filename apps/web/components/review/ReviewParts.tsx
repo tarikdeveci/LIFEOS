@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { BLOCK_TYPE_COLORS, type BlockType, type ReviewDay, type ReviewTask } from '@lifeos/shared'
+import { type BlockType, type ReviewDay, type ReviewTask } from '@lifeos/shared'
+import { BLOCK_COLORS } from '@/lib/theme/blockColors'
 
 interface MetricCardProps {
   label: string
@@ -78,7 +79,7 @@ export function TypeBreakdown({ entries, typeName, formatMinutes }: TypeBreakdow
           <div className="h-2 overflow-hidden rounded-full bg-border/40">
             <div className="h-full rounded-full" style={{
               width: `${total > 0 ? (entry.planned / total) * 100 : 0}%`,
-              backgroundColor: BLOCK_TYPE_COLORS[entry.type],
+              backgroundColor: BLOCK_COLORS[entry.type],
               opacity: entry.planned > 0 ? 0.35 + 0.65 * (entry.completed / entry.planned) : 1,
             }} />
           </div>

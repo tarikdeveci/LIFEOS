@@ -4,8 +4,8 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   useWorkoutStore,
   todayDate, relativeDateLabel, shiftIsoDate, toDateString, findProgramProgress,
-  WORKOUT_CATEGORY_LABELS, WORKOUT_CATEGORY_COLORS,
-  WORKOUT_STATUS_LABELS, WORKOUT_STATUS_COLORS,
+  WORKOUT_CATEGORY_LABELS,
+  WORKOUT_STATUS_LABELS,
   BODY_REGION_LABELS,
   type WorkoutCategory, type BodyRegion, type AiWorkoutPlan, type WorkoutProgram as CloudWorkoutProgram,
   type AiProgramPlan, describeAiError } from '@lifeos/shared'
@@ -21,6 +21,7 @@ import { useLang } from '@/lib/contexts/LangContext'
 import { programDayLabel } from '@/lib/i18nFlex'
 import { useLegacyProgramMigration } from '@/lib/hooks/useLegacyProgramMigration'
 import { manualProgramToPlan, targetWeightFromNotes, type ManualProgramExercise as ProgramExercise } from '@/lib/workoutPrograms'
+import { WORKOUT_CATEGORY_COLORS, WORKOUT_STATUS_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 interface WorkoutViewProps { userId: string }
 
@@ -592,7 +593,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
                       <span
                         className="mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium"
                         style={{
-                          backgroundColor: WORKOUT_STATUS_COLORS[todayWorkout.status] + '22',
+                          backgroundColor: tintOf(WORKOUT_STATUS_COLORS[todayWorkout.status], 13),
                           color: WORKOUT_STATUS_COLORS[todayWorkout.status],
                         }}
                       >
@@ -816,7 +817,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
                     <span
                       className="rounded-full px-2 py-0.5 text-xs font-medium"
                       style={{
-                        backgroundColor: WORKOUT_STATUS_COLORS[w.status] + '22',
+                        backgroundColor: tintOf(WORKOUT_STATUS_COLORS[w.status], 13),
                         color: WORKOUT_STATUS_COLORS[w.status],
                       }}
                     >
@@ -1211,7 +1212,7 @@ function SetRow({ set, onToggle, onDelete }: {
       </div>
       <span
         className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-        style={{ backgroundColor: color + '22', color }}
+        style={{ backgroundColor: tintOf(color, 13), color }}
       >
         {set.exercise?.muscle_group?.name ?? '—'}
       </span>
@@ -1240,7 +1241,7 @@ function ExerciseCard({ exercise, onSelect }: {
         <p className="font-semibold text-primary text-sm leading-tight">{exercise.name}</p>
         <span
           className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
-          style={{ backgroundColor: color + '22', color }}
+          style={{ backgroundColor: tintOf(color, 13), color }}
         >
           {WORKOUT_CATEGORY_LABELS[exercise.category]}
         </span>

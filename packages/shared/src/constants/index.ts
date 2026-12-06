@@ -23,15 +23,6 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
 }
 
 // Time block renkleri (hex)
-export const BLOCK_TYPE_COLORS: Record<BlockType, string> = {
-  task:    '#4A90D9', // blue
-  routine: '#34A853', // green
-  break:   '#F59E0B', // amber
-  focus:   '#8B5CF6', // purple
-  meal:    '#EF4444', // red
-  workout: '#EC4899', // pink
-}
-
 export const BLOCK_TYPE_LABELS: Record<BlockType, string> = {
   task:    'Görev',
   routine: 'Rutin',
@@ -100,25 +91,11 @@ export const WORKOUT_CATEGORY_LABELS: Record<WorkoutCategory, string> = {
   mobility:    'Mobilite',
 }
 
-export const WORKOUT_CATEGORY_COLORS: Record<WorkoutCategory, string> = {
-  strength:    '#4A90D9',
-  cardio:      '#EF4444',
-  flexibility: '#34A853',
-  mobility:    '#8B5CF6',
-}
-
 export const WORKOUT_STATUS_LABELS: Record<WorkoutStatus, string> = {
   planned:     'Planlandı',
   in_progress: 'Devam Ediyor',
   completed:   'Tamamlandı',
   skipped:     'Atlandı',
-}
-
-export const WORKOUT_STATUS_COLORS: Record<WorkoutStatus, string> = {
-  planned:     '#6B7280',
-  in_progress: '#F59E0B',
-  completed:   '#34A853',
-  skipped:     '#9CA3AF',
 }
 
 export const BODY_REGION_LABELS: Record<BodyRegion, string> = {

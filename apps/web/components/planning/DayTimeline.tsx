@@ -13,7 +13,6 @@ import {
 import { useDraggable } from '@dnd-kit/core'
 import type { TimeBlock } from '@lifeos/shared'
 import {
-  BLOCK_TYPE_COLORS,
   minutesBetween,
   parseClockParts,
   APP_DEFAULTS,
@@ -21,6 +20,7 @@ import {
 import { blockTimeText } from '@/lib/i18nFlex'
 import { withProgramDay } from '@/lib/hooks/useProgramDays'
 import { useLang } from '@/lib/contexts/LangContext'
+import { BLOCK_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 interface DayTimelineProps {
   timeBlocks: TimeBlock[]
@@ -67,7 +67,7 @@ interface DraggableBlockProps {
 function DraggableBlock({ block, top, height, isDragging, programDay, onClick }: DraggableBlockProps) {
   const { t } = useLang()
   const { attributes, listeners, setNodeRef, transform } = useDraggable({ id: block.id })
-  const color = block.color ?? BLOCK_TYPE_COLORS[block.block_type]
+  const color = block.color ?? BLOCK_COLORS[block.block_type]
   const label = withProgramDay(block.label ?? t[`review_type_${block.block_type}`], programDay)
   const duration = minutesBetween(block.start_time, block.end_time)
 
@@ -81,7 +81,7 @@ function DraggableBlock({ block, top, height, isDragging, programDay, onClick }:
     opacity: isDragging ? 0.4 : 1,
     transform: transform ? `translate(0px, ${transform.y}px)` : undefined,
     borderLeftColor: color,
-    backgroundColor: `${color}15`,
+    backgroundColor: tintOf(color, 8),
     cursor: 'grab',
   }
 
@@ -115,7 +115,7 @@ function DraggableBlock({ block, top, height, isDragging, programDay, onClick }:
 // ---------- Overlay (sürüklenen klon) ----------
 function BlockOverlay({ block, height }: { block: TimeBlock; height: number }) {
   const { t } = useLang()
-  const color = block.color ?? BLOCK_TYPE_COLORS[block.block_type]
+  const color = block.color ?? BLOCK_COLORS[block.block_type]
   const label = block.label ?? t[`review_type_${block.block_type}`]
   return (
     <div
@@ -123,7 +123,7 @@ function BlockOverlay({ block, height }: { block: TimeBlock; height: number }) {
         width: 'max(200px, 60%)',
         height: Math.max(height, 24),
         borderLeftColor: color,
-        backgroundColor: `${color}25`,
+        backgroundColor: tintOf(color, 15),
         opacity: 0.9,
       }}
       className="overflow-hidden rounded-lg border-l-4 px-3 py-1.5 shadow-xl"

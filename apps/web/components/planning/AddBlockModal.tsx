@@ -1,12 +1,13 @@
 'use client'
 
-import { BLOCK_TYPE_COLORS, type BlockType } from '@lifeos/shared'
+import { type BlockType } from '@lifeos/shared'
 import { useLang } from '@/lib/contexts/LangContext'
 import type { PlanningBlockEditor } from '@/lib/hooks/usePlanningBlockEditor'
 import { RecurrencePicker } from '@/components/planning/RecurrencePicker'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { BLOCK_COLORS } from '@/lib/theme/blockColors'
 
 interface AddBlockModalProps {
   /** usePlanningBlockEditor'ın döndürdüğü durum; PlanningView'da tutulur. */
@@ -33,7 +34,7 @@ export function AddBlockModal({ editor }: AddBlockModalProps) {
         <div>
           <label className="mb-1 block text-sm font-medium text-primary">{t.plan_block_type}</label>
           <div className="flex flex-wrap gap-2">
-            {(Object.keys(BLOCK_TYPE_COLORS) as BlockType[]).map((type) => (
+            {(Object.keys(BLOCK_COLORS) as BlockType[]).map((type) => (
               <button key={type} onClick={() => setNewBlockType(type)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${newBlockType === type ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
                 {t[`review_type_${type}`]}

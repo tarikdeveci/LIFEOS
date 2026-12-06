@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import type { TimeBlock, DailyPlan } from '@lifeos/shared'
-import { BLOCK_TYPE_COLORS, fromDateString, minutesBetween, toDateString, todayDate } from '@lifeos/shared'
+import { fromDateString, minutesBetween, toDateString, todayDate } from '@lifeos/shared'
 import {
   getBlocksForDateRange,
   getPlansForDateRange,
@@ -10,6 +10,7 @@ import {
 } from '@lifeos/shared/supabase'
 import { supabase } from '@/lib/supabase/client'
 import { useLang } from '@/lib/contexts/LangContext'
+import { BLOCK_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 const ENERGY_EMOJI: Record<number, string> = { 1: '😴', 2: '😐', 3: '🙂', 4: '😊', 5: '🔥' }
 /** Pazartesiden başlayan kısa gün adları; 1 Ocak 2024 pazartesi. */
@@ -219,7 +220,7 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
                       <div
                         key={type}
                         className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: BLOCK_TYPE_COLORS[type] }}
+                        style={{ backgroundColor: BLOCK_COLORS[type] }}
                         title={type}
                       />
                     ))}
@@ -236,8 +237,8 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
                       key={b.id}
                       className="truncate rounded px-1 text-[9px] font-medium leading-tight"
                       style={{
-                        backgroundColor: (b.color ?? BLOCK_TYPE_COLORS[b.block_type]) + '18',
-                        color: b.color ?? BLOCK_TYPE_COLORS[b.block_type],
+                        backgroundColor: tintOf(b.color ?? BLOCK_COLORS[b.block_type], 9),
+                        color: b.color ?? BLOCK_COLORS[b.block_type],
                       }}
                     >
                       {b.day_part ? '' : `${b.start_time.slice(0, 5)} `}{b.label ?? b.block_type}
@@ -276,7 +277,7 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
           <div key={type} className="flex items-center gap-1">
             <div
               className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: BLOCK_TYPE_COLORS[type as keyof typeof BLOCK_TYPE_COLORS] }}
+              style={{ backgroundColor: BLOCK_COLORS[type as keyof typeof BLOCK_COLORS] }}
             />
             <span className="text-[10px] text-muted">{label}</span>
           </div>

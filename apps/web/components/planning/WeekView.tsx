@@ -3,11 +3,12 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { TimeBlock, DailyPlan } from '@lifeos/shared'
 import type { BlockType } from '@lifeos/shared'
-import { BLOCK_TYPE_COLORS, fromDateString, minutesBetween, shiftIsoDate, todayDate, weekStartOf } from '@lifeos/shared'
+import { fromDateString, minutesBetween, shiftIsoDate, todayDate, weekStartOf } from '@lifeos/shared'
 import { blockTimeText } from '@/lib/i18nFlex'
 import { useLang } from '@/lib/contexts/LangContext'
 import { getBlocksForDateRange, getPlansForDateRange } from '@lifeos/shared/supabase'
 import { supabase } from '@/lib/supabase/client'
+import { BLOCK_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 // Grid sabitleri
 const HOUR_START = 6          // 06:00
@@ -229,7 +230,7 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
                   // Gece yarısını geçen blok o günün sonuna kadar çizilir.
                   const dayEndMin = endMin > startMin ? endMin : 24 * 60
                   const heightPx = Math.max(((dayEndMin - startMin) / 60) * PX_PER_HOUR, 18)
-                  const color = block.color ?? BLOCK_TYPE_COLORS[block.block_type]
+                  const color = block.color ?? BLOCK_COLORS[block.block_type]
 
                   if (topPx < 0) return null
 
@@ -240,7 +241,7 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
                       style={{
                         top: topPx + 1,
                         height: heightPx - 2,
-                        backgroundColor: color + '22',
+                        backgroundColor: tintOf(color, 13),
                         borderLeft: `3px solid ${color}`,
                       }}
                       onClick={(e) => {
@@ -295,7 +296,7 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
                   <div
                     key={type}
                     className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: BLOCK_TYPE_COLORS[type] }}
+                    style={{ backgroundColor: BLOCK_COLORS[type] }}
                     title={typeLabel(type)}
                   />
                 ))}

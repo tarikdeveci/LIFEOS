@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { BLOCK_TYPE_COLORS, type BlockType } from '@lifeos/shared'
+import { type BlockType } from '@lifeos/shared'
 import { blockTimeText } from '@/lib/i18nFlex'
 import { useLang } from '@/lib/contexts/LangContext'
 import type { PlanningBlockEditor } from '@/lib/hooks/usePlanningBlockEditor'
@@ -10,6 +10,7 @@ import { RecurrencePicker, ScopeChoice } from '@/components/planning/RecurrenceP
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { BLOCK_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 interface BlockDetailModalProps {
   userId: string
@@ -42,7 +43,7 @@ export function BlockDetailModal({ userId, editor }: BlockDetailModalProps) {
               <div>
                 <label className="mb-1 block text-sm font-medium text-primary">{t.plan_block_type}</label>
                 <div className="flex flex-wrap gap-2">
-                  {(Object.keys(BLOCK_TYPE_COLORS) as BlockType[]).map((type) => (
+                  {(Object.keys(BLOCK_COLORS) as BlockType[]).map((type) => (
                     <button key={type} onClick={() => setEditBlockType(type)}
                       className={`rounded-lg px-3 py-1.5 text-xs font-medium ${editBlockType === type ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
                       {t[`review_type_${type}`]}
@@ -65,8 +66,8 @@ export function BlockDetailModal({ userId, editor }: BlockDetailModalProps) {
             </>
           ) : (
             <>
-              <div className="rounded-xl p-4" style={{ backgroundColor: `${selectedBlock.color ?? BLOCK_TYPE_COLORS[selectedBlock.block_type]}15` }}>
-                <p className="text-lg font-semibold" style={{ color: selectedBlock.color ?? BLOCK_TYPE_COLORS[selectedBlock.block_type] }}>
+              <div className="rounded-xl p-4" style={{ backgroundColor: tintOf(selectedBlock.color ?? BLOCK_COLORS[selectedBlock.block_type], 8) }}>
+                <p className="text-lg font-semibold" style={{ color: selectedBlock.color ?? BLOCK_COLORS[selectedBlock.block_type] }}>
                   {selectedBlock.label ?? t[`review_type_${selectedBlock.block_type}`]}
                 </p>
                 <p className="mt-1 text-sm text-muted">{blockTimeText(selectedBlock, t)}</p>

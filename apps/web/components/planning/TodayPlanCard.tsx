@@ -2,12 +2,12 @@
 
 import Link from 'next/link'
 import { CalendarDays, ChevronDown, ChevronUp } from 'lucide-react'
-import { BLOCK_TYPE_COLORS } from '@lifeos/shared'
 import { useLang } from '@/lib/contexts/LangContext'
 import { blockTimeText } from '@/lib/i18nFlex'
 import type { MinimumDay } from '@/lib/hooks/useMinimumDay'
 import { useProgramDays, withProgramDay } from '@/lib/hooks/useProgramDays'
 import { Button } from '@/components/ui/Button'
+import { BLOCK_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 interface TodayPlanCardProps {
   userId: string
@@ -39,10 +39,10 @@ export function TodayPlanCard({ userId, day }: TodayPlanCardProps) {
       ) : (
         <div className="space-y-2">
           {blocks.map((block) => {
-            const color = block.color ?? BLOCK_TYPE_COLORS[block.block_type]
+            const color = block.color ?? BLOCK_COLORS[block.block_type]
             const label = withProgramDay(block.label ?? t[`review_type_${block.block_type}`], programDays[block.id])
             return (
-              <div key={block.id} className="flex items-center gap-3 rounded-xl px-3 py-2" style={{ backgroundColor: `${color}15` }}>
+              <div key={block.id} className="flex items-center gap-3 rounded-xl px-3 py-2" style={{ backgroundColor: tintOf(color, 8) }}>
                 <div className="h-10 w-1 shrink-0 rounded-full" style={{ backgroundColor: color }} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium" style={{ color }}>{label}</p>

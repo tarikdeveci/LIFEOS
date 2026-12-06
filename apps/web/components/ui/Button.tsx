@@ -12,18 +12,20 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantStyles: Record<Variant, string> = {
-  primary:   'bg-accent text-white hover:bg-accent/90 shadow-sm',
-  secondary: 'bg-border/50 text-primary hover:bg-border dark:bg-surface dark:hover:bg-border',
-  ghost:     'text-muted hover:bg-border/50 hover:text-primary dark:hover:bg-border/30',
-  danger:    'bg-danger text-white hover:bg-danger/90',
-  outline:   'border border-border text-primary hover:bg-border/30 dark:hover:bg-border/20',
+  // DESIGN 1: birincil dugme murekkep rengi, alan rengi degil; ikincil acik ton.
+  primary:   'bg-ink text-on-ink hover:bg-ink/90',
+  secondary: 'bg-tint-neutral text-primary hover:bg-border',
+  ghost:     'text-secondary hover:bg-tint-neutral hover:text-primary',
+  danger:    'bg-danger text-on-fill hover:bg-danger/90',
+  outline:   'border border-border text-primary hover:bg-tint-neutral',
 }
 
 const sizeStyles: Record<Size, string> = {
-  sm:   'px-3 py-1.5 text-xs rounded-md gap-1.5',
-  md:   'px-4 py-2 text-sm rounded-lg gap-2',
-  lg:   'px-6 py-2.5 text-base rounded-lg gap-2',
-  icon: 'p-2 rounded-lg',
+  // DESIGN 3: dokunma alani 44px; sm fareyle 36px, dokunmatikte 44px.
+  sm:   'min-h-9 coarse:min-h-11 px-3 text-sm rounded-xl gap-1.5',
+  md:   'min-h-11 px-4 text-sm rounded-xl gap-2',
+  lg:   'min-h-12 px-6 text-base rounded-xl gap-2',
+  icon: 'h-11 w-11 rounded-xl',
 }
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -32,7 +34,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || loading}
-        className={`inline-flex items-center justify-center font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+        className={`inline-flex items-center justify-center font-semibold transition-all duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50 ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
         {...props}
       >
         {loading && (
