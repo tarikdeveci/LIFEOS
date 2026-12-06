@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PlanningRules } from '../types/user'
 import { resolvePlanningRules } from '../utils/planningRules'
+import { appearanceFromPreferences, type AppearancePreferences, type LanguagePreference, type ThemePreference } from '../utils/appearance'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Supabase = SupabaseClient<any>
@@ -94,4 +95,66 @@ export async function updatePlanningRules(
 
   await patchProfilePreferences(supabase, userId, { planning: next })
   return next
+}
+
+async function sessionUserId(supabase: Supabase): Promise<string | null> {
+  const { data } = await supabase.auth.getSession()
+  return data.session?.user.id ?? null
+}
+
+/**
+ * Oturumdaki kullanıcının sunucudaki tema/dil tercihi. Oturum yoksa null. Uygulamalar bunu
+ * yalnız cihazda yerel seçim yokken okur (yeni cihaz, yeniden kurulum).
+ */
+export async function getSessionAppearance(supabase: Supabase): Promise<AppearancePreferences | null> {
+  const userId = await sessionUserId(supabase)
+  if (!userId) return null
+  return appearanceFromPreferences(await readPreferences(supabase, userId))
+}
+
+/**
+ * Cihazda yerel seçim yokken sunucudaki tercihi bir kez uygular: oturum varsa hemen, yoksa
+ * ilk girişte (SIGNED_IN). Aboneliği kapatan fonksiyon döner. Auth olayının içinde Supabase
+ * çağrısı kilitlenebildiği için okuma bir sonraki tura ertelenir.
+ */
+export function watchSessionAppearance(
+  supabase: Supabase,
+  apply: (prefs: AppearancePreferences) => void,
+): () => void {
+  let done = false
+  const pull = async (): Promise<void> => {
+    if (done) return
+    try {
+      const prefs = await getSessionAppearance(supabase)
+      if (prefs && !done) {
+        done = true
+        apply(prefs)
+      }
+    } catch (err) {
+      console.warn('[appearance] sunucu tercihi okunamadı', err)
+    }
+  }
+  void pull()
+  const { data } = supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_IN') setTimeout(() => { void pull() }, 0)
+  })
+  return () => {
+    done = true
+    data.subscription.unsubscribe()
+  }
+}
+
+/**
+ * Kullanıcının açıkça seçtiği tema/dili sunucuya yazar; yalnız verilen anahtar yamalanır.
+ * Oturum yoksa (misafir, çıkış yapılmış) hiçbir şey yazmaz.
+ */
+export async function saveSessionAppearance(
+  supabase: Supabase,
+  patch: { theme?: ThemePreference; language?: LanguagePreference },
+): Promise<void> {
+  const userId = await sessionUserId(supabase)
+  if (!userId) return
+  const defined = Object.fromEntries(Object.entries(patch).filter(([, value]) => value !== undefined))
+  if (Object.keys(defined).length === 0) return
+  await patchProfilePreferences(supabase, userId, defined)
 }

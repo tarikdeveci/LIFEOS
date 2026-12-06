@@ -39,8 +39,8 @@ import { TimezoneSelect } from './TimezoneSelect'
 interface UserProfile {
   display_name: string
   timezone: string
+  // Tema burada değil: ThemeContext yerelde ve preferences.theme'de tutar (seçildiği an uygulanır).
   preferences: {
-    theme: string
     morning_briefing_time: string
     evening_summary_time: string
     daily_effort_limit: number
@@ -125,7 +125,6 @@ export default function SettingsClient({ userId }: { userId: string }) {
     display_name: '',
     timezone: deviceTimeZone(),
     preferences: {
-      theme: 'light',
       morning_briefing_time: APP_DEFAULTS.MORNING_BRIEFING_TIME,
       evening_summary_time: APP_DEFAULTS.EVENING_SUMMARY_TIME,
       daily_effort_limit: APP_DEFAULTS.DAILY_EFFORT_LIMIT,
@@ -176,7 +175,6 @@ export default function SettingsClient({ userId }: { userId: string }) {
           const p = profileRes.data
           const prefs = (p.preferences as Record<string, unknown>) ?? {}
           const loadedPrefs: UserProfile['preferences'] = {
-            theme: prefs['theme'] as string ?? 'light',
             morning_briefing_time: prefs['morning_briefing_time'] as string ?? APP_DEFAULTS.MORNING_BRIEFING_TIME,
             evening_summary_time: prefs['evening_summary_time'] as string ?? APP_DEFAULTS.EVENING_SUMMARY_TIME,
             daily_effort_limit: prefs['daily_effort_limit'] as number ?? APP_DEFAULTS.DAILY_EFFORT_LIMIT,
