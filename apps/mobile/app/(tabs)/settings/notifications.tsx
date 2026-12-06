@@ -6,6 +6,7 @@ import {
   BLOCK_REMINDER_CHOICES,
   DEFAULT_EMAIL_PREFERENCES,
   DEFAULT_PUSH_PREFERENCES,
+  deviceTimeZone,
   type BlockReminderMinutes,
   type EmailPreferences,
   type PushPreferences,
@@ -405,7 +406,7 @@ export default function NotificationSettingsScreen() {
           <Ionicons name="globe-outline" size={14} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
           <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>
             {t.acc_nf_timezone}
-            {push?.timezone ?? 'Europe/Istanbul'}
+            {push?.timezone ?? deviceTimeZone()}
           </Text>
         </View>
       </ScrollView>

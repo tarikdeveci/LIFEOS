@@ -5,6 +5,7 @@ import { ProgressBar } from '@/src/components/ui/ProgressBar'
 import { StatGrid } from '@/src/components/ui/StatCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
+import { useCalorieBudget } from '@/src/hooks/useCalorieBudget'
 import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 
 interface NutritionSummaryCardProps {
@@ -22,6 +23,8 @@ export function NutritionSummaryCard({ meals, dailySummary, target }: NutritionS
   const totalCarbs = dailySummary?.carbs    ?? meals.reduce((s, m) => s + (m.total_carbs ?? 0), 0)
   const totalFat   = dailySummary?.fat      ?? meals.reduce((s, m) => s + (m.total_fat ?? 0), 0)
   const totalFiber = dailySummary?.fiber    ?? meals.reduce((s, m) => s + (m.total_fiber ?? 0), 0)
+  // Bugün ekranıyla aynı kalori hedefi (aktif kalori eklenmişse etiketle gösterilir)
+  const calorieTarget = useCalorieBudget(target?.calories ?? 0)
   const macros = [
     { label: t.nutr_calories, value: `${totalCal}` },
     { label: t.nutr_protein, value: `${Math.round(totalProt)}g` },
@@ -41,7 +44,12 @@ export function NutritionSummaryCard({ meals, dailySummary, target }: NutritionS
       {target ? (
         <View style={{ gap: spacing[3] }}>
           {(target.calories ?? 0) > 0 && (
-            <ProgressBar label={t.nutr_calories} value={totalCal} target={target.calories} unit=" kcal" color={colors.domain.nutrition} />
+            <ProgressBar label={t.nutr_calories} value={totalCal} target={calorieTarget.budget} unit=" kcal" color={colors.domain.nutrition} />
+          )}
+          {(target.calories ?? 0) > 0 && calorieTarget.bonus > 0 && (
+            <Text style={{ fontSize: fontSize.xs, color: colors.success, marginTop: -spacing[1] }}>
+              +{calorieTarget.bonus} {t.health_budget_bonus}
+            </Text>
           )}
           {(target.protein ?? 0) > 0 && (
             <ProgressBar label={t.nutr_protein} value={totalProt} target={target.protein} color={colors.domain.nutrition} />

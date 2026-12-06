@@ -4,7 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
 import { ageFromBirthYear, birthYearFromPreferences, calculateTDEE, formatWeightKg, normalizeFitnessGoal, normalizeGender, parseDecimal, suggestMacrosFromTDEE, todayDate, useNutritionStore } from '@lifeos/shared'
 import type { BodyMetrics, FitnessGoal } from '@lifeos/shared'
-import { getLatestWeightKg, patchProfilePreferences, upsertWeightLog } from '@lifeos/shared/supabase'
+import { getDisplayName, getLatestWeightKg, metadataDisplayName, patchProfilePreferences, upsertWeightLog } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
 import { useKeyboardScrollIntoView } from '@/src/hooks/useKeyboardScrollIntoView'
@@ -19,7 +19,7 @@ import { GlassCard } from '@/src/components/ui/GlassCard'
 import { HealthSettingsCard } from '@/src/components/health/HealthSettingsCard'
 import { HealthCard } from '@/src/components/health/HealthCard'
 import { AdaptiveTdeeCard } from '@/src/components/nutrition/AdaptiveTdeeCard'
-import { PhysicalInfoSheet, NutritionTargetsSheet, nutritionDraftGrams } from '@/src/components/profile/ProfileSheets'
+import { NameSheet, PhysicalInfoSheet, NutritionTargetsSheet, nutritionDraftGrams } from '@/src/components/profile/ProfileSheets'
 import type { ProfileState, NutritionState } from '@/src/components/profile/ProfileSheets'
 import { useHealthStore } from '@/src/stores/healthStore'
 import { Button } from '@/src/components/ui/Button'
@@ -66,6 +66,7 @@ export default function ProfileScreen() {
   const fetchDayNutrition = useNutritionStore((state) => state.fetchDayNutrition)
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [showName, setShowName] = useState(false)
   const [showPhysical, setShowPhysical] = useState(false)
   const [showNutrition, setShowNutrition] = useState(false)
   // Fiziksel bilgilerden yazılan tartı kilo kartına yansısın diye kart yeniden kurulur.
@@ -77,9 +78,13 @@ export default function ProfileScreen() {
     setUserId(user.id)
     setProfile((p) => ({
       ...p,
-      displayName: String(user.user_metadata?.display_name ?? ''),
+      displayName: metadataDisplayName(user.user_metadata) ?? '',
       email: user.email ?? '',
     }))
+    // Ad tek kaynaktan (user_profiles) okunur; metadata yukarıda yalnız ilk boyama içindir.
+    void getDisplayName(supabase, user.id, user.user_metadata)
+      .then((name) => setProfile((p) => ({ ...p, displayName: name ?? '' })))
+      .catch(() => undefined)
 
     // maybeSingle() returns null instead of error when no row found
     const [{ data: profileData }, latestKg] = await Promise.all([
@@ -316,6 +321,9 @@ export default function ProfileScreen() {
               <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{profile.displayName || t.acc_user}</Text>
               <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>{isAnonymous ? t.guest_badge : profile.email}</Text>
             </View>
+            <TouchableOpacity onPress={() => setShowName(true)} accessibilityRole="button" accessibilityLabel={t.acc_name_edit_a11y} hitSlop={hitSlopFor(32, 32)} style={{ padding: spacing[1] }}>
+              <Ionicons name="pencil-outline" size={18} color={colors.textMuted} />
+            </TouchableOpacity>
           </View>
         </GlassCard>
 
@@ -435,6 +443,8 @@ export default function ProfileScreen() {
         <Button label={t.profile_logout} onPress={handleSignOut} variant="danger" fullWidth />
       </ScrollView>
 
+      <NameSheet visible={showName} onClose={() => setShowName(false)} userId={userId} name={profile.displayName}
+        onSaved={(displayName) => { setProfile((p) => ({ ...p, displayName })); setShowName(false) }} />
       <PhysicalInfoSheet
         visible={showPhysical} onClose={() => setShowPhysical(false)}
         profile={profile} goals={FITNESS_GOALS} levels={ACTIVITY_LEVELS}

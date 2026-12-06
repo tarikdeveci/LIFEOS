@@ -27,6 +27,7 @@ export * from './quickParse'
 export * from './planningRules'
 export * from './lifeSetup'
 export * from './bodyMetrics'
+export * from './appearance'
 
 export * from './focus'
 export * from './liveWorkout'

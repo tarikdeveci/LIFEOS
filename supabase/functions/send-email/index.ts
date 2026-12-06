@@ -382,6 +382,16 @@ serve(async () => {
       return new Response(JSON.stringify({ sent: 0 }), { status: 200 })
     }
 
+    // Saat diliminin tek kaynağı notification_preferences (diğer bildirim cron'ları da oradan
+    // okur); user_profiles.timezone yalnız ayna, kayıt yoksa ona düşülür.
+    const { data: tzRows } = await supabase
+      .from('notification_preferences')
+      .select('user_id, timezone')
+    const tzMap: Record<string, string> = {}
+    for (const row of (tzRows ?? []) as { user_id: string; timezone: string | null }[]) {
+      if (row.timezone) tzMap[row.user_id] = row.timezone
+    }
+
     // listUsers() sayfa başına varsayılan 50 kayıt döndürür. Tek çağrıyla
     // yetinen eski hâlde 50. kullanıcıdan sonrası emailMap'e hiç girmiyor,
     // `if (!userEmail) continue` ile SESSİZCE atlanıyordu: bayrağını açmış bir
@@ -407,7 +417,7 @@ serve(async () => {
 
     for (const profile of profiles as Profile[]) {
       const prefs     = profile.preferences ?? {}
-      const tz        = profile.timezone ?? 'Europe/Istanbul'
+      const tz        = tzMap[profile.id] ?? profile.timezone ?? 'Europe/Istanbul'
       const userEmail = emailMap[profile.id]
       const lang      = (prefs['language'] as string) ?? 'tr'
       if (!userEmail) continue

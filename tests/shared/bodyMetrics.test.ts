@@ -11,7 +11,8 @@ import {
   parseDecimal,
 } from '../../packages/shared/src/utils/bodyMetrics.ts'
 import { profileFromPreferences } from '../../packages/shared/src/utils/adaptiveTdee.ts'
-import { getLatestWeightKg, patchProfilePreferences, syncProfileWeightToLatest } from '../../packages/shared/src/supabase/health.ts'
+import { getLatestWeightKg, syncProfileWeightToLatest } from '../../packages/shared/src/supabase/health.ts'
+import { patchProfilePreferences } from '../../packages/shared/src/supabase/profile.ts'
 
 const NOW = new Date(2026, 11, 6)
 
@@ -75,15 +76,25 @@ test('profileFromPreferences kalori hesabına doğum yılından bugünkü yaşı
   assert.equal(profileFromPreferences({}).age, null)
 })
 
+// 087 canlıda değilken üretim yolu: rpc yok, okuma-birleştirme-yazma. Satır varsa update, yoksa upsert.
+const missingRpc = async () => ({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } })
+
 function preferencesDb(row: { preferences: unknown } | null, readError: unknown = null) {
   const writes: Array<{ id: string; preferences: Record<string, unknown> }> = []
   const client = {
+    rpc: missingRpc,
     from: () => ({
       select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: row, error: readError }) }) }),
       upsert: async (payload: { id: string; preferences: Record<string, unknown> }) => {
         writes.push(payload)
         return { error: null }
       },
+      update: (payload: { preferences: Record<string, unknown> }) => ({
+        eq: async (_column: string, id: string) => {
+          writes.push({ id, ...payload })
+          return { error: null }
+        },
+      }),
     }),
   }
   return { client: client as never, writes }
@@ -111,6 +122,7 @@ function weightDb(latestRow: { weight_kg: number | string } | null, preferences:
   const writes: Array<{ id: string; preferences: Record<string, unknown> }> = []
   const calls: string[] = []
   const client = {
+    rpc: missingRpc,
     from: (table: string) => {
       if (table === 'weight_logs') {
         const chain = {
@@ -128,6 +140,12 @@ function weightDb(latestRow: { weight_kg: number | string } | null, preferences:
           writes.push(payload)
           return { error: null }
         },
+        update: (payload: { preferences: Record<string, unknown> }) => ({
+          eq: async (_column: string, id: string) => {
+            writes.push({ id, ...payload })
+            return { error: null }
+          },
+        }),
       }
     },
   }

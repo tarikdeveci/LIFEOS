@@ -3,6 +3,8 @@ import * as Device from 'expo-device'
 import Constants from 'expo-constants'
 import { Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { isValidTimeZone } from '@lifeos/shared'
+import { getUserTimezone, updateUserTimezone } from '@lifeos/shared/supabase'
 import { supabase } from '../lib/supabase'
 import { getCurrentT } from '../contexts/LangContext'
 
@@ -18,7 +20,8 @@ Notifications.setNotificationHandler({
 })
 
 /**
- * Cihazın saat dilimini notification_preferences'a yazar.
+ * Cihazın saat dilimini kullanıcının saat dilimi yapar (tek kaynak notification_preferences,
+ * user_profiles.timezone aynası birlikte yazılır: updateUserTimezone).
  *
  * Bildirim saatleri sunucuda bu kolona göre hesaplanıyor. Kayıt anında alınan
  * timezone yetmiyor: kullanıcı taşınabilir, seyahat edebilir, ya da kaydı bu
@@ -31,21 +34,12 @@ export async function syncTimezone(userId: string): Promise<void> {
   } catch {
     return
   }
-  if (!tz) return
-
-  const { data } = await supabase
-    .from('notification_preferences')
-    .select('timezone')
-    .eq('user_id', userId)
-    .maybeSingle()
+  // Cihaz dilimi çözülemezse kayıtlı değeri UTC ile ezme.
+  if (!isValidTimeZone(tz)) return
 
   // Gereksiz yazma yapma, sadece gerçekten değiştiyse güncelle
-  if (data?.timezone === tz) return
-
-  await supabase
-    .from('notification_preferences')
-    .update({ timezone: tz })
-    .eq('user_id', userId)
+  if ((await getUserTimezone(supabase, userId)) === tz) return
+  await updateUserTimezone(supabase, userId, tz)
 }
 
 /** Hesabı bu süreden yeni olan kullanıcı "yeni kullanıcı" sayılır. */

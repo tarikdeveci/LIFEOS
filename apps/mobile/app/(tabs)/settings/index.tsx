@@ -14,6 +14,7 @@ import { CsvImportSheet } from '@/src/components/workout/CsvImportSheet'
 import { IntegrationsLink } from '@/src/components/settings/IntegrationsLink'
 import { SupportCard } from '@/src/components/settings/SupportCard'
 import { DataSourcesCard } from '@/src/components/settings/DataSourcesCard'
+import { PlanningRulesSheet } from '@/src/components/settings/PlanningRulesSheet'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import type { ThemeMode } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
@@ -45,6 +46,7 @@ export default function SettingsScreen() {
   const bottomPadding = useBottomTabPadding()
   const [userId, setUserId] = useState<string | null>(null)
   const [showCsvImport, setShowCsvImport] = useState(false)
+  const [showRules, setShowRules] = useState(false)
 
   useEffect(() => {
     async function loadUser() {
@@ -108,6 +110,10 @@ export default function SettingsScreen() {
           onPress={() => router.push('/(tabs)/settings/notifications' as never)}
         />
 
+        {userId && (
+          <LinkRow icon="options-outline" title={t.acc_plan_rules_title} sub={t.acc_plan_rules_desc} trailing="chevron-forward" onPress={() => setShowRules(true)} />
+        )}
+
         {/* Language */}
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary, marginBottom: spacing[4] }}>{t.acc_language}</Text>
@@ -168,7 +174,10 @@ export default function SettingsScreen() {
       </ScrollView>
 
       {userId && (
-        <CsvImportSheet visible={showCsvImport} onClose={() => setShowCsvImport(false)} userId={userId} />
+        <>
+          <CsvImportSheet visible={showCsvImport} onClose={() => setShowCsvImport(false)} userId={userId} />
+          <PlanningRulesSheet visible={showRules} onClose={() => setShowRules(false)} userId={userId} />
+        </>
       )}
     </ScreenBackground>
   )
