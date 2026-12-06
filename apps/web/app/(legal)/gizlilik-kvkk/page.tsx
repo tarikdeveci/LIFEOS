@@ -15,7 +15,7 @@ export default function GizlilikKvkkPage() {
 
       <Section title="1. Veri Sorumlusu">
         <p>
-          Kişisel verileriniz, veri sorumlusu sıfatıyla <strong className="text-white/80">{company.legalName}</strong>{' '}
+          Kişisel verileriniz, veri sorumlusu sıfatıyla <strong className="text-primary">{company.legalName}</strong>{' '}
           tarafından aşağıda açıklanan kapsamda işlenmektedir.
         </p>
         <ul className="ml-4 list-disc space-y-1">
@@ -26,14 +26,14 @@ export default function GizlilikKvkkPage() {
 
       <Section title="2. İşlenen Kişisel Veriler">
         <ul className="ml-4 list-disc space-y-1">
-          <li><strong className="text-white/80">Kimlik & İletişim:</strong> ad-soyad, e-posta adresi</li>
-          <li><strong className="text-white/80">Kullanım verileri:</strong> görevler, planlar, beslenme ve antrenman kayıtları</li>
-          <li><strong className="text-white/80">Sağlık ve fitness verileri:</strong> açık izninizle Apple Health veya Health Connect üzerinden alınan adım, mesafe, aktif enerji, egzersiz, antrenman, uyku ve nabız özetleri</li>
-          <li><strong className="text-white/80">İşlem verileri:</strong> abonelik durumu, ödeme işlem kayıtları</li>
-          <li><strong className="text-white/80">Teknik veriler:</strong> IP adresi, cihaz ve tarayıcı bilgileri, çerezler</li>
+          <li><strong className="text-primary">Kimlik & İletişim:</strong> ad-soyad, e-posta adresi</li>
+          <li><strong className="text-primary">Kullanım verileri:</strong> görevler, planlar, beslenme ve antrenman kayıtları</li>
+          <li><strong className="text-primary">Sağlık ve fitness verileri:</strong> açık izninizle Apple Health veya Health Connect üzerinden alınan adım, mesafe, aktif enerji, egzersiz, antrenman, uyku ve nabız özetleri</li>
+          <li><strong className="text-primary">İşlem verileri:</strong> abonelik durumu, ödeme işlem kayıtları</li>
+          <li><strong className="text-primary">Teknik veriler:</strong> IP adresi, cihaz ve tarayıcı bilgileri, çerezler</li>
         </ul>
         <p>
-          Kart bilgileri tarafımızca <strong className="text-white/80">görülmez ve saklanmaz</strong>; ödeme
+          Kart bilgileri tarafımızca <strong className="text-primary">görülmez ve saklanmaz</strong>; ödeme
           işlemleri PCI-DSS uyumlu PayTR altyapısı üzerinden gerçekleştirilir.
         </p>
       </Section>
@@ -54,7 +54,7 @@ export default function GizlilikKvkkPage() {
           zeka sağlayıcıları. Bu aktarımlar KVKK m.8 ve m.9'a uygun şekilde yapılır.
         </p>
         <p>
-          <strong className="text-white/80">Yapay zeka sağlayıcıları:</strong> Bir yapay zeka özelliğini
+          <strong className="text-primary">Yapay zeka sağlayıcıları:</strong> Bir yapay zeka özelliğini
           kullandığınızda (örneğin öğün metnini çözümleme, görev önceliklendirme, günlük plan veya antrenman
           önerisi), yalnızca o işlem için gereken içerik (girdiğiniz metin ve ilgili görev, plan, beslenme veya
           antrenman bilgileri) Anthropic PBC (Claude) veya Google LLC (Gemini API) altyapısında işlenir. Hangi
@@ -111,9 +111,9 @@ export default function GizlilikKvkkPage() {
       </Section>
       <Section title="9. Hesap ve Veri Silme">
         <p>
-          LifeOS hesabınızı mobil uygulamadaki <strong className="text-white/80">Profil → Hesap ve Gizlilik</strong>{' '}
+          LifeOS hesabınızı mobil uygulamadaki <strong className="text-primary">Profil → Hesap ve Gizlilik</strong>{' '}
           bölümünden kalıcı olarak silebilirsiniz. Uygulamaya erişemiyorsanız{' '}
-          <a href="/hesap-silme" className="font-semibold text-indigo-300 hover:text-indigo-200">hesap silme sayfasındaki</a>{' '}
+          <a href="/hesap-silme" className="font-semibold text-accent hover:text-accent">hesap silme sayfasındaki</a>{' '}
           alternatif başvuru yolunu kullanabilirsiniz.
         </p>
       </Section>

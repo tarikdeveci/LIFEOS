@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import type { TimeBlock, DailyPlan } from '@lifeos/shared'
-import { BLOCK_TYPE_COLORS, fromDateString, minutesBetween, toDateString, todayDate } from '@lifeos/shared'
+import { fromDateString, minutesBetween, toDateString, todayDate } from '@lifeos/shared'
 import {
   getBlocksForDateRange,
   getPlansForDateRange,
@@ -10,6 +10,7 @@ import {
 } from '@lifeos/shared/supabase'
 import { supabase } from '@/lib/supabase/client'
 import { useLang } from '@/lib/contexts/LangContext'
+import { BLOCK_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 const ENERGY_EMOJI: Record<number, string> = { 1: '😴', 2: '😐', 3: '🙂', 4: '😊', 5: '🔥' }
 /** Pazartesiden başlayan kısa gün adları; 1 Ocak 2024 pazartesi. */
@@ -108,16 +109,16 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
     <div className="glass flex flex-col rounded-2xl overflow-hidden">
 
       {/* ── Header ── */}
-      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-3">
-          <button onClick={prevMonth} className="rounded-lg p-1.5 text-muted hover:bg-gray-100 text-lg">‹</button>
+          <button onClick={prevMonth} className="rounded-lg p-1.5 text-muted hover:bg-tint-neutral text-lg">‹</button>
           <div>
             <h2 className="text-sm font-bold text-primary">{new Date(year, month, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</h2>
-            <p className="text-[10px] text-muted">
+            <p className="text-xs text-muted">
               {t.cal_month_summary.replace('{blocks}', String(totalBlocksMonth)).replace('{days}', String(totalDaysWithBlocks))}
             </p>
           </div>
-          <button onClick={nextMonth} className="rounded-lg p-1.5 text-muted hover:bg-gray-100 text-lg">›</button>
+          <button onClick={nextMonth} className="rounded-lg p-1.5 text-muted hover:bg-tint-neutral text-lg">›</button>
         </div>
         <div className="flex items-center gap-3">
           {/* Özet stat */}
@@ -128,7 +129,7 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
           </div>
           <button
             onClick={goToday}
-            className="rounded-lg bg-accent/10 px-3 py-1 text-xs font-medium text-accent hover:bg-accent/20"
+            className="rounded-lg bg-tint-tasks px-3 py-1 text-xs font-medium text-accent hover:bg-tint-tasks"
           >
             {t.cal_this_month}
           </button>
@@ -136,9 +137,9 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
       </div>
 
       {/* ── Gün başlıkları ── */}
-      <div className="grid grid-cols-7 border-b border-gray-100">
+      <div className="grid grid-cols-7 border-b border-border">
         {weekdayLabels(locale).map((d) => (
-          <div key={d} className="py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-muted">
+          <div key={d} className="py-2 text-center text-xs font-semibold uppercase tracking-wide text-muted">
             {d}
           </div>
         ))}
@@ -150,10 +151,10 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
         </div>
       ) : (
-        <div className="grid grid-cols-7 divide-x divide-y divide-gray-50">
+        <div className="grid grid-cols-7 divide-x divide-y divide-border">
           {days.map((day, idx) => {
             if (!day) {
-              return <div key={`empty-${idx}`} className="h-24 bg-gray-50/50" />
+              return <div key={`empty-${idx}`} className="h-24 bg-tint-neutral/50" />
             }
 
             const dateStr = toDateString(day)
@@ -183,10 +184,10 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
                 onClick={() => onDayClick(dateStr)}
                 className={`relative h-24 p-1.5 text-left transition-colors group ${
                   isToday
-                    ? 'bg-accent/5 hover:bg-accent/10'
+                    ? 'bg-tint-tasks hover:bg-tint-tasks'
                     : isCurrentMonth
-                      ? 'bg-white hover:bg-gray-50'
-                      : 'bg-gray-50/30 hover:bg-gray-50'
+                      ? 'bg-surface hover:bg-tint-neutral'
+                      : 'bg-tint-neutral/30 hover:bg-tint-neutral'
                 }`}
               >
                 {/* Gün numarası */}
@@ -194,9 +195,9 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
                   <span
                     className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold transition-colors ${
                       isToday
-                        ? 'bg-accent text-white'
+                        ? 'bg-tint-plan text-plan'
                         : isCurrentMonth
-                          ? 'text-primary group-hover:bg-accent/10'
+                          ? 'text-primary group-hover:bg-tint-tasks'
                           : 'text-muted/50'
                     }`}
                   >
@@ -204,10 +205,10 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
                   </span>
                   <div className="flex items-center gap-0.5">
                     {plan?.energy_level && (
-                      <span className="text-[10px]">{ENERGY_EMOJI[plan.energy_level]}</span>
+                      <span className="text-xs">{ENERGY_EMOJI[plan.energy_level]}</span>
                     )}
                     {plannedHours > 0 && (
-                      <span className="text-[9px] text-muted">{plannedHours}s</span>
+                      <span className="text-xs text-muted">{plannedHours}s</span>
                     )}
                   </div>
                 </div>
@@ -219,12 +220,12 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
                       <div
                         key={type}
                         className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: BLOCK_TYPE_COLORS[type] }}
+                        style={{ backgroundColor: BLOCK_COLORS[type] }}
                         title={type}
                       />
                     ))}
                     {blockTypeDots.length < new Set(dayBlocks.map((b) => b.block_type)).size && (
-                      <div className="h-2 w-2 rounded-full bg-gray-300" title={t.cal_more} />
+                      <div className="h-2 w-2 rounded-full bg-border" title={t.cal_more} />
                     )}
                   </div>
                 )}
@@ -234,23 +235,23 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
                   {dayBlocks.slice(0, 2).map((b) => (
                     <div
                       key={b.id}
-                      className="truncate rounded px-1 text-[9px] font-medium leading-tight"
+                      className="truncate rounded px-1 text-xs font-medium leading-tight"
                       style={{
-                        backgroundColor: (b.color ?? BLOCK_TYPE_COLORS[b.block_type]) + '18',
-                        color: b.color ?? BLOCK_TYPE_COLORS[b.block_type],
+                        backgroundColor: tintOf(b.color ?? BLOCK_COLORS[b.block_type], 9),
+                        color: b.color ?? BLOCK_COLORS[b.block_type],
                       }}
                     >
                       {b.day_part ? '' : `${b.start_time.slice(0, 5)} `}{b.label ?? b.block_type}
                     </div>
                   ))}
                   {dayBlocks.length > 2 && (
-                    <p className="text-[9px] text-muted pl-1">+{dayBlocks.length - 2} daha</p>
+                    <p className="text-xs text-muted pl-1">+{dayBlocks.length - 2} daha</p>
                   )}
                 </div>
 
                 {/* Görev tamamlama bar'ı (alt) */}
                 {taskCompletion !== null && taskCount && taskCount.total > 0 && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-100">
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-tint-neutral">
                     <div
                       className="h-full bg-success transition-all"
                       style={{ width: `${taskCompletion * 100}%` }}
@@ -264,7 +265,7 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
       )}
 
       {/* ── Legend ── */}
-      <div className="flex flex-wrap items-center gap-3 border-t border-gray-100 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-2">
         {[
           { type: 'focus',   label: t.review_type_focus },
           { type: 'routine', label: t.review_type_routine },
@@ -276,14 +277,14 @@ export function MonthView({ userId, initialDate, onDayClick }: MonthViewProps) {
           <div key={type} className="flex items-center gap-1">
             <div
               className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: BLOCK_TYPE_COLORS[type as keyof typeof BLOCK_TYPE_COLORS] }}
+              style={{ backgroundColor: BLOCK_COLORS[type as keyof typeof BLOCK_COLORS] }}
             />
-            <span className="text-[10px] text-muted">{label}</span>
+            <span className="text-xs text-muted">{label}</span>
           </div>
         ))}
         <div className="ml-auto flex items-center gap-1">
           <div className="h-1 w-8 rounded bg-success" />
-          <span className="text-[10px] text-muted">{t.cal_task_completion}</span>
+          <span className="text-xs text-muted">{t.cal_task_completion}</span>
         </div>
       </div>
     </div>

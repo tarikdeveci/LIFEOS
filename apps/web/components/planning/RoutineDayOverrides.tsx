@@ -74,7 +74,7 @@ export function RoutineDayOverridesEditor({ days, rows, onChange, start, end }: 
               {modes.map(([m, label]) => (
                 <button key={m} type="button" role="radio" aria-checked={current === m}
                   onClick={() => setRow(d, m === 'same' ? null : { mode: m, start: row?.start || start, end: row?.end || end, minutes: row?.minutes ?? '' })}
-                  className={`min-h-[36px] rounded-lg px-3 text-xs font-medium ${current === m ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
+                  className={`min-h-[36px] rounded-lg px-3 text-xs font-medium ${current === m ? 'bg-tint-plan text-plan' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
                   {label}
                 </button>
               ))}

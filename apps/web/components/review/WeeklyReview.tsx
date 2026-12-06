@@ -56,7 +56,7 @@ export function WeeklyReview({ userId }: WeeklyReviewProps) {
           <h1 className="text-2xl font-bold text-primary">{t.review_title}</h1>
           <p className="text-sm text-muted">
             {shortDate(start)} - {fromDateString(end).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}
-            {badge && <span className="ml-2 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">{badge}</span>}
+            {badge && <span className="ml-2 rounded-full bg-tint-tasks px-2 py-0.5 text-xs font-medium text-accent">{badge}</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -65,7 +65,7 @@ export function WeeklyReview({ userId }: WeeklyReviewProps) {
           <button type="button" onClick={() => setStart(shiftIsoDate(start, 7))} aria-label={t.review_next}
             disabled={start >= thisWeek}
             className="rounded-lg border border-border p-2 text-muted hover:text-primary disabled:opacity-30"><ChevronRight size={16} /></button>
-          <Link href="/planning" className="rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-white hover:bg-accent/90">
+          <Link href="/planning" className="rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-on-ink hover:bg-ink/90">
             {t.review_go_planning}
           </Link>
         </div>

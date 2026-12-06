@@ -156,7 +156,7 @@ export function CommandPalette({ userId }: CommandPaletteProps) {
       onMouseDown={(e) => { if (e.target === e.currentTarget) close() }}
     >
       <div role="dialog" aria-modal="true" aria-label={t.cmd_open}
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-surface shadow-soft">
         <div className="flex items-center gap-3 border-b border-border px-4">
           <Search size={16} className="shrink-0 text-muted" />
           <input
@@ -171,14 +171,14 @@ export function CommandPalette({ userId }: CommandPaletteProps) {
             aria-activedescendant={activeId}
             className="h-12 flex-1 bg-transparent text-sm text-primary outline-none placeholder:text-muted"
           />
-          <kbd className="rounded border border-border px-1.5 py-0.5 text-[10px] text-muted">Esc</kbd>
+          <kbd className="rounded border border-border px-1.5 py-0.5 text-xs text-muted">Esc</kbd>
         </div>
 
         <ul id="command-list" role="listbox" className="max-h-80 overflow-y-auto p-2">
           {commands.map((command, index) => (
             <li key={command.id} role="presentation">
               {(index === 0 || commands[index - 1]?.group !== command.group) && (
-                <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-muted">
+                <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted">
                   {groupLabel[command.group]}
                 </p>
               )}
@@ -189,7 +189,7 @@ export function CommandPalette({ userId }: CommandPaletteProps) {
                 onMouseMove={() => { if (index !== current) setActive(index) }}
                 onClick={command.run}
                 className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm ${
-                  index === current ? 'bg-accent/10 text-accent' : 'text-primary'
+                  index === current ? 'bg-tint-tasks text-accent' : 'text-primary'
                 }`}
               >
                 <command.Icon size={15} className="shrink-0" />

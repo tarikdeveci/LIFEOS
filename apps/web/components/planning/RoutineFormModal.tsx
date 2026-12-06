@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { BlockType, CreateRoutineInput, DayPart, DayRows, Routine, RoutineDayOverride, RoutineKind, Weekday } from '@lifeos/shared'
-import { BLOCK_TYPE_COLORS, DAY_PARTS, findSimilarRoutine, toDayRows, toOverrides, todayDate, useRoutineStore } from '@lifeos/shared'
+import { DAY_PARTS, findSimilarRoutine, toDayRows, toOverrides, todayDate, useRoutineStore } from '@lifeos/shared'
 import { useLang } from '@/lib/contexts/LangContext'
 import { dayPartKey } from '@/lib/i18nFlex'
 import { Modal } from '@/components/ui/Modal'
@@ -12,6 +12,7 @@ import { DayToggles, WEEKDAY_ORDER } from '@/components/planning/RecurrencePicke
 import { RoutineDayOverridesEditor, useRoutineDayOverrides } from '@/components/planning/RoutineDayOverrides'
 import { RoutineHabitPicker, RoutineProgramPicker } from '@/components/planning/RoutineLinkPickers'
 import { TaskGoalSelect } from '@/components/tasks/TaskGoalSelect'
+import { BLOCK_COLORS } from '@/lib/theme/blockColors'
 
 interface RoutineFormModalProps {
   userId: string
@@ -133,7 +134,7 @@ function toInput(f: FormState, isNew: boolean): CreateRoutineInput | FormError {
 }
 
 const toggle = (on: boolean) =>
-  `min-h-[36px] rounded-lg px-3 text-xs font-medium ${on ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`
+  `min-h-[36px] rounded-lg px-3 text-xs font-medium ${on ? 'bg-tint-plan text-plan' : 'bg-border/40 text-muted hover:bg-border/60'}`
 
 export function RoutineFormModal({ userId, open, routine, onClose, onSave, onDelete, defaultKind = 'block' }: RoutineFormModalProps) {
   const { t } = useLang()
@@ -264,12 +265,12 @@ export function RoutineFormModal({ userId, open, routine, onClose, onSave, onDel
                 <Input label={t.plan_end} type="time" value={form.end} onChange={(e) => patch({ end: e.target.value })} />
               </div>
             )}
-            {form.kind === 'task' && <p className="-mt-2 text-[10px] text-muted">{t.routines_time_optional}</p>}
+            {form.kind === 'task' && <p className="-mt-2 text-xs text-muted">{t.routines_time_optional}</p>}
             {form.kind === 'block' && !form.programId && (
               <div className="flex flex-wrap gap-1.5">
-                {(Object.keys(BLOCK_TYPE_COLORS) as BlockType[]).filter((b) => b !== 'task').map((b) => (
+                {(Object.keys(BLOCK_COLORS) as BlockType[]).filter((b) => b !== 'task').map((b) => (
                   <button key={b} type="button" onClick={() => patch({ blockType: b })}
-                    className={`rounded-lg px-3 py-1 text-xs font-medium ${form.blockType === b ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
+                    className={`rounded-lg px-3 py-1 text-xs font-medium ${form.blockType === b ? 'bg-tint-plan text-plan' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
                     {t[`review_type_${b}`]}
                   </button>
                 ))}

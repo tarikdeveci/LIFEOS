@@ -41,7 +41,7 @@ export function GoalProgressEntries({ goal, userId, expanded }: GoalProgressEntr
   }
 
   return (
-    <div className="mt-1 space-y-1.5 text-[11px]">
+    <div className="mt-1 space-y-1.5 text-xs">
       <button type="button" aria-label={t.goal_log_progress} aria-expanded={draft.open}
         onClick={() => setDraft((d) => ({ ...d, open: !d.open }))} className="text-accent">
         + {t.goal_log_progress}
@@ -54,7 +54,7 @@ export function GoalProgressEntries({ goal, userId, expanded }: GoalProgressEntr
             className="w-20 rounded-lg border border-border bg-surface px-2 py-1 text-primary" />
           <span className="text-muted">{goal.unit}</span>
           <button type="submit" disabled={busy !== null || !valid}
-            className="rounded-lg bg-accent px-2 py-1 text-white disabled:opacity-40">
+            className="rounded-lg bg-ink px-2 py-1 text-on-ink disabled:opacity-40">
             {busy === 'save' ? '...' : t.goal_progress_save}
           </button>
         </form>

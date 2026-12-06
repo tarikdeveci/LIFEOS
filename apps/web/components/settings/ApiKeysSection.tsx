@@ -129,7 +129,7 @@ export default function ApiKeysSection() {
 
         {/* Tam anahtar — yalnızca bir kez gösterilir */}
         {newKey && (
-          <div className="rounded-xl border border-warning/40 bg-warning/5 p-4 space-y-2">
+          <div className="rounded-xl border border-warning/40 bg-tint-warning p-4 space-y-2">
             <p className="text-xs font-semibold text-warning">
               ⚠️ {tr ? 'Bu anahtarı şimdi kopyala — bir daha gösterilmeyecek.' : 'Copy this key now — it won’t be shown again.'}
             </p>
@@ -169,7 +169,7 @@ export default function ApiKeysSection() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-primary">{k.name}</p>
                   <p className="mt-0.5 font-mono text-xs text-muted">{k.key_prefix}</p>
-                  <p className="mt-0.5 text-[11px] text-muted">
+                  <p className="mt-0.5 text-xs text-muted">
                     {tr ? 'Oluşturuldu' : 'Created'} {fmtDate(k.created_at)}
                     {' · '}
                     {k.last_used_at
@@ -208,7 +208,7 @@ export default function ApiKeysSection() {
         </div>
         <div>
           <p className="mb-1 text-xs font-medium text-muted">{tr ? 'Örnek istek' : 'Example request'}</p>
-          <pre className="overflow-x-auto rounded-lg bg-background px-3 py-3 font-mono text-[11px] leading-relaxed text-primary">
+          <pre className="overflow-x-auto rounded-lg bg-background px-3 py-3 font-mono text-xs leading-relaxed text-primary">
             {curlExample}
           </pre>
           <button
@@ -218,7 +218,7 @@ export default function ApiKeysSection() {
             {tr ? 'Örneği kopyala' : 'Copy example'}
           </button>
         </div>
-        <p className="text-[11px] text-muted">
+        <p className="text-xs text-muted">
           {tr
             ? 'Gövde biçimi: { "tasks": [ { "title", "description"?, "due_date"? (YYYY-MM-DD), "tags"? } ] }. Tek görev için { "title": "…" } da yeterli.'
             : 'Body shape: { "tasks": [ { "title", "description"?, "due_date"? (YYYY-MM-DD), "tags"? } ] }. A single { "title": "…" } also works.'}

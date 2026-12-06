@@ -44,7 +44,7 @@ export function CapacityBar({ tasks, timeBlocks, isToday, busy = [] }: CapacityB
       <div className="mt-2 h-2 rounded-full bg-border/40">
         <div className={`h-2 rounded-full transition-all ${cap.overloaded ? 'bg-warning' : 'bg-accent'}`} style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-2 text-[10px] text-muted">{cap.overloaded ? t.cap_over : t.cap_free_hint}</p>
+      <p className="mt-2 text-xs text-muted">{cap.overloaded ? t.cap_over : t.cap_free_hint}</p>
     </div>
   )
 }

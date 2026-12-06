@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { supabase } from '@/lib/supabase/client'
 
 const inputCls =
-  'w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20'
+  'w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20'
 
 interface ForgotPasswordFormProps {
   initialEmail: string
@@ -37,7 +37,7 @@ export function ForgotPasswordForm({ initialEmail, onBack }: ForgotPasswordFormP
   if (status === 'sent') {
     return (
       <div className="space-y-4">
-        <div className="rounded-xl border border-accent/20 bg-accent/5 p-4">
+        <div className="rounded-xl border border-accent/20 bg-tint-tasks p-4">
           <p className="text-sm font-semibold text-primary">E-postanı kontrol et</p>
           <p className="mt-1 text-xs text-muted">
             Bu adrese kayıtlı bir hesap varsa şifre sıfırlama bağlantısı gönderdik. Bağlantıyı
@@ -62,9 +62,9 @@ export function ForgotPasswordForm({ initialEmail, onBack }: ForgotPasswordFormP
         <input id="resetEmail" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
           required autoFocus className={inputCls} placeholder="ornek@email.com" />
       </div>
-      {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-danger">{error}</p>}
+      {error && <p className="rounded-lg bg-tint-danger px-4 py-2 text-sm text-danger">{error}</p>}
       <button type="submit" disabled={status === 'sending'}
-        className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent/90 disabled:opacity-60">
+        className="w-full rounded-lg min-h-11 bg-ink px-4 py-2.5 text-sm font-semibold text-on-ink transition hover:bg-ink/90 disabled:opacity-60">
         {status === 'sending' ? 'Gönderiliyor...' : 'Sıfırlama bağlantısı gönder'}
       </button>
       <button type="button" onClick={onBack} className="w-full text-xs text-muted hover:text-primary">

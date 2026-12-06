@@ -35,10 +35,10 @@ export function ShiftButton() {
         {t.shift_btn}
       </button>
       {open && (
-        <div className="absolute right-0 z-20 mt-1 flex gap-1 rounded-xl border border-border bg-surface p-1 shadow-lg">
+        <div className="absolute right-0 z-20 mt-1 flex gap-1 rounded-xl border border-border bg-surface p-1 shadow-soft">
           {DELAYS.map((d) => (
             <button key={d} onClick={() => void shift(d)}
-              className="rounded-lg px-2.5 py-1 text-xs font-medium text-primary hover:bg-accent/10">+{d} {t.unit_min_short}</button>
+              className="rounded-lg px-2.5 py-1 text-xs font-medium text-primary hover:bg-tint-tasks">+{d} {t.unit_min_short}</button>
           ))}
         </div>
       )}

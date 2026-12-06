@@ -18,7 +18,7 @@ interface ChipPickerProps {
 
 function ChipPicker({ title, noneLabel, hint, options, value, onChange }: ChipPickerProps) {
   const chip = (active: boolean) =>
-    `min-h-[36px] max-w-[12rem] truncate rounded-lg px-3 text-xs font-medium ${active ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`
+    `min-h-[36px] max-w-[12rem] truncate rounded-lg px-3 text-xs font-medium ${active ? 'bg-tint-plan text-plan' : 'bg-border/40 text-muted hover:bg-border/60'}`
   return (
     <div>
       <p className="mb-1 text-sm font-medium text-primary">{title}</p>

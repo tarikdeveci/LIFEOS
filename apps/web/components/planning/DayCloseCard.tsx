@@ -56,7 +56,7 @@ export function DayCloseCard({ userId, date }: DayCloseCardProps) {
   return (
     <Link href={`/report?date=${date}`}
       className="glass flex items-center gap-3 rounded-2xl px-4 py-3 transition-colors hover:border-accent/40">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tint-tasks text-accent">
         <Moon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">

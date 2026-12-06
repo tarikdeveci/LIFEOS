@@ -15,7 +15,7 @@ export default function IptalIadePage() {
 
       <Section title="Aboneliğin İptali">
         <p>
-          Aboneliğinizi dilediğiniz zaman hesap ayarlarınızdaki <strong className="text-white/80">Faturalandırma</strong>{' '}
+          Aboneliğinizi dilediğiniz zaman hesap ayarlarınızdaki <strong className="text-primary">Faturalandırma</strong>{' '}
           bölümünden veya <Field value={company.email} /> adresine e-posta göndererek iptal edebilirsiniz.
         </p>
         <p>
@@ -26,7 +26,7 @@ export default function IptalIadePage() {
 
       <Section title="Cayma Hakkı ve İade">
         <p>
-          Hizmeti satın aldıktan sonra <strong className="text-white/80">{company.refundDays} gün</strong>{' '}
+          Hizmeti satın aldıktan sonra <strong className="text-primary">{company.refundDays} gün</strong>{' '}
           içinde cayma hakkınızı kullanabilirsiniz. Bu süre içinde talep ettiğinizde ödemeniz koşulsuz
           iade edilir.
         </p>
@@ -41,7 +41,7 @@ export default function IptalIadePage() {
       <Section title="İade Süreci ve Süresi">
         <ul className="ml-4 list-disc space-y-2">
           <li>İade talebi <Field value={company.email} /> adresine iletilir.</li>
-          <li>Talebiniz en geç <strong className="text-white/80">14 gün</strong> içinde sonuçlandırılır.</li>
+          <li>Talebiniz en geç <strong className="text-primary">14 gün</strong> içinde sonuçlandırılır.</li>
           <li>
             İade, ödemede kullandığınız karta yapılır. Bankanıza bağlı olarak kartınıza yansıma süresi
             değişebilir.
@@ -53,7 +53,7 @@ export default function IptalIadePage() {
       <Section title="İletişim">
         <p>
           İptal ve iade işlemleriyle ilgili tüm sorularınız için:{' '}
-          <a href="/iletisim" className="text-indigo-400 hover:underline">İletişim sayfası</a> ·{' '}
+          <a href="/iletisim" className="text-accent hover:underline">İletişim sayfası</a> ·{' '}
           <Field value={company.email} />
         </p>
       </Section>

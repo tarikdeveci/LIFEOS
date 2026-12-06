@@ -49,7 +49,7 @@ export function DayToggles({ days, onChange }: { days: Weekday[]; onChange: (day
       {WEEKDAY_ORDER.map((d) => (
         <button key={d} type="button"
           onClick={() => onChange(days.includes(d) ? days.filter((x) => x !== d) : [...days, d])}
-          className={`rounded-lg px-2 py-1 text-[10px] font-medium ${days.includes(d) ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
+          className={`rounded-lg px-2 py-1 text-xs font-medium ${days.includes(d) ? 'bg-tint-plan text-plan' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
           {names[d]}
         </button>
       ))}
@@ -78,13 +78,13 @@ export function RecurrencePicker({ value, onChange }: RecurrencePickerProps) {
           <div className="flex flex-wrap gap-1.5">
             {options.map(([val, lbl]) => (
               <button key={val} type="button" onClick={() => onChange({ ...value, every: val })}
-                className={`rounded-lg px-3 py-1 text-xs font-medium ${value.every === val ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`}>{lbl}</button>
+                className={`rounded-lg px-3 py-1 text-xs font-medium ${value.every === val ? 'bg-tint-plan text-plan' : 'bg-border/40 text-muted hover:bg-border/60'}`}>{lbl}</button>
             ))}
           </div>
           {value.every !== 'daily' && <DayToggles days={value.days} onChange={(days) => onChange({ ...value, days })} />}
           <div>
             <Input label={t.plan_end_date} type="date" value={value.endsOn} onChange={(e) => onChange({ ...value, endsOn: e.target.value })} />
-            <p className="mt-1 text-[10px] text-muted">{t.plan_recur_no_end}</p>
+            <p className="mt-1 text-xs text-muted">{t.plan_recur_no_end}</p>
           </div>
         </div>
       )}

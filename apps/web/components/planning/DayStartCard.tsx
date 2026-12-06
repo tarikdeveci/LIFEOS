@@ -30,9 +30,9 @@ export function DayStartCard({ isToday, onStartRitual }: DayStartCardProps) {
         const active = dailyPlan.energy_level === level
         return (
           <button key={level} onClick={() => void setEnergyLevel(supabase, level)} title={labels[i]} aria-pressed={active}
-            className={`flex flex-col items-center gap-0.5 rounded-xl border px-2 py-1.5 transition-colors ${active ? 'border-accent bg-accent/10' : 'border-transparent hover:border-border'}`}>
+            className={`flex flex-col items-center gap-0.5 rounded-xl border px-2 py-1.5 transition-colors ${active ? 'border-accent/30 bg-tint-tasks' : 'border-transparent hover:border-border'}`}>
             <span className={compact ? 'text-base' : 'text-xl'}>{emoji}</span>
-            {!compact && <span className="text-[10px] text-muted">{labels[i]}</span>}
+            {!compact && <span className="text-xs text-muted">{labels[i]}</span>}
           </button>
         )
       })}
@@ -41,7 +41,7 @@ export function DayStartCard({ isToday, onStartRitual }: DayStartCardProps) {
 
   if (isToday && !dailyPlan.ritual_completed_at) {
     return (
-      <div className="rounded-2xl border border-accent/20 bg-accent/5 p-4">
+      <div className="rounded-2xl border border-accent/20 bg-tint-tasks p-4">
         <p className="text-sm font-medium text-primary">{t.ritual_banner}</p>
         <p className="mb-3 text-xs text-muted">{t.plan_energy_q}</p>
         {energy(false)}

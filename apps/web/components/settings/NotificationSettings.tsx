@@ -27,7 +27,7 @@ function Switch({ checked, label, onChange }: SwitchProps) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-border'}`}>
-      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`} />
+      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-surface shadow transition-all ${checked ? 'left-[22px]' : 'left-0.5'}`} />
     </button>
   )
 }
@@ -129,7 +129,7 @@ export function NotificationSettings({ userId }: NotificationSettingsProps) {
             <button key={minutes} type="button" onClick={() => void patch({ block_reminder_minutes: minutes })}
               className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 prefs.block_reminder_minutes === minutes
-                  ? 'border-accent bg-accent/10 text-accent'
+                  ? 'border-accent/30 bg-tint-tasks text-accent'
                   : 'border-border text-muted hover:text-primary'
               }`}>
               {minutes} {t.settings_notif_minutes}

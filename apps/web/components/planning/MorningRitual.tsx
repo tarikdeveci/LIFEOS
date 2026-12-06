@@ -121,7 +121,7 @@ export function MorningRitual({ userId, open, onClose, carried }: MorningRitualP
       <div className="space-y-4">
         <div className="flex gap-1.5">
           {titles.map((title, i) => (
-            <div key={title} className={`flex-1 rounded-lg px-2 py-1 text-center text-[10px] font-medium ${i === s.step ? 'bg-accent text-white' : i < s.step ? 'bg-accent/10 text-accent' : 'bg-border/40 text-muted'}`}>
+            <div key={title} className={`flex-1 rounded-lg px-2 py-1 text-center text-xs font-medium ${i === s.step ? 'bg-tint-plan text-plan' : i < s.step ? 'bg-tint-tasks text-accent' : 'bg-border/40 text-muted'}`}>
               {i + 1}. {title}
             </div>
           ))}
@@ -133,8 +133,8 @@ export function MorningRitual({ userId, open, onClose, carried }: MorningRitualP
             {pendingCarried.map((task) => (
               <div key={task.id} className="flex items-center gap-2 rounded-xl bg-background/60 px-3 py-2">
                 <span className="flex-1 truncate text-xs font-medium text-primary">{task.title}</span>
-                <button onClick={() => void decide(task, true)} className="rounded-lg bg-accent/10 px-2 py-1 text-[10px] font-medium text-accent hover:bg-accent/20">{t.ritual_keep}</button>
-                <button onClick={() => void decide(task, false)} className="rounded-lg bg-border/40 px-2 py-1 text-[10px] font-medium text-muted hover:bg-border/60">{t.ritual_backlog}</button>
+                <button onClick={() => void decide(task, true)} className="rounded-lg bg-tint-tasks px-2 py-1 text-xs font-medium text-accent hover:bg-tint-tasks">{t.ritual_keep}</button>
+                <button onClick={() => void decide(task, false)} className="rounded-lg bg-border/40 px-2 py-1 text-xs font-medium text-muted hover:bg-border/60">{t.ritual_backlog}</button>
               </div>
             ))}
           </div>
@@ -148,7 +148,7 @@ export function MorningRitual({ userId, open, onClose, carried }: MorningRitualP
               <label key={task.id} className="flex cursor-pointer items-center gap-2 rounded-xl bg-background/60 px-3 py-2">
                 <input type="checkbox" checked={s.picked.has(task.id)} onChange={() => s.toggle(task.id)} className="rounded" />
                 <span className="flex-1 truncate text-xs font-medium text-primary">{task.title}</span>
-                <span className="text-[10px] text-muted">{task.priority_score.toFixed(1)}</span>
+                <span className="text-xs text-muted">{task.priority_score.toFixed(1)}</span>
               </label>
             ))}
           </div>

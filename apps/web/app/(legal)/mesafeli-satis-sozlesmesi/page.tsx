@@ -18,7 +18,7 @@ export default function MesafeliSatisPage() {
           İşbu sözleşme, aşağıda bilgileri yer alan SATICI ile hizmeti satın alan ALICI arasında,
           elektronik ortamda kurulmuştur.
         </p>
-        <p><strong className="text-white/80">SATICI</strong></p>
+        <p><strong className="text-primary">SATICI</strong></p>
         <ul className="ml-4 list-disc space-y-1">
           <li>Ünvan: {company.legalName}</li>
           <li>Adres: <Field value={company.address} /></li>
@@ -28,7 +28,7 @@ export default function MesafeliSatisPage() {
           {company.mersisNo && <li>Mersis No: <Field value={company.mersisNo} /></li>}
         </ul>
         <p className="mt-3">
-          <strong className="text-white/80">ALICI</strong>: Hizmeti satın almak için kayıt ve ödeme
+          <strong className="text-primary">ALICI</strong>: Hizmeti satın almak için kayıt ve ödeme
           işlemini gerçekleştiren, bilgileri sistemde kayıtlı kullanıcı.
         </p>
       </Section>
@@ -37,15 +37,15 @@ export default function MesafeliSatisPage() {
         <p>
           İşbu sözleşmenin konusu, ALICI'nın {company.website} internet sitesi üzerinden elektronik
           ortamda siparişini verdiği, aşağıda nitelikleri ve satış fiyatı belirtilen dijital yazılım
-          hizmetinin (<strong className="text-white/80">{company.serviceName}</strong>) satışı ve ifasıyla
+          hizmetinin (<strong className="text-primary">{company.serviceName}</strong>) satışı ve ifasıyla
           ilgili tarafların hak ve yükümlülüklerinin belirlenmesidir.
         </p>
       </Section>
 
       <Section title="3. Hizmet ve Ödeme Bilgileri">
-        <div className="overflow-hidden rounded-xl border border-white/[0.08]">
+        <div className="overflow-hidden rounded-xl border border-border">
           <table className="w-full text-sm">
-            <thead className="bg-white/[0.04] text-white/50">
+            <thead className="bg-tint-neutral text-muted">
               <tr>
                 <th className="px-4 py-2 text-left font-semibold">Hizmet</th>
                 <th className="px-4 py-2 text-left font-semibold">Dönem</th>
@@ -56,8 +56,8 @@ export default function MesafeliSatisPage() {
               {company.plans.map((p) => (
                 <tr key={p.name}>
                   <td className="px-4 py-2.5">{p.name}</td>
-                  <td className="px-4 py-2.5 text-white/50">{p.period}</td>
-                  <td className="px-4 py-2.5 text-right font-semibold text-white/80">{p.price}</td>
+                  <td className="px-4 py-2.5 text-muted">{p.period}</td>
+                  <td className="px-4 py-2.5 text-right font-semibold text-primary">{p.price}</td>
                 </tr>
               ))}
             </tbody>
@@ -73,7 +73,7 @@ export default function MesafeliSatisPage() {
         <p>
           Hizmet dijitaldir. Ödeme onaylandığı anda ALICI'nın hesabına ilgili özellikler tanımlanır ve
           hizmete anında erişim sağlanır. Fiziksel teslimat söz konusu değildir. Detaylar için{' '}
-          <a href="/teslimat-kosullari" className="text-indigo-400 hover:underline">Teslimat & Hizmet Koşulları</a>{' '}
+          <a href="/teslimat-kosullari" className="text-accent hover:underline">Teslimat & Hizmet Koşulları</a>{' '}
           sayfasına bakınız.
         </p>
       </Section>
@@ -87,7 +87,7 @@ export default function MesafeliSatisPage() {
         </p>
         <p>
           Cayma ve iade süreçlerinin ayrıntıları için{' '}
-          <a href="/iptal-iade-kosullari" className="text-indigo-400 hover:underline">İptal & İade Koşulları</a>{' '}
+          <a href="/iptal-iade-kosullari" className="text-accent hover:underline">İptal & İade Koşulları</a>{' '}
           sayfasını inceleyiniz. Cayma bildirimi <Field value={company.email} /> adresine yapılır.
         </p>
       </Section>

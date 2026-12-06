@@ -32,7 +32,7 @@ function Segment<T extends string | number>({ options, value, label, onChange }:
             role="radio"
             aria-checked={o.key === value}
             onClick={() => onChange(o.key)}
-            className={`min-h-[44px] px-4 text-sm transition-colors ${o.key === value ? 'bg-accent text-white' : 'text-muted hover:text-primary'}`}
+            className={`min-h-[44px] px-4 text-sm transition-colors ${o.key === value ? 'bg-tint-tasks text-accent' : 'text-muted hover:text-primary'}`}
           >
             {o.label}
           </button>

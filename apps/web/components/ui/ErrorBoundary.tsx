@@ -32,14 +32,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       if (this.props.fallback) return this.props.fallback
 
       return (
-        <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50 p-8">
-          <p className="text-lg font-semibold text-red-700">Bir hata oluştu</p>
-          <p className="mt-1 text-sm text-red-600">
+        <div className="flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-danger/30 bg-tint-danger p-8">
+          <p className="text-lg font-semibold text-danger">Bir hata oluştu</p>
+          <p className="mt-1 text-sm text-danger">
             {this.state.error?.message ?? 'Beklenmeyen bir hata'}
           </p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+            className="mt-4 rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-fill hover:bg-danger"
           >
             Tekrar Dene
           </button>
