@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Alert } from 'react-native'
 import { todayDate } from '@lifeos/shared'
 import type { TdeeProposal } from '@lifeos/shared'
-import { applyTdeeProposal, deleteWeightLog, loadAdaptiveTdee, patchProfilePreferences, upsertWeightLog } from '@lifeos/shared/supabase'
+import { applyTdeeProposal, deleteWeightLog, loadAdaptiveTdee, syncProfileWeightToLatest, upsertWeightLog } from '@lifeos/shared/supabase'
 import type { AdaptiveTdeeData } from '@lifeos/shared/supabase'
 import { useLang } from '../contexts/LangContext'
 import { supabase } from '../lib/supabase'
@@ -40,13 +40,13 @@ export function useWeightTracking(userId: string, onDataChanged: () => void) {
     void load()
   }, [load])
 
-  /** Bugünün tartısını yazar, profildeki kiloyu da aynı değere çeker; aynı gün tekrar kaydedilirse üzerine yazar. */
+  /** Bugünün tartısını yazar, profildeki kilo kopyasını son tartıya çeker; aynı gün tekrar kaydedilirse üzerine yazar. */
   async function saveWeight(kg: number): Promise<boolean> {
     setBusy('save')
     try {
       const weightKg = Math.round(kg * 10) / 10
       await upsertWeightLog(supabase, userId, { date: todayDate(), weight_kg: weightKg, source: 'manual' })
-      await patchProfilePreferences(supabase, userId, { body_weight_kg: weightKg })
+      await syncProfileWeightToLatest(supabase, userId)
       await load()
       onDataChanged()
       return true
@@ -62,7 +62,10 @@ export function useWeightTracking(userId: string, onDataChanged: () => void) {
     setBusy('delete')
     try {
       await deleteWeightLog(supabase, userId, date)
+      // Silinen tartı profilde ve beslenme hedefinde kalmasın.
+      await syncProfileWeightToLatest(supabase, userId)
       await load()
+      onDataChanged()
     } catch {
       showError(t.nut_adaptive_del_err_msg, { label: t.retry, onPress: () => void doRemove(date) })
     } finally {

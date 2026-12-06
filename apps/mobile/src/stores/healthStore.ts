@@ -14,6 +14,7 @@ import {
   getHealthSettings,
   updateHealthSettings,
   upsertHealthDaily,
+  syncProfileWeightToLatest,
   upsertWeightLog,
 } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
@@ -60,6 +61,8 @@ async function syncWeight(userId: string, date: string, source: WeightLogInput['
     const weight = await readHealthWeight(date)
     if (!weight) return
     await upsertWeightLog(supabase, userId, { date, weight_kg: weight.weightKg, source })
+    // Profildeki kilo kopyası cihaz tartısıyla eskide kalmasın.
+    await syncProfileWeightToLatest(supabase, userId)
   } catch (err) {
     console.warn('[health] kilo senkronu atlandı:', err instanceof Error ? err.message : err)
   }
