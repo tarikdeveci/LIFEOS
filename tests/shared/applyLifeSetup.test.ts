@@ -47,8 +47,14 @@ function fakeDb(opts: { preferences?: Rec; fail?: { table: string; op: 'insert' 
     return chain
   }
 
-  const client = { from, rpc: async () => ({ data: 0, error: null }) }
+  const client = { from, rpc: fakeRpc }
   return { client: client as unknown as SupabaseClient, writes }
+}
+
+// patch_user_preferences (087) canlıda değil gibi davranır: kurallar eski update yolundan yazılır.
+async function fakeRpc(name: string) {
+  if (name === 'patch_user_preferences') return { data: null, error: { code: 'PGRST202', message: 'missing' } }
+  return { data: 0, error: null }
 }
 
 const insertsOf = (writes: Write[], table: string) => writes.filter((w) => w.table === table && w.op === 'insert')
@@ -232,7 +238,7 @@ test('profil satırı yoksa kurallar yazılamaz ve hata fırlar', async () => {
       const chain: Rec = { select: () => chain, eq: () => chain, maybeSingle: () => chain, then: (ok: (r: unknown) => unknown) => Promise.resolve({ data: null, error: null }).then(ok) }
       return chain
     },
-    rpc: async () => ({ data: 0, error: null }),
+    rpc: fakeRpc,
   } as unknown as SupabaseClient
   await assert.rejects(applyLifeSetup(missingProfile, 'u', proposal({ rules: { rollover: 'backlog' } })), /profile_not_found/)
 })

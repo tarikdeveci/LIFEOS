@@ -22,10 +22,61 @@ async function readPreferences(supabase: Supabase, userId: string): Promise<Reco
   return data ? asRecord(data.preferences) : null
 }
 
+/** Profil tercihlerini okur; satır yoksa boş nesne. */
+export async function getProfilePreferences(supabase: Supabase, userId: string): Promise<Record<string, unknown>> {
+  return (await readPreferences(supabase, userId)) ?? {}
+}
+
+const PATCH_RPC = 'patch_user_preferences'
+
+// Fonksiyon canlıda yoksa (087 push edilmedi) her yazmada boşa istek atmamak için istemci başına hatırlanır.
+const rpcMissing = new WeakSet<object>()
+
+/** PostgREST "fonksiyon yok" hatası: 42883 (Postgres) veya PGRST202 (şema önbelleği). */
+export function isMissingFunctionError(error: unknown): boolean {
+  const { code, message } = asRecord(error)
+  if (code === '42883' || code === 'PGRST202') return true
+  return typeof message === 'string' && message.includes('Could not find the function')
+}
+
+/**
+ * Profil tercihlerinin yalnız verilen anahtarlarını değiştirir, birleşmiş tercihleri döner.
+ * preferences tek JSONB: tamamını yazmak planlama, tema gibi diğer ayarları siler.
+ *
+ * Birleştirme sunucuda tek ifadeyle yapılır (087, `preferences || patch`): iki istemci aynı
+ * anda farklı anahtar yazınca biri diğerini ezmez. `||` sığdır, iç içe nesne (planning)
+ * her zaman tam gönderilir. Fonksiyon yoksa eski okuma-birleştirme-yazma yoluna düşer.
+ */
+export async function patchProfilePreferences(
+  supabase: Supabase,
+  userId: string,
+  patch: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  if (!rpcMissing.has(supabase)) {
+    const { data, error } = await supabase.rpc(PATCH_RPC, { p_user_id: userId, p_patch: patch })
+    if (!error) return asRecord(data)
+    if (!isMissingFunctionError(error)) throw error
+    rpcMissing.add(supabase)
+  }
+
+  const current = await readPreferences(supabase, userId)
+  const next = { ...(current ?? {}), ...patch }
+  const { error } = current
+    ? await supabase.from('user_profiles').update({ preferences: next }).eq('id', userId)
+    : await supabase.from('user_profiles').upsert({ id: userId, preferences: next }, { onConflict: 'id' })
+  if (error) throw error
+  return next
+}
+
+/** Planlama kuralları; kayıt yoksa varsayılanlar. */
+export async function getPlanningRules(supabase: Supabase, userId: string): Promise<PlanningRules> {
+  const prefs = await readPreferences(supabase, userId)
+  return resolvePlanningRules(asRecord(prefs?.['planning']) as Partial<PlanningRules>)
+}
+
 /**
  * Kuralları günceller: yalnızca patch'teki alanlar değişir, sonuç sınırlanıp tam nesne olarak
- * yazılır. preferences JSONB'sinde tema, e-posta saatleri gibi ilgisiz anahtarlar da var:
- * okuma-birleştirme-yazma şart, düz update onları siler (bkz. updateEmailPreferences).
+ * yazılır. Diğer tercih anahtarlarına dokunulmaz (patchProfilePreferences).
  */
 export async function updatePlanningRules(
   supabase: Supabase,
@@ -41,11 +92,6 @@ export async function updatePlanningRules(
   ) as Partial<PlanningRules>
   const next = resolvePlanningRules({ ...asRecord(prefs['planning']), ...defined } as Partial<PlanningRules>)
 
-  const { error } = await supabase
-    .from('user_profiles')
-    .update({ preferences: { ...prefs, planning: next } })
-    .eq('id', userId)
-
-  if (error) throw error
+  await patchProfilePreferences(supabase, userId, { planning: next })
   return next
 }

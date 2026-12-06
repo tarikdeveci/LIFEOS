@@ -18,12 +18,13 @@ import {
   normalizeGender,
   parseBodyMetrics,
   suggestMacrosFromTDEE,
+  deviceTimeZone,
   todayDate,
   type ActivityLevel,
   type FitnessGoal,
   type Gender,
 } from '@lifeos/shared'
-import { getLatestWeightKg, patchProfilePreferences, upsertWeightLog } from '@lifeos/shared/supabase'
+import { getLatestWeightKg, getUserTimezone, patchProfilePreferences, updateUserTimezone, upsertWeightLog } from '@lifeos/shared/supabase'
 import { useLang } from '@/lib/contexts/LangContext'
 import { useTheme } from '@/lib/contexts/ThemeContext'
 import { useSubscription } from '@/lib/hooks/useSubscription'
@@ -33,6 +34,7 @@ import { CalendarFeedSection } from './CalendarFeedSection'
 import { IntegrationsSection } from './IntegrationsSection'
 import { DeleteAccountSection } from './DeleteAccountSection'
 import { NotificationSettings } from './NotificationSettings'
+import { TimezoneSelect } from './TimezoneSelect'
 
 interface UserProfile {
   display_name: string
@@ -116,12 +118,12 @@ export default function SettingsClient({ userId }: { userId: string }) {
     activity_level: 'moderately_active',
     fitness_goal: null,
   })
-  const savedRef = useRef<{ prefs: UserProfile['preferences'] | null; body: BodyForm | null }>({ prefs: null, body: null })
+  const savedRef = useRef<{ prefs: UserProfile['preferences'] | null; body: BodyForm | null; timezone: string | null }>({ prefs: null, body: null, timezone: null })
 
   // Profile state
   const [profile, setProfile] = useState<UserProfile>({
     display_name: '',
-    timezone: APP_DEFAULTS.TIMEZONE,
+    timezone: deviceTimeZone(),
     preferences: {
       theme: 'light',
       morning_briefing_time: APP_DEFAULTS.MORNING_BRIEFING_TIME,
@@ -159,11 +161,13 @@ export default function SettingsClient({ userId }: { userId: string }) {
         const newEmailPending = (user as unknown as Record<string, unknown>)['new_email'] as string | undefined
         if (newEmailPending) setPendingEmail(newEmailPending)
 
-        const [profileRes, targetRes, latestKg] = await Promise.all([
+        const [profileRes, targetRes, latestKg, timezone] = await Promise.all([
           supabase.from('user_profiles').select('*').eq('id', userId).single(),
           supabase.from('nutrition_targets').select('*').eq('user_id', userId).eq('is_active', true).maybeSingle(),
           // Güncel kilo son tartıdır; profildeki kopya yalnız hiç tartı yokken kullanılır.
           getLatestWeightKg(supabase, userId).catch(() => null),
+          // Saat dilimi bildirimlerin okuduğu tek kaynaktan gelir (notification_preferences).
+          getUserTimezone(supabase, userId),
         ])
 
         if (profileRes.error) throw profileRes.error
@@ -186,10 +190,10 @@ export default function SettingsClient({ userId }: { userId: string }) {
             activity_level: (prefs['activity_level'] as ActivityLevel) ?? 'moderately_active',
             fitness_goal: normalizeFitnessGoal(prefs['fitness_goal']),
           }
-          savedRef.current = { prefs: loadedPrefs, body: loadedBody }
+          savedRef.current = { prefs: loadedPrefs, body: loadedBody, timezone }
           setProfile({
             display_name: p.display_name ?? '',
-            timezone: p.timezone ?? APP_DEFAULTS.TIMEZONE,
+            timezone,
             preferences: loadedPrefs,
           })
           setBodyForm(loadedBody)
@@ -221,9 +225,13 @@ export default function SettingsClient({ userId }: { userId: string }) {
     try {
       const { error } = await supabase
         .from('user_profiles')
-        .update({ display_name: profile.display_name, timezone: profile.timezone })
+        .update({ display_name: profile.display_name })
         .eq('id', userId)
       if (error) throw error
+      if (profile.timezone !== savedRef.current.timezone) {
+        await updateUserTimezone(supabase, userId, profile.timezone)
+        savedRef.current.timezone = profile.timezone
+      }
       // preferences tek JSONB: mobilin yazdığı anahtarlar silinmesin diye yalnız değişenler yamalanır.
       const saved = savedRef.current.prefs
       const patch = saved ? changedKeys(profile.preferences, saved) : profile.preferences
@@ -556,20 +564,11 @@ export default function SettingsClient({ userId }: { userId: string }) {
             </div>
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-primary">{t.settings_timezone}</label>
-            <select
-              value={profile.timezone}
-              onChange={(e) => setProfile({ ...profile, timezone: e.target.value })}
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-primary outline-none focus:border-accent dark:bg-surface"
-            >
-              <option value="Europe/Istanbul">Europe/Istanbul (UTC+3)</option>
-              <option value="Europe/London">Europe/London (UTC+0/+1)</option>
-              <option value="Europe/Berlin">Europe/Berlin (UTC+1/+2)</option>
-              <option value="America/New_York">America/New_York (UTC-5/-4)</option>
-              <option value="Asia/Tokyo">Asia/Tokyo (UTC+9)</option>
-            </select>
-          </div>
+          <TimezoneSelect
+            label={t.settings_timezone}
+            value={profile.timezone}
+            onChange={(timezone) => setProfile({ ...profile, timezone })}
+          />
 
           <div className="grid grid-cols-2 gap-4">
             <Input

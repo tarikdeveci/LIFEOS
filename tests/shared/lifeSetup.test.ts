@@ -364,7 +364,12 @@ function fakeDb(options: { preferences?: Rec; failTable?: string } = {}) {
 
   const client = {
     from,
-    rpc: async (name: string) => { rpcs.push(name); return { data: 0, error: null } },
+    // patch_user_preferences (087) canlıda değil gibi davranır: kurallar eski update yolundan yazılır.
+    rpc: async (name: string) => {
+      if (name === 'patch_user_preferences') return { data: null, error: { code: 'PGRST202', message: 'missing' } }
+      rpcs.push(name)
+      return { data: 0, error: null }
+    },
   }
   return { client: client as unknown as SupabaseClient, writes, rpcs }
 }

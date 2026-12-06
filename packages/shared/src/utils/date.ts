@@ -11,6 +11,30 @@ export function todayDate(): string {
   return toDateString(new Date())
 }
 
+/** Geçerli bir IANA saat dilimi mi (Intl kabul ediyor mu). */
+export function isValidTimeZone(timeZone: unknown): timeZone is string {
+  if (typeof timeZone !== 'string' || timeZone.length === 0) return false
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Cihazın/tarayıcının saat dilimi. Sabit bir şehir varsayılmaz: kayıt yoksa kullanıcının
+ * gerçekten bulunduğu dilim gösterilir. Intl çözemezse UTC.
+ */
+export function deviceTimeZone(): string {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+    return isValidTimeZone(tz) ? tz : 'UTC'
+  } catch {
+    return 'UTC'
+  }
+}
+
 /**
  * Verilen an için belirtilen IANA timezone'unda takvim tarihi (YYYY-MM-DD).
  */
