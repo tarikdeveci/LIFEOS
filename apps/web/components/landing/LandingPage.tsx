@@ -11,7 +11,6 @@ import { LandingNav } from '@/components/landing/LandingNav'
 import { MobileShowcase } from '@/components/landing/MobileShowcase'
 import { MuscleMapShowcase } from '@/components/landing/MuscleMapShowcase'
 import { Faq, Pricing, type Plan } from '@/components/landing/PricingFaq'
-import { Reveal } from '@/components/landing/primitives'
 import { buildLandingJsonLd } from '@/components/landing/structuredData'
 import { WsjfPlayground } from '@/components/landing/WsjfPlayground'
 
@@ -131,21 +130,6 @@ export function LandingPage() {
         />
 
         <Hero cta={t.hero_cta_primary} note={t.hero_note} copy={copy} />
-
-        <section className="border-border bg-surface border-y py-12">
-          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 px-6 text-center sm:grid-cols-3">
-            {[
-              { value: '₺0', label: t.stat_tasks },
-              { value: 'AI', label: t.stat_ai },
-              { value: 'iOS + Android', label: t.stat_platforms },
-            ].map(({ value, label }, i) => (
-              <Reveal key={value} delay={i * 0.1} y={16}>
-                <p className="text-primary text-xl font-bold md:text-4xl">{value}</p>
-                <p className="text-secondary mt-1.5 text-sm">{label}</p>
-              </Reveal>
-            ))}
-          </div>
-        </section>
 
         <WsjfPlayground copy={copy} />
         <DayBuilder copy={copy} tr={lang === 'tr'} />

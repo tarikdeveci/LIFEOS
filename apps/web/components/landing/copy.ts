@@ -12,6 +12,10 @@ export interface LandingCopy {
   /** Hero sahnesinin üç durumu: dağınık bloklar, gün şeritleri, logo. */
   hero_stages: readonly [string, string, string]
   hero_scene_alt: string
+  /** Dağınık bloklara yapışan etiketler, şerit sırasıyla: planlama, antrenman, beslenme, görevler. */
+  hero_chaos: readonly [readonly string[], readonly string[], readonly string[], readonly string[]]
+  hero_day_caption: string
+  hero_lock_title: string
   wsjf_eyebrow: string
   wsjf_title: string
   wsjf_desc: string
@@ -70,6 +74,14 @@ const tr: LandingCopy = {
   hero_scroll: 'Günün akışını gör',
   hero_stages: ['Dağınık liste', 'Planlı gün', 'LifeOS'],
   hero_scene_alt: 'Dört renkli zaman bloğundan oluşan LifeOS logosu',
+  hero_chaos: [
+    ['Ekip toplantısı', 'Sunum hazırla'],
+    ['Bacak günü'],
+    ['2 yumurta, ekmek', 'Su iç'],
+    ['Vergi beyannamesi', 'Dişçi randevusu', 'Annemi ara', 'Faturayı öde', 'Mutfak dolabı'],
+  ],
+  hero_day_caption: 'Her biri gününde bir yere oturur.',
+  hero_lock_title: 'Kafandaki her şey, tek bir günde.',
   wsjf_eyebrow: '07:30 · Sabah planı',
   wsjf_title: 'Önce hangi görev?',
   wsjf_desc:
@@ -179,6 +191,14 @@ const en: LandingCopy = {
   hero_scroll: 'Follow the day',
   hero_stages: ['Scattered list', 'Planned day', 'LifeOS'],
   hero_scene_alt: 'The LifeOS logo, built from four colored time blocks',
+  hero_chaos: [
+    ['Team meeting', 'Prep the slides'],
+    ['Leg day'],
+    ['2 eggs, toast', 'Drink water'],
+    ['Tax return', 'Dentist', 'Call mom', 'Pay the bill', 'Kitchen cabinet'],
+  ],
+  hero_day_caption: 'Each one finds its place in your day.',
+  hero_lock_title: 'Everything on your mind, in one day.',
   wsjf_eyebrow: '07:30 · Morning plan',
   wsjf_title: 'Which task comes first?',
   wsjf_desc:
