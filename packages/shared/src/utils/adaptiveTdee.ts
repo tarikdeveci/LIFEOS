@@ -20,7 +20,15 @@
 
 import { ageFromPreferences } from './bodyMetrics'
 import { shiftIsoDate } from './date'
-import { calculateTDEE, goalCalorieFactor, suggestMacrosFromTDEE, type ActivityLevel, type FitnessGoal } from './nutrition'
+import {
+  calculateTDEE,
+  goalCalorieFactor,
+  normalizeFitnessGoal,
+  normalizeGender,
+  suggestMacrosFromTDEE,
+  type ActivityLevel,
+  type FitnessGoal,
+} from './nutrition'
 
 // ============================
 // Sabitler
@@ -447,24 +455,19 @@ function positiveNumber(value: unknown): number | null {
 
 /**
  * user_profiles.preferences JSONB'sinden TDEE profilini çıkarır.
- * Mobil 'weight_loss', web 'fat_loss' yazıyor; ikisi de yağ kaybı sayılır.
+ * Eski mobil anahtarlar ('weight_loss', 'maintenance') normalizeFitnessGoal ile okunur;
+ * seçilmemiş hedef hesapta 'general' sayılır.
  */
 export function profileFromPreferences(preferences: unknown): TdeeProfile {
   const p = (preferences && typeof preferences === 'object' ? preferences : {}) as Record<string, unknown>
   const activity = p['activity_level']
-  const goalRaw = p['fitness_goal']
-  const goal: FitnessGoal =
-    goalRaw === 'weight_loss' || goalRaw === 'fat_loss'
-      ? 'fat_loss'
-      : goalRaw === 'muscle_gain'
-        ? 'muscle_gain'
-        : 'general'
+  const goal: FitnessGoal = normalizeFitnessGoal(p['fitness_goal']) ?? 'general'
 
   return {
     weight_kg: positiveNumber(p['body_weight_kg']) ?? positiveNumber(p['weight_kg']),
     height_cm: positiveNumber(p['height_cm']),
     age: ageFromPreferences(p),
-    gender: p['gender'] === 'female' ? 'female' : p['gender'] === 'male' ? 'male' : null,
+    gender: normalizeGender(p['gender']),
     activity_level: ACTIVITY_KEYS.includes(activity as ActivityLevel) ? (activity as ActivityLevel) : null,
     goal,
   }

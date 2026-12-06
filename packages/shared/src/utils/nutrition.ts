@@ -11,7 +11,28 @@ export type ActivityLevel =
   | 'very_active'
   | 'extra_active'
 
-export type FitnessGoal = 'general' | 'muscle_gain' | 'fat_loss'
+/** Web ve mobilin tek hedef anahtarı kümesi; user_profiles.preferences.fitness_goal bunlardan birini taşır. */
+export const FITNESS_GOALS = ['fat_loss', 'muscle_gain', 'general', 'endurance'] as const
+export type FitnessGoal = (typeof FITNESS_GOALS)[number]
+
+export type Gender = 'male' | 'female'
+
+/**
+ * Kayıtlı hedefi kanonik anahtara çevirir. Eski mobil değerler ('weight_loss',
+ * 'maintenance') okunurken eşlenir; boş ya da tanınmayan değer null döner,
+ * yani "seçilmedi". Yazarken yalnız kanonik anahtar yazılır.
+ */
+export function normalizeFitnessGoal(raw: unknown): FitnessGoal | null {
+  if (raw === 'weight_loss' || raw === 'fat_loss') return 'fat_loss'
+  if (raw === 'maintenance' || raw === 'general') return 'general'
+  if (raw === 'muscle_gain' || raw === 'endurance') return raw
+  return null
+}
+
+/** Cinsiyeti 'male' | 'female' olarak okur; boş ya da tanınmayan değer null (seçilmedi). */
+export function normalizeGender(raw: unknown): Gender | null {
+  return raw === 'male' || raw === 'female' ? raw : null
+}
 
 const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {
   sedentary: 1.2,

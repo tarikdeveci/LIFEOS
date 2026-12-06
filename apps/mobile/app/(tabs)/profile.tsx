@@ -2,8 +2,8 @@ import { useEffect, useState, useCallback } from 'react'
 import { View, Text, ScrollView, TouchableOpacity, Alert, Linking } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
-import { ageFromBirthYear, birthYearFromPreferences, calculateTDEE, formatWeightKg, parseDecimal, suggestMacrosFromTDEE, todayDate, useNutritionStore } from '@lifeos/shared'
-import type { BodyMetrics } from '@lifeos/shared'
+import { ageFromBirthYear, birthYearFromPreferences, calculateTDEE, formatWeightKg, normalizeFitnessGoal, normalizeGender, parseDecimal, suggestMacrosFromTDEE, todayDate, useNutritionStore } from '@lifeos/shared'
+import type { BodyMetrics, FitnessGoal } from '@lifeos/shared'
 import { getLatestWeightKg, patchProfilePreferences, upsertWeightLog } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
@@ -42,17 +42,17 @@ export default function ProfileScreen() {
     { key: 'very_active', label: t.acc_act_very, sub: t.acc_act_very_sub },
   ]
 
-  const FITNESS_GOALS = [
-    { key: 'weight_loss', label: t.acc_goal_weight_loss, icon: 'trending-down-outline' },
+  const FITNESS_GOALS: { key: FitnessGoal; label: string; icon: string }[] = [
+    { key: 'fat_loss', label: t.acc_goal_weight_loss, icon: 'trending-down-outline' },
     { key: 'muscle_gain', label: t.acc_goal_muscle_gain, icon: 'barbell-outline' },
-    { key: 'maintenance', label: t.acc_goal_maintenance, icon: 'fitness-outline' },
+    { key: 'general', label: t.acc_goal_maintenance, icon: 'fitness-outline' },
     { key: 'endurance', label: t.acc_goal_endurance, icon: 'timer-outline' },
   ]
 
   const [profile, setProfile] = useState<ProfileState>({
     displayName: '', email: '', height: '', weight: '', birthYear: '',
-    gender: 'male',
-    fitnessGoal: 'muscle_gain', activityLevel: 'moderately_active',
+    gender: null,
+    fitnessGoal: null, activityLevel: 'moderately_active',
   })
   const [nutrition, setNutrition] = useState<NutritionState>({
     calories: '', protein: '', carbs: '', fat: '', fiber: '',
@@ -102,8 +102,8 @@ export default function ProfileScreen() {
         height:        p['height_cm']      != null ? String(p['height_cm'])      : '',
         weight:        weight !== null && Number.isFinite(weight) ? String(weight) : '',
         birthYear:     birthYear !== null ? String(birthYear) : '',
-        gender:        p['gender'] === 'female' ? 'female' : 'male',
-        fitnessGoal:   p['fitness_goal']   != null ? String(p['fitness_goal'])   : 'muscle_gain',
+        gender:        normalizeGender(p['gender']),
+        fitnessGoal:   normalizeFitnessGoal(p['fitness_goal']),
         activityLevel: p['activity_level'] != null ? String(p['activity_level']) : 'moderately_active',
       }))
     }
@@ -143,8 +143,9 @@ export default function ProfileScreen() {
         ...metrics,
         weight_kg: null, // eski anahtar: kalırsa silinen kilo geri döner
         age: null, // eski sabit yaş; yerini birth_year aldı
-        gender:         draft.gender,
-        fitness_goal:   draft.fitnessGoal,
+        // Seçilmemiş cinsiyet ve hedef kayda yazılmaz; eski anahtarlar kanonik anahtarla değişir.
+        ...(draft.gender ? { gender: draft.gender } : {}),
+        ...(draft.fitnessGoal ? { fitness_goal: draft.fitnessGoal } : {}),
         activity_level: draft.activityLevel,
       })
       const weightKg = metrics.body_weight_kg
@@ -223,7 +224,7 @@ export default function ProfileScreen() {
     const birthYear = parseInt(profile.birthYear, 10)
     const age = Number.isFinite(birthYear) ? ageFromBirthYear(birthYear) : NaN
 
-    if (!Number.isFinite(height) || !Number.isFinite(weight) || !Number.isFinite(age) || height <= 0 || weight <= 0 || age <= 0) {
+    if (!profile.gender || !Number.isFinite(height) || !Number.isFinite(weight) || !Number.isFinite(age) || height <= 0 || weight <= 0 || age <= 0) {
       showError(t.acc_fill_info_for_calc)
       return null
     }
@@ -236,13 +237,6 @@ export default function ProfileScreen() {
         ? profile.activityLevel
         : 'moderately_active'
 
-    const goal =
-      profile.fitnessGoal === 'weight_loss'
-        ? 'fat_loss'
-        : profile.fitnessGoal === 'muscle_gain'
-          ? 'muscle_gain'
-          : 'general'
-
     const tdee = calculateTDEE({
       weight_kg: weight,
       height_cm: height,
@@ -250,7 +244,7 @@ export default function ProfileScreen() {
       gender: profile.gender,
       activity_level: activityLevel,
     })
-    const suggested = suggestMacrosFromTDEE(tdee, goal)
+    const suggested = suggestMacrosFromTDEE(tdee, profile.fitnessGoal ?? 'general')
 
     return {
       calories: String(suggested.calories),
@@ -373,8 +367,8 @@ export default function ProfileScreen() {
             <InfoChip label={t.acc_height_label} value={profile.height ? `${profile.height} cm` : '-'} />
             <InfoChip label={t.acc_weight_label} value={profile.weight ? `${formatWeightKg(Number(profile.weight))} kg` : '-'} />
             <InfoChip label={t.acc_age_label} value={profile.birthYear ? String(ageFromBirthYear(Number(profile.birthYear))) : '-'} />
-            <InfoChip label={t.acc_gender_label} value={profile.gender === 'female' ? t.profile_gender_female : t.profile_gender_male} />
-            <InfoChip label={t.acc_goal_label} value={FITNESS_GOALS.find((g) => g.key === profile.fitnessGoal)?.label ?? '-'} />
+            <InfoChip label={t.acc_gender_label} value={profile.gender === 'female' ? t.profile_gender_female : profile.gender === 'male' ? t.profile_gender_male : t.acc_not_set} />
+            <InfoChip label={t.acc_goal_label} value={FITNESS_GOALS.find((g) => g.key === profile.fitnessGoal)?.label ?? t.acc_not_set} />
             <InfoChip label={t.acc_activity_label} value={ACTIVITY_LEVELS.find((a) => a.key === profile.activityLevel)?.label ?? '-'} />
           </View>
         </SectionCard>
