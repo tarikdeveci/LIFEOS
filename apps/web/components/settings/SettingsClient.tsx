@@ -24,7 +24,9 @@ import {
   type FitnessGoal,
   type Gender,
 } from '@lifeos/shared'
-import { getLatestWeightKg, getUserTimezone, patchProfilePreferences, updateUserTimezone, upsertWeightLog } from '@lifeos/shared/supabase'
+import {
+  DISPLAY_NAME_MAX, getLatestWeightKg, getUserTimezone, patchProfilePreferences, updateDisplayName, updateUserTimezone, upsertWeightLog,
+} from '@lifeos/shared/supabase'
 import { useLang } from '@/lib/contexts/LangContext'
 import { useTheme } from '@/lib/contexts/ThemeContext'
 import { useSubscription } from '@/lib/hooks/useSubscription'
@@ -118,7 +120,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
     activity_level: 'moderately_active',
     fitness_goal: null,
   })
-  const savedRef = useRef<{ prefs: UserProfile['preferences'] | null; body: BodyForm | null; timezone: string | null }>({ prefs: null, body: null, timezone: null })
+  const savedRef = useRef<{ prefs: UserProfile['preferences'] | null; body: BodyForm | null; timezone: string | null; name: string }>({ prefs: null, body: null, timezone: null, name: '' })
 
   // Profile state
   const [profile, setProfile] = useState<UserProfile>({
@@ -188,7 +190,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
             activity_level: (prefs['activity_level'] as ActivityLevel) ?? 'moderately_active',
             fitness_goal: normalizeFitnessGoal(prefs['fitness_goal']),
           }
-          savedRef.current = { prefs: loadedPrefs, body: loadedBody, timezone }
+          savedRef.current = { prefs: loadedPrefs, body: loadedBody, timezone, name: (p.display_name ?? '').trim() }
           setProfile({
             display_name: p.display_name ?? '',
             timezone,
@@ -221,11 +223,16 @@ export default function SettingsClient({ userId }: { userId: string }) {
   const handleSaveProfile = useCallback(async () => {
     setSaving(true)
     try {
-      const { error } = await supabase
-        .from('user_profiles')
-        .update({ display_name: profile.display_name })
-        .eq('id', userId)
-      if (error) throw error
+      // Ad tek kaynakta (user_profiles) tutulur, auth metadata aynası da güncellenir.
+      if (profile.display_name.trim() !== savedRef.current.name) {
+        if (!profile.display_name.trim()) {
+          showToast(t.settings_name_required, 'error')
+          return
+        }
+        const name = await updateDisplayName(supabase, userId, profile.display_name)
+        savedRef.current.name = name
+        setProfile((prev) => ({ ...prev, display_name: name }))
+      }
       if (profile.timezone !== savedRef.current.timezone) {
         await updateUserTimezone(supabase, userId, profile.timezone)
         savedRef.current.timezone = profile.timezone
@@ -243,7 +250,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
     } finally {
       setSaving(false)
     }
-  }, [profile, showToast, userId])
+  }, [profile, showToast, t, userId])
 
   const handleSaveNutrition = useCallback(async () => {
     setSaving(true)
@@ -511,6 +518,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
           <Input
             label={t.settings_display_name}
             value={profile.display_name}
+            maxLength={DISPLAY_NAME_MAX}
             onChange={(e) => setProfile({ ...profile, display_name: e.target.value })}
           />
 

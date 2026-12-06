@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { BODY_LIMITS, birthYearLimits, caloriesFromMacros, parseBodyMetrics } from '@lifeos/shared'
+import { DISPLAY_NAME_MAX, updateDisplayName } from '@lifeos/shared/supabase'
 import type { BodyMetricField, BodyMetrics, FitnessGoal, Gender } from '@lifeos/shared'
 import { Input } from '@/src/components/ui/Input'
 import { Button } from '@/src/components/ui/Button'
 import { BottomSheet } from '@/src/components/ui/BottomSheet'
+import { supabase } from '@/src/lib/supabase'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH, hitSlopFor } from '@/src/theme/tokens'
@@ -49,6 +51,59 @@ interface PhysicalInfoSheetProps {
 function SaveError({ text }: { text: string }) {
   const { colors } = useTheme()
   return <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: colors.danger, textAlign: 'center' }}>{text}</Text>
+}
+
+interface NameSheetProps {
+  visible: boolean
+  onClose: () => void
+  userId: string | null
+  name: string
+  /** Kayıt başarılıysa kaydedilen (boşlukları toplanmış) adla çağrılır. */
+  onSaved: (name: string) => void
+}
+
+/** Görünen ad; kaydı user_profiles'a (kaynak) ve auth metadata'sına (ayna) yazılır. */
+export function NameSheet({ visible, onClose, userId, name, onSaved }: NameSheetProps) {
+  const { t } = useLang()
+  const [draft, setDraft] = useState(name)
+  const [empty, setEmpty] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!visible) return
+    setDraft(name)
+    setEmpty(false)
+    setSaveFailed(false)
+  }, [visible, name])
+
+  async function handleSave() {
+    setSaveFailed(false)
+    if (!draft.trim()) { setEmpty(true); return }
+    if (!userId || saving) return
+    setSaving(true)
+    try {
+      onSaved(await updateDisplayName(supabase, userId, draft))
+    } catch {
+      setSaveFailed(true)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <BottomSheet visible={visible} onClose={onClose} title={t.acc_name_title}>
+      <View style={{ gap: spacing[3] }}>
+        <Input
+          label={t.acc_name_label} value={draft} maxLength={DISPLAY_NAME_MAX} autoCapitalize="words" autoFocus
+          onChangeText={(v) => { setDraft(v); setEmpty(false) }} error={empty ? t.acc_name_required : undefined}
+          returnKeyType="done" onSubmitEditing={() => void handleSave()}
+        />
+        {saveFailed && <SaveError text={t.profile_save_failed} />}
+        <Button label={saving ? t.acc_saving : t.acc_save} onPress={() => void handleSave()} loading={saving} fullWidth />
+      </View>
+    </BottomSheet>
+  )
 }
 
 export function PhysicalInfoSheet({ visible, onClose, profile, goals, levels, saving, onSave }: PhysicalInfoSheetProps) {

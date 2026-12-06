@@ -158,3 +158,50 @@ export async function saveSessionAppearance(
   if (Object.keys(defined).length === 0) return
   await patchProfilePreferences(supabase, userId, defined)
 }
+
+/** Görünen adın üst sınırı; web ve mobil formları aynı değeri kullanır. */
+export const DISPLAY_NAME_MAX = 60
+
+/** Baştaki/sondaki boşluğu atar, içteki boşlukları teke indirir. Boş veya uzunsa hata fırlatır. */
+export function normalizeDisplayName(raw: string): string {
+  const name = raw.trim().replace(/\s+/g, ' ')
+  if (!name) throw new Error('empty_name')
+  if (name.length > DISPLAY_NAME_MAX) throw new Error('name_too_long')
+  return name
+}
+
+/** Auth metadata'sındaki eski ad; yalnız profil satırında ad yokken yedek olarak okunur. */
+export function metadataDisplayName(metadata: unknown): string | null {
+  const value = asRecord(metadata)['display_name']
+  return typeof value === 'string' && value.trim() ? value.trim() : null
+}
+
+/**
+ * Görünen adın tek kaynağı user_profiles.display_name. Satırda ad yoksa (eski hesap)
+ * verilen metadata yedeğine düşer.
+ */
+export async function getDisplayName(supabase: Supabase, userId: string, metadata?: unknown): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('display_name')
+    .eq('id', userId)
+    .maybeSingle()
+
+  if (error) throw error
+  const stored = typeof data?.display_name === 'string' ? data.display_name.trim() : ''
+  return stored || metadataDisplayName(metadata)
+}
+
+/**
+ * Adı önce user_profiles'a (kaynak), sonra auth metadata'sına (ayna) yazar. Ayna yazılamazsa
+ * ad yine kaydedilmiş sayılır; okuyucular profili okur. Kaydedilen adı döndürür.
+ */
+export async function updateDisplayName(supabase: Supabase, userId: string, raw: string): Promise<string> {
+  const name = normalizeDisplayName(raw)
+  const { error } = await supabase.from('user_profiles').update({ display_name: name }).eq('id', userId)
+  if (error) throw error
+
+  const { error: authError } = await supabase.auth.updateUser({ data: { display_name: name } })
+  if (authError) console.warn('[profile] auth metadata adı güncellenemedi', authError)
+  return name
+}
