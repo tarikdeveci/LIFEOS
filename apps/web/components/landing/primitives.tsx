@@ -1,20 +1,7 @@
 'use client'
 
-import { useRef, type ReactNode } from 'react'
-import Link from 'next/link'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
-import type { BlockType } from './copy'
-
-/** Uygulamadaki blok renkleriyle aynı aile: gün cetveli ve yerleştirme sahnesi paylaşır. */
-export const BLOCK_COLORS: Record<BlockType, string> = {
-  routine: '#22D3EE',
-  focus: '#818CF8',
-  task: '#A78BFA',
-  meal: '#34D399',
-  workout: '#F59E0B',
-}
-
-export const EASE_OUT = [0.22, 1, 0.36, 1] as const
+import type { ReactNode } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 
 interface RevealProps {
   children: ReactNode
@@ -23,15 +10,15 @@ interface RevealProps {
   y?: number
 }
 
-/** Görünür alana girince aşağıdan süzülerek belirir; bir kez oynar. */
-export function Reveal({ children, delay = 0, className, y = 28 }: RevealProps) {
+export function Reveal({ children, delay = 0, className, y = 16 }: RevealProps) {
+  const reduce = useReducedMotion()
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.8, delay, ease: EASE_OUT }}
+      initial={reduce ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: reduce ? 0 : 0.4, delay: reduce ? 0 : delay }}
     >
       {children}
     </motion.div>
@@ -46,58 +33,11 @@ interface SectionHeadingProps {
 }
 
 export function SectionHeading({ eyebrow, title, desc, align = 'left' }: SectionHeadingProps) {
-  const center = align === 'center'
   return (
-    <div className={center ? 'mx-auto max-w-2xl text-center' : 'max-w-xl'}>
-      <Reveal>
-        <span className="mb-4 inline-block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300/80">
-          {eyebrow}
-        </span>
-      </Reveal>
-      <Reveal delay={0.08}>
-        <h2 className="text-balance text-3xl font-black leading-[1.1] tracking-tight text-white md:text-5xl">{title}</h2>
-      </Reveal>
-      {desc && (
-        <Reveal delay={0.16}>
-          <p className="mt-5 text-pretty leading-relaxed text-white/55 md:text-lg">{desc}</p>
-        </Reveal>
-      )}
-    </div>
+    <Reveal className={align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-xl'}>
+      <p className="text-muted mb-4 font-mono text-xs font-semibold tracking-widest">{eyebrow}</p>
+      <h2 className="text-primary text-3xl leading-tight font-bold tracking-tight text-balance md:text-5xl">{title}</h2>
+      {desc && <p className="text-secondary mt-5 text-base leading-relaxed text-pretty md:text-lg">{desc}</p>}
+    </Reveal>
   )
-}
-
-interface MagneticLinkProps {
-  href: string
-  children: ReactNode
-  className?: string
-  external?: boolean
-}
-
-/** İmleç yaklaşınca hafifçe ona doğru çekilen bağlantı düğmesi. */
-export function MagneticLink({ href, children, className, external }: MagneticLinkProps) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const reduce = useReducedMotion()
-  const x = useSpring(useMotionValue(0), { stiffness: 220, damping: 16 })
-  const y = useSpring(useMotionValue(0), { stiffness: 220, damping: 16 })
-
-  function onMove(e: React.PointerEvent) {
-    if (reduce || e.pointerType !== 'mouse' || !ref.current) return
-    const r = ref.current.getBoundingClientRect()
-    x.set((e.clientX - (r.left + r.width / 2)) * 0.25)
-    y.set((e.clientY - (r.top + r.height / 2)) * 0.35)
-  }
-  function onLeave() {
-    x.set(0)
-    y.set(0)
-  }
-
-  const inner = (
-    <motion.span ref={ref} style={{ x, y }} className={`inline-flex ${className ?? ''}`} onPointerMove={onMove} onPointerLeave={onLeave}>
-      {children}
-    </motion.span>
-  )
-  if (external) {
-    return <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex">{inner}</a>
-  }
-  return <Link href={href} className="inline-flex">{inner}</Link>
 }

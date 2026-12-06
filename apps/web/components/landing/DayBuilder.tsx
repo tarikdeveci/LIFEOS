@@ -1,9 +1,19 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import {
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from 'motion/react'
+import { BLOCK_COLORS, tintOf } from '@/lib/theme/blockColors'
 import type { BlockType, LandingCopy } from './copy'
-import { BLOCK_COLORS } from './primitives'
+import { Figure } from './Figure'
+import { SectionHeading } from './primitives'
 
 // Sahne ölçüsü: saat 09:00-19:00, yüzde cinsinden konum. Sol sütun görev havuzu,
 // sağ sütun günün takvimi. Kaydırma ilerlemesi (0-1) üç adıma bölünür:
@@ -59,19 +69,31 @@ export function DayBuilder({ copy, tr }: { copy: LandingCopy; tr: boolean }) {
       <div className={`${reduce ? 'py-24' : 'sticky top-0 h-screen'} flex items-center overflow-hidden`}>
         <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <div>
-            <span className="mb-4 inline-block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300/80">{copy.build_eyebrow}</span>
-            <ol className="space-y-2 lg:space-y-5">
+            <SectionHeading eyebrow={copy.build_eyebrow} title={copy.build_title} desc={copy.build_desc} />
+            <ol className="mt-6 space-y-2 lg:space-y-5">
               {copy.build_steps.map((s, i) => {
-                const on = i === step
+                const on = i === (reduce ? 2 : step)
                 return (
                   <li key={s.title} className={`${on ? '' : 'hidden lg:block'}`}>
-                    <motion.div animate={{ opacity: on ? 1 : 0.3, x: on ? 0 : -6 }} transition={{ duration: 0.4 }} className="flex gap-4">
-                      <span className="relative mt-1 h-auto w-1 shrink-0 overflow-hidden rounded-full bg-white/10">
-                        <motion.span className="absolute inset-x-0 top-0 bg-indigo-400" animate={{ height: on ? '100%' : '0%' }} transition={{ duration: 0.5 }} />
+                    <motion.div
+                      animate={{ opacity: on ? 1 : 0.3, x: reduce || on ? 0 : -6 }}
+                      transition={{ duration: reduce ? 0 : 0.4 }}
+                      className="flex gap-4"
+                    >
+                      <span className="bg-elevated relative mt-1 h-auto w-1 shrink-0 overflow-hidden rounded-full">
+                        <motion.span
+                          className="bg-accent absolute inset-x-0 top-0"
+                          animate={{ height: on ? '100%' : '0%' }}
+                          transition={{ duration: reduce ? 0 : 0.5 }}
+                        />
                       </span>
                       <span>
-                        <span className="block text-2xl font-black tracking-tight text-white md:text-4xl">{s.title}</span>
-                        <span className="mt-2 block max-w-md text-sm leading-relaxed text-white/55 md:text-base">{s.desc}</span>
+                        <span className="text-primary block text-lg font-bold tracking-tight md:text-xl">
+                          {s.title}
+                        </span>
+                        <span className="text-secondary mt-2 block max-w-md text-sm leading-relaxed md:text-base">
+                          {s.desc}
+                        </span>
                       </span>
                     </motion.div>
                   </li>
@@ -80,32 +102,46 @@ export function DayBuilder({ copy, tr }: { copy: LandingCopy; tr: boolean }) {
             </ol>
           </div>
 
-          <div className="relative h-[52vh] min-h-[360px] rounded-3xl border border-white/10 bg-[#0D1220]/80 p-4 shadow-2xl shadow-indigo-950/50 md:h-[64vh] md:p-6">
-            <div className="relative h-full">
-              <p className="absolute -top-1 left-0 text-[11px] font-semibold uppercase tracking-widest text-white/35" style={{ width: `${POOL.width}%` }}>
-                {copy.build_pool}
-              </p>
-              {/* takvim saat çizgileri */}
-              {Array.from({ length: SPAN + 1 }, (_, i) => (
-                <div key={i} className="absolute border-t border-white/[0.06]" style={{ top: `${y(START + i)}%`, left: `${CAL.left - 6}%`, right: 0 }}>
-                  <span className="absolute -top-2 left-0 font-mono text-[10px] text-white/30">{String(START + i).padStart(2, '0')}</span>
-                </div>
-              ))}
-              {items(tr).map((it) => (
-                <Block key={it.label} it={it} p={p} />
-              ))}
+          <Figure label="Fig. 3" caption={copy.build_caption}>
+            <div className="relative h-[48vh] min-h-[320px] md:h-[58vh]">
+              <div className="relative h-full">
+                <p
+                  className="text-muted absolute -top-1 left-0 text-xs font-semibold tracking-widest uppercase"
+                  style={{ width: `${POOL.width}%` }}
+                >
+                  {copy.build_pool}
+                </p>
+                {/* takvim saat çizgileri */}
+                {Array.from({ length: SPAN + 1 }, (_, i) => (
+                  <div
+                    key={i}
+                    className="border-border absolute border-t"
+                    style={{ top: `${y(START + i)}%`, left: `${CAL.left - 6}%`, right: 0 }}
+                  >
+                    <span className="text-muted absolute -top-2 left-0 font-mono text-xs">
+                      {String(START + i).padStart(2, '0')}
+                    </span>
+                  </div>
+                ))}
+                {items(tr).map((it) => (
+                  <Block key={it.label} it={it} p={p} />
+                ))}
 
-              <motion.div
-                style={{ opacity: lateOpacity, top: `${y(11.25)}%` }}
-                className="absolute right-2 z-10 -translate-y-1/2 rounded-lg bg-rose-500/90 px-2 py-1 text-[11px] font-bold text-white shadow-lg"
-              >
-                {copy.build_late}
-              </motion.div>
-              <motion.div style={{ opacity: shiftedOpacity }} className="absolute bottom-0 right-2 z-10 flex items-center gap-1.5 rounded-lg bg-emerald-500/90 px-2 py-1 text-[11px] font-bold text-white shadow-lg">
-                ✓ {copy.build_shifted}
-              </motion.div>
+                <motion.div
+                  style={{ opacity: lateOpacity, top: `${y(11.25)}%` }}
+                  className="bg-tint-warning text-warning shadow-card absolute right-2 z-10 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-bold"
+                >
+                  {copy.build_late}
+                </motion.div>
+                <motion.div
+                  style={{ opacity: shiftedOpacity }}
+                  className="bg-tint-nutrition text-success shadow-card absolute right-2 bottom-0 z-10 flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-bold"
+                >
+                  ✓ {copy.build_shifted}
+                </motion.div>
+              </div>
             </div>
-          </div>
+          </Figure>
         </div>
       </div>
     </section>
@@ -129,16 +165,88 @@ function Block({ it, p }: { it: SceneItem; p: MotionValue<number> }) {
   const s1 = 0.84 + k * 0.02
   const grown = calH + (SHIFT / SPAN) * 100
 
-  const top = useTrack(p, inPool
-    ? [[0, poolTop], [f0, poolTop], [f1, calTop], [s0, calTop], [s1, calTop + shift]]
-    : [[0, calTop], [s0, calTop], [s1, calTop + shift]])
-  const left = useTrack(p, inPool ? [[f0, POOL.left], [f1, CAL.left]] : [[0, CAL.left], [1, CAL.left]])
-  const width = useTrack(p, inPool ? [[f0, POOL.width], [f1, CAL.width]] : [[0, CAL.width], [1, CAL.width]])
-  const height = useTrack(p, it.grows
-    ? [[0.7, calH], [0.76, grown]]
-    : inPool ? [[f0, 12], [f1, calH]] : [[0, calH], [1, calH]])
-  const opacity = useTrack(p, inPool ? [[appear - 0.04, 0], [appear, 1]] : [[0, 1], [1, 1]])
-  const rotate = useTrack(p, inPool ? [[f0, 0], [(f0 + f1) / 2, -4], [f1, 0]] : [[0, 0], [1, 0]])
+  const top = useTrack(
+    p,
+    inPool
+      ? [
+          [0, poolTop],
+          [f0, poolTop],
+          [f1, calTop],
+          [s0, calTop],
+          [s1, calTop + shift],
+        ]
+      : [
+          [0, calTop],
+          [s0, calTop],
+          [s1, calTop + shift],
+        ]
+  )
+  const left = useTrack(
+    p,
+    inPool
+      ? [
+          [f0, POOL.left],
+          [f1, CAL.left],
+        ]
+      : [
+          [0, CAL.left],
+          [1, CAL.left],
+        ]
+  )
+  const width = useTrack(
+    p,
+    inPool
+      ? [
+          [f0, POOL.width],
+          [f1, CAL.width],
+        ]
+      : [
+          [0, CAL.width],
+          [1, CAL.width],
+        ]
+  )
+  const height = useTrack(
+    p,
+    it.grows
+      ? [
+          [0.7, calH],
+          [0.76, grown],
+        ]
+      : inPool
+        ? [
+            [f0, 12],
+            [f1, calH],
+          ]
+        : [
+            [0, calH],
+            [1, calH],
+          ]
+  )
+  const opacity = useTrack(
+    p,
+    inPool
+      ? [
+          [appear - 0.04, 0],
+          [appear, 1],
+        ]
+      : [
+          [0, 1],
+          [1, 1],
+        ]
+  )
+  const rotate = useTrack(
+    p,
+    inPool
+      ? [
+          [f0, 0],
+          [(f0 + f1) / 2, -4],
+          [f1, 0],
+        ]
+      : [
+          [0, 0],
+          [1, 0],
+        ]
+  )
 
   const style = {
     top: useTransform(top, toPct),
@@ -151,15 +259,19 @@ function Block({ it, p }: { it: SceneItem; p: MotionValue<number> }) {
 
   return (
     <motion.div
-      style={{ ...style, background: `${color}22`, borderLeft: `3px solid ${color}` }}
-      className="absolute flex items-center overflow-hidden rounded-lg px-2.5 backdrop-blur-sm"
+      style={{ ...style, background: tintOf(color), borderLeft: `3px solid ${color}` }}
+      className="absolute flex items-center overflow-hidden rounded-lg px-2.5"
     >
-      <span className="truncate text-[11px] font-semibold text-white/90 md:text-xs">{it.label}</span>
+      <span className="text-primary truncate text-sm font-semibold">{it.label}</span>
     </motion.div>
   )
 }
 
 /** [ilerleme, değer] çiftlerinden kaydırmaya bağlı değer; aralık dışında uçtaki değerde kalır. */
 function useTrack(p: MotionValue<number>, frames: readonly (readonly [number, number])[]) {
-  return useTransform(p, frames.map((f) => f[0]), frames.map((f) => f[1]))
+  return useTransform(
+    p,
+    frames.map((f) => f[0]),
+    frames.map((f) => f[1])
+  )
 }
