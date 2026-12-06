@@ -102,7 +102,7 @@ export function MuscleMapShowcase({ copy, tr }: { copy: LandingCopy; tr: boolean
           </Reveal>
           <div className="border-border bg-surface mt-8 rounded-2xl border p-5">
             <h3 className="text-base font-semibold">{copy.nutrition_title}</h3>
-            <p className="bg-tint-nutrition text-success mt-3 rounded-xl p-4 text-sm">{copy.nutrition_input}</p>
+            <TypedMeal text={copy.nutrition_input} />
             <p className="text-secondary mt-3 text-sm leading-relaxed">{copy.nutrition_desc}</p>
           </div>
         </div>
@@ -140,5 +140,55 @@ export function MuscleMapShowcase({ copy, tr }: { copy: LandingCopy; tr: boolean
         </Reveal>
       </div>
     </section>
+  )
+}
+
+// Öğün cümlesi yazılır gibi belirir, bitince virgüllerden ayrışıp tek tek kalemlere dönüşür.
+function TypedMeal({ text }: { text: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const seen = useInView(ref, { once: true, amount: 0.8 })
+  const reduce = useReducedMotion()
+  const [n, setN] = useState(0)
+
+  useEffect(() => {
+    if (!seen) return
+    if (reduce) {
+      setN(text.length)
+      return
+    }
+    let i = 0
+    const id = setInterval(() => {
+      i += 1
+      setN(i)
+      if (i >= text.length) clearInterval(id)
+    }, 45)
+    return () => clearInterval(id)
+  }, [seen, reduce, text])
+
+  const done = n >= text.length
+  return (
+    <div ref={ref}>
+      <p className="bg-tint-nutrition text-success mt-3 min-h-[3.25rem] rounded-xl p-4 text-sm">
+        <span className="sr-only">{text}</span>
+        <span aria-hidden>
+          {text.slice(0, n)}
+          <span className={`ml-0.5 inline-block h-4 w-px bg-current align-middle ${done ? 'animate-pulse' : ''}`} />
+        </span>
+      </p>
+      <ul aria-hidden className="mt-3 flex min-h-7 flex-wrap gap-2">
+        {text.split(/,\s*/).map((item, i) => (
+          <motion.li
+            key={item}
+            initial={false}
+            animate={done ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 8, scale: 0.9 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 22, delay: done ? 0.15 + i * 0.12 : 0 }}
+            className="border-border bg-surface text-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
+          >
+            <span className="text-success">✓</span>
+            {item}
+          </motion.li>
+        ))}
+      </ul>
+    </div>
   )
 }

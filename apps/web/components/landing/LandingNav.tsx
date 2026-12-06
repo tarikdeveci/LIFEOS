@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Language } from '@/lib/i18n'
+import { DayClock } from './DayClock'
 
 interface LandingNavProps {
   lang: Language
@@ -15,10 +16,13 @@ export function LandingNav({ lang, onLang, languageLabel, labels }: LandingNavPr
   return (
     <nav className="border-border bg-background fixed inset-x-0 top-0 z-50 border-b">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-6">
-        <Link href="/" className="flex min-h-11 items-center gap-2">
-          <Image src="/logo.png" alt="" width={32} height={32} className="rounded-lg" priority />
-          <span className="text-primary text-base font-bold">LifeOS</span>
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link href="/" className="flex min-h-11 items-center gap-2">
+            <Image src="/logo.png" alt="" width={32} height={32} className="rounded-lg" priority />
+            <span className="text-primary text-base font-bold">LifeOS</span>
+          </Link>
+          <DayClock />
+        </div>
         <div className="hidden items-center gap-2 md:flex">
           {[
             ['#features', labels.features],

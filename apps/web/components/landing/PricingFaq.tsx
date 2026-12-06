@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import Link from 'next/link'
+import { AnimatePresence, motion } from 'motion/react'
 import { Reveal, SectionHeading } from './primitives'
 
 export interface Plan {
@@ -29,8 +30,8 @@ export function Pricing({ eyebrow, title, subtitle, note, plans }: PricingProps)
       <SectionHeading eyebrow={eyebrow} title={title} desc={subtitle} align="center" />
       <p className="text-secondary mx-auto mt-5 max-w-2xl text-center text-sm leading-relaxed">{note}</p>
       <div className="mt-12 grid gap-5 md:grid-cols-3">
-        {plans.map((plan) => (
-          <Reveal key={plan.name}>
+        {plans.map((plan, i) => (
+          <Reveal key={plan.name} delay={i * 0.12} y={32}>
             <div
               className={
                 'bg-surface flex h-full flex-col rounded-2xl border p-6 ' +
@@ -103,13 +104,31 @@ export function Faq({ eyebrow, title, items }: FaqProps) {
                 className="flex min-h-11 w-full items-center justify-between gap-4 py-5 text-left text-sm font-semibold md:text-base"
               >
                 {q}
-                <span aria-hidden className="text-muted text-xl">
-                  {open === i ? '−' : '+'}
-                </span>
+                <motion.span
+                  aria-hidden
+                  animate={{ rotate: open === i ? 45 : 0 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                  className="text-muted text-xl"
+                >
+                  +
+                </motion.span>
               </button>
             </h3>
-            <div id={id + '-a-' + i} role="region" aria-labelledby={id + '-q-' + i} hidden={open !== i}>
-              <p className="text-secondary pb-5 text-sm leading-relaxed">{a}</p>
+            {/* Bölge hep yerinde (aria-controls hedefi); içerik yükseklikle açılıp kapanır. */}
+            <div id={id + '-a-' + i} role="region" aria-labelledby={id + '-q-' + i}>
+              <AnimatePresence initial={false}>
+                {open === i && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <p className="text-secondary pb-5 text-sm leading-relaxed">{a}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         ))}

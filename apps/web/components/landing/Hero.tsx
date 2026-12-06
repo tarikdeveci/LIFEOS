@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import type { LandingCopy } from './copy'
 import type { BlockScene } from './blockScene'
+import { LogoMark, Words } from './primitives'
 
 interface HeroProps {
   cta: string
@@ -200,56 +201,5 @@ function CtaLink({ label }: { label: string }) {
     >
       {label}
     </Link>
-  )
-}
-
-// Başlık kelime kelime aşağıdan yükselir; patlamayla aynı anda.
-function Words({ text, className, start }: { text: string; className: string; start: number }) {
-  return (
-    <span className={`block ${className}`}>
-      {text.split(' ').map((word, i) => (
-        <span key={`${word}-${i}`} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-          <motion.span
-            className="inline-block"
-            initial={{ y: '105%' }}
-            animate={{ y: 0 }}
-            transition={{ delay: start + i * 0.07, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {word}
-          </motion.span>
-          {' '}
-        </span>
-      ))}
-    </span>
-  )
-}
-
-interface LogoMarkProps {
-  title: string
-  className?: string
-}
-
-// logo-mark.svg ile aynı çizim; sahne açılamadığında yerine durur.
-function LogoMark({ title, className }: LogoMarkProps) {
-  const parts = [
-    { id: 'plan', y: 14.5, w: 33, h: 22, top: '#1BBEF4', bottom: '#159DCA' },
-    { id: 'workout', y: 39.5, w: 33, h: 15, top: '#FD8B4B', bottom: '#DF6711' },
-    { id: 'nutrition', y: 57.5, w: 33, h: 21, top: '#1CCF6D', bottom: '#15AB59' },
-    { id: 'tasks', y: 81.5, w: 66, h: 19, top: '#9BA5FD', bottom: '#787EFC' },
-  ]
-  return (
-    <svg viewBox="0 0 120 120" role="img" aria-label={title} className={className}>
-      <defs>
-        {parts.map((p) => (
-          <linearGradient key={p.id} id={`hero-${p.id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={p.top} />
-            <stop offset="1" stopColor={p.bottom} />
-          </linearGradient>
-        ))}
-      </defs>
-      {parts.map((p) => (
-        <rect key={p.id} x="31" y={p.y} width={p.w} height={p.h} rx="5" fill={`url(#hero-${p.id})`} />
-      ))}
-    </svg>
   )
 }

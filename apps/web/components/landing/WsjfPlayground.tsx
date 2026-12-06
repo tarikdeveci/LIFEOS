@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { motion, useSpring, useTransform, useReducedMotion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useInView, useSpring, useTransform, useReducedMotion } from 'motion/react'
 import { calculateWsjf, wsjfToPriorityLabel, type WsjfScores } from '@lifeos/shared'
 import type { LandingCopy } from './copy'
 import { Figure } from './Figure'
@@ -25,12 +25,27 @@ const LEVEL_STYLE = {
 
 type ScoreKey = keyof WsjfScores
 
+// Liste ilk görüldüğünde yanlış sırada (dolap en üstte, vergi en altta) gelir, sonra kendini sıralar.
+const ARRIVAL = [3, 1, 2, 0]
+
 export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
   const reduce = useReducedMotion()
   const [scores, setScores] = useState<WsjfScores[]>(INITIAL)
   const [selected, setSelected] = useState(1)
 
-  const ranked = scores.map((s, i) => ({ i, score: calculateWsjf(s) })).sort((a, b) => b.score - a.score || a.i - b.i)
+  const listRef = useRef<HTMLUListElement>(null)
+  const seen = useInView(listRef, { once: true, amount: 0.6 })
+  const [sorted, setSorted] = useState(false)
+  useEffect(() => {
+    if (!seen) return
+    const id = setTimeout(() => setSorted(true), reduce ? 0 : 900)
+    return () => clearTimeout(id)
+  }, [seen, reduce])
+
+  const scored = scores.map((s, i) => ({ i, score: calculateWsjf(s) }))
+  const ranked = sorted
+    ? [...scored].sort((a, b) => b.score - a.score || a.i - b.i)
+    : ARRIVAL.map((i) => scored[i]!)
 
   const top: { key: ScoreKey; label: string }[] = [
     { key: 'value_score', label: copy.wsjf_value },
@@ -55,12 +70,23 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
         <Figure label="Fig. 2" caption={copy.wsjf_caption}>
           <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
             <Reveal>
-              <ul className="space-y-2.5" aria-live="polite">
+              <ul ref={listRef} className="space-y-2.5" aria-live="polite">
                 {ranked.map(({ i, score }, rank) => {
                   const level = wsjfToPriorityLabel(score)
                   const isSel = i === selected
                   return (
-                    <motion.li key={i} layout={!reduce} transition={{ type: 'spring', stiffness: 380, damping: 32 }}>
+                    <motion.li
+                      key={i}
+                      layout={!reduce}
+                      initial={false}
+                      animate={seen ? { opacity: 1, x: 0 } : { opacity: 0, x: -24 }}
+                      transition={{
+                        type: 'spring',
+                        stiffness: sorted ? 260 : 380,
+                        damping: sorted ? 20 : 32,
+                        delay: sorted ? 0 : rank * 0.08,
+                      }}
+                    >
                       <button
                         type="button"
                         onClick={() => setSelected(i)}
@@ -69,7 +95,7 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
                           isSel ? 'border-accent bg-tint-tasks' : 'border-border bg-surface hover:border-accent'
                         }`}
                       >
-                        <span className="text-muted w-6 font-mono text-sm font-bold">{rank + 1}</span>
+                        <span className="text-muted w-6 font-mono text-sm font-bold">{sorted ? rank + 1 : '?'}</span>
                         <span className="text-primary flex-1 text-sm font-semibold md:text-base">
                           {copy.wsjf_tasks[i]}
                         </span>
