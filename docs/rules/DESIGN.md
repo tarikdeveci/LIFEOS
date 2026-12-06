@@ -76,15 +76,18 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
 Ürün ekranı değil, vitrin; bu bölüm sadece `apps/web/components/landing` için geçerlidir.
 - Tek tema: koyu (`.landing`, `globals.css`). Açık/koyu seçimi yok (kullanıcı kararı 2026-12-06:
   "landingde kim niye uğraşsın").
-- Alan renkleri hero'daki 3B blokların ışığı olarak bölüm arkasında yumuşak leke (`.landing-glow`)
-  ve blok biçiminde kullanılabilir; ürün ekranının "renk sadece veride" kuralı burada gevşer.
-  Mor gradyan perdesi, renkli kart dolgusu ve neon kenar yok.
-- Zemin lacivert tonlu koyu ve canlı: sayfanın arkasında dört logo renginin yavaş akan ışık alanı
-  (`.landing-field`). Cam bunun üstünde anlam kazanır; hareketi azalt açıksa alan durur.
-- Yüzey malzemesi cam (`.landing-glass`): bulanık ve doygun arka plan, üst kenarda ışık, imleci
-  izleyen parıltı; Chromium'da kenarı sıvı gibi büken SVG kırılması, diğer tarayıcıda düz bulanık.
-  Kullanıcı kararı 2026-12-06: "glass morphism, fluid glass, ruhumuz vardı". Cam sadece sabit
-  yüzeylerde (menü, panel, fiyat, kapanış); kaydırmayla hareket eden bloklarda bulanıklık yok.
+- Tek fikir: "kaydırdıkça geçen gün". Sayfa şafaktan geceye tek bir gündür; her bölüm günün bir
+  saatidir ve o saat bölümün en büyük öğesidir (dev saat rakamı, `SectionHeading`). Zemin o saatin
+  göğüdür (`DaySky`): hero'da gece, bloklar logoya kilitlenirken şafak, akşam bölümlerinde gün
+  batımı, kapanışta yıldızlı gece. Saat bölüm başlıklarındaki `data-clock` işaretlerinden okunur.
+  Yeni bölüm bu fikre bir saat olarak eklenir; fikirden bağımsız efekt eklenmez.
+- Gök sadece zemin rengini değiştirir; yazı ve yüzey tokenları sabit kalır, gök hiçbir saatte
+  açık temaya dönmez (beyaz yazı her saatte okunur). Gökte güneş yok: içeriğin yanında süs gibi
+  duruyordu; saati rakam ve renk taşır.
+- Cam, bulanık yüzey, imleci izleyen parıltı, akan renk lekesi yok (kullanıcı kararı 2026-12-06:
+  "glass morphism demedim, karakteri olsun"). Yüzeyler düz: koyu zemin, ince açık kenar.
+- Alan renkleri logo blokları ve veri olarak kullanılır; mor gradyan perdesi, renkli kart dolgusu
+  ve neon kenar yok.
 - Kırmızı ve sarı yine sadece anlam taşıyan yerde (öncelik seviyesi gibi veri).
 
 ## 5. Ortak bileşenler

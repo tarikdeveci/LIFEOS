@@ -6,12 +6,11 @@ import {
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react'
 import type { LandingCopy } from './copy'
 import type { BlockScene } from './blockScene'
-import { CtaLink, GLOW, Glow, LogoMark, Words } from './primitives'
+import { CtaLink, LogoMark, Words } from './primitives'
 
 interface HeroProps {
   cta: string
@@ -34,7 +33,6 @@ function hasWebGL() {
 
 // blockScene.ts'deki LOCK_AT ile aynı; sahne dinamik yüklendiği için sabit burada tekrar.
 const LOCK_AT = 0.78
-const LENS = 168
 const stageOf = (p: number) => (p < 0.25 ? 0 : p < 0.62 ? 1 : 2)
 
 export function Hero({ cta, note, copy }: HeroProps) {
@@ -86,11 +84,6 @@ export function Hero({ cta, note, copy }: HeroProps) {
     setStage(stageOf(p))
   })
 
-  // Sıvı cam mercek: imleci yaylı izler, arkasındaki blokları kenarında büker.
-  const lensX = useSpring(0, { stiffness: 140, damping: 18, mass: 0.6 })
-  const lensY = useSpring(0, { stiffness: 140, damping: 18, mass: 0.6 })
-  const [lensOn, setLensOn] = useState(false)
-
   useEffect(() => {
     if (mode !== 'scene') return
     const onMove = (e: PointerEvent) => {
@@ -99,13 +92,10 @@ export function Hero({ cta, note, copy }: HeroProps) {
         (e.clientX / window.innerWidth) * 2 - 1,
         (e.clientY / window.innerHeight) * 2 - 1,
       )
-      lensX.set(e.clientX - LENS / 2)
-      lensY.set(e.clientY - LENS / 2)
-      setLensOn(true)
     }
     window.addEventListener('pointermove', onMove, { passive: true })
     return () => window.removeEventListener('pointermove', onMove)
-  }, [mode, lensX, lensY])
+  }, [mode])
 
   const scrolling = mode !== 'still'
   const still = mode === 'still'
@@ -113,22 +103,11 @@ export function Hero({ cta, note, copy }: HeroProps) {
   return (
     <section ref={sectionRef} className={`relative ${scrolling ? 'h-[300vh]' : ''}`}>
       <div className="sticky top-0 flex h-svh min-h-[560px] flex-col overflow-hidden">
-        {/* Sahnenin arkasında blok renklerinden gelen ışık; sayfanın geri kalanı aynı ışıkla devam eder. */}
-        <Glow rgb={GLOW.tasks} className="top-[12%] right-[6%] h-[70vh] w-[50vw] max-lg:hidden" />
-        <Glow rgb={GLOW.plan} className="top-[40%] right-[30%] h-[50vh] w-[30vw] opacity-70 max-lg:hidden" />
         <div
           ref={hostRef}
           aria-hidden
           className={`absolute inset-x-0 top-[74px] bottom-0 transition-opacity duration-500 ${mode === 'scene' ? 'opacity-100' : 'opacity-0'}`}
         />
-        {mode === 'scene' && (
-          <motion.div
-            aria-hidden
-            style={{ x: lensX, y: lensY, width: LENS, height: LENS }}
-            className={`landing-glass landing-lens pointer-events-none absolute top-0 left-0 z-10 rounded-full transition-opacity duration-500 max-lg:hidden ${lensOn ? 'opacity-100' : 'opacity-0'}`}
-          />
-        )}
-
         {still && (
           <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center lg:inset-y-0 lg:right-[8%] lg:left-auto lg:items-center">
             <LogoMark
@@ -149,7 +128,7 @@ export function Hero({ cta, note, copy }: HeroProps) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.5 }}
-              className="landing-glass text-secondary mb-7 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm"
+              className="text-secondary mb-7 font-mono text-sm tracking-wide"
             >
               {copy.hero_eyebrow}
             </motion.p>

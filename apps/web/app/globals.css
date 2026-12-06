@@ -160,104 +160,36 @@
     mix-blend-mode: overlay;
   }
 
-  /* Bolum isigi: hero'daki bloklarin rengi bolumun arkasinda yumusak bir leke olarak kalir. */
-  .landing-glow {
-    background: radial-gradient(closest-side, rgb(var(--glow) / 0.22), rgb(var(--glow) / 0.06) 55%, transparent);
-    filter: blur(40px);
-  }
-
   /*
-    Isik alani: sayfanin arkasinda dort logo renginin yavas akan lekeleri. Cam bunun ustunde
-    anlam kazanir. Sadece transform animasyonu; filtre yok, radyal gradyan zaten yumusak.
+    Gunun gogu (DaySky): tepe ve ufuk rengi kaydirmanin saatine gore JS'ten gelir. Yazi tokenlari
+    sabit; gok hicbir saatte acik temaya donmez. DESIGN.md "Tanitim sayfasi".
   */
-  .landing-field {
+  .landing-sky {
+    --sky-top: 6 9 20;
+    --sky-horizon: 10 14 34;
+    --stars: 1;
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
+    background: linear-gradient(to bottom, rgb(var(--sky-top)) 0%, rgb(var(--sky-top)) 35%, rgb(var(--sky-horizon)) 100%);
   }
-  .landing-field > i {
-    position: absolute;
-    width: 62vmax;
-    height: 62vmax;
-    border-radius: 9999px;
-    background: radial-gradient(closest-side, rgb(var(--c) / 0.30), rgb(var(--c) / 0.10) 50%, transparent);
-    will-change: transform;
-    animation: landing-drift var(--t, 38s) ease-in-out infinite alternate;
-  }
-  .landing-field > i:nth-child(1) { --c: 120 126 252; --t: 34s; top: -24vmax; left: -14vmax; }
-  .landing-field > i:nth-child(2) { --c: 27 190 244;  --t: 41s; top: 8vh; right: -26vmax; animation-delay: -12s; }
-  .landing-field > i:nth-child(3) { --c: 28 207 109;  --t: 47s; bottom: -34vmax; left: 10vw; opacity: 0.6; animation-delay: -20s; }
-  .landing-field > i:nth-child(4) { --c: 253 139 75;  --t: 39s; bottom: -30vmax; right: 4vw; opacity: 0.55; animation-delay: -7s; }
-
-  @keyframes landing-drift {
-    0%   { transform: translate3d(0, 0, 0) scale(1); }
-    50%  { transform: translate3d(12vw, 8vh, 0) scale(1.15); }
-    100% { transform: translate3d(-8vw, 16vh, 0) scale(0.92); }
-  }
-
-  /*
-    Cam: bulanik ve doygun arka plan, ustte isik kenari, egik isikli cerceve (::before) ve imleci
-    izleyen parilti (::after, --mx/--my LandingPage'deki tek dinleyiciden). Chromium'da
-    [data-liquid] kokunde kenar SVG ile sivi gibi kirilir; diger tarayicilar duz bulanik kalir.
-  */
-  .landing-glass {
-    position: relative;
-    isolation: isolate;
-    background: linear-gradient(165deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.025) 45%, rgb(255 255 255 / 0.045));
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      inset 0 -1px 0 rgb(255 255 255 / 0.04),
-      0 40px 90px -45px rgb(0 0 0 / 0.9);
-  }
-  .landing-glass::before,
-  .landing-glass::after {
-    content: '';
+  .landing-stars {
     position: absolute;
     inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
+    opacity: var(--stars);
   }
-  .landing-glass::before {
-    padding: 1px;
-    background: linear-gradient(150deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.06) 35%, rgb(255 255 255 / 0.02) 65%, rgb(155 165 253 / 0.35));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  .landing-stars > i {
+    position: absolute;
+    border-radius: 9999px;
+    background: white;
   }
-  .landing-glass::after {
-    background: radial-gradient(480px circle at var(--mx, 50%) var(--my, -30%), rgb(255 255 255 / 0.11), transparent 55%);
-    opacity: var(--lit, 0.6);
-    transition: opacity 0.4s;
-  }
-  [data-liquid] .landing-glass-liquid {
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: url(#landing-liquid) blur(14px) saturate(190%);
-  }
-
-  /* Hero merceği: az bulanik ki arkadaki bloklar okunsun; Chromium'da kenarda kirilma. */
-  .landing-lens {
-    background: radial-gradient(circle at 50% 30%, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.02) 60%);
-    -webkit-backdrop-filter: blur(3px) saturate(160%);
-    backdrop-filter: blur(3px) saturate(160%);
-  }
-  [data-liquid] .landing-lens {
-    backdrop-filter: url(#landing-lens) saturate(170%) brightness(1.08);
-  }
-
-  /* Basis ve uzerine gelme: kucuk kalkis, basinca oturma. */
-  .landing-lift {
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s;
-  }
-  .landing-lift:hover { transform: translateY(-2px); }
-  .landing-lift:active { transform: translateY(0) scale(0.99); }
+  /* Saat rakaminin iki noktasi saat gibi yanip soner. */
+  .landing-colon { animation: landing-blink 2s steps(1) infinite; }
+  @keyframes landing-blink { 50% { opacity: 0.25; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .landing-field > i { animation: none; }
-    .landing-lift, .landing-lift:hover, .landing-lift:active { transform: none; }
+    .landing-colon { animation: none; }
   }
 }

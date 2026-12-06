@@ -16,7 +16,7 @@ export function LandingNav({ lang, onLang, languageLabel, labels }: LandingNavPr
   return (
     // Yüzen sıvı cam kapsül: sayfa altından akarken kenarı kırılır (DESIGN.md, Tanıtım sayfası).
     <nav className="fixed inset-x-0 top-3 z-50 px-3 md:top-4">
-      <div className="landing-glass landing-glass-liquid mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-[28px] bg-[rgb(6_9_20/0.35)] py-1.5 pr-1.5 pl-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-[28px] bg-[rgb(6_9_20/0.82)] py-1.5 pr-1.5 pl-4 ring-1 ring-white/10">
         <div className="flex items-center gap-4">
           <Link href="/" className="flex min-h-11 items-center gap-2">
             <Image src="/logo.png" alt="" width={32} height={32} className="rounded-lg" priority />

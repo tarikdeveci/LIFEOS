@@ -69,37 +69,52 @@ interface SectionHeadingProps {
   align?: 'left' | 'center'
 }
 
-// Üst satır "07:30 · Sabah planı" biçiminde; saat kısmı gün saatinin (DayClock) okuduğu işarettir.
+// Üst satır "07:30 · Sabah planı" biçiminde. Saat bölümün en büyük öğesidir (DESIGN.md, Tanıtım
+// sayfası: kaydırdıkça geçen gün); data-clock menüdeki saatin ve zemindeki göğün okuduğu işarettir.
 export function SectionHeading({ eyebrow, title, desc, align = 'left' }: SectionHeadingProps) {
   const [time, label] = splitEyebrow(eyebrow)
   const center = align === 'center'
+  const [hh, mm] = time?.split(':') ?? []
   return (
-    <div className={center ? 'mx-auto max-w-3xl text-center' : 'max-w-2xl'}>
+    <div className={center ? 'mx-auto max-w-4xl text-center' : 'max-w-4xl'}>
+      {time && (
+        // Görünürlük kapta ölçülür: maskenin altındaki rakam kendi başına hiç "görünür" olmaz.
+        <motion.p
+          data-clock={time}
+          data-clock-label={label}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.5 }}
+          className="text-primary overflow-hidden pb-[0.04em] text-[clamp(5.5rem,15vw,13.5rem)] leading-[0.82] font-semibold tracking-[-0.06em] tabular-nums"
+        >
+          <motion.span
+            className="inline-block"
+            variants={{ hidden: { y: '100%' }, show: { y: 0, transition: { duration: 0.9, ease: RISE_EASE } } }}
+          >
+            {hh}
+            <span className="landing-colon">:</span>
+            {mm}
+          </motion.span>
+        </motion.p>
+      )}
       <motion.p
         initial={{ opacity: 0, x: center ? 0 : -12 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true, amount: 0.8 }}
-        transition={{ duration: 0.5 }}
-        className={`mb-4 flex items-center gap-3 font-mono text-xs font-semibold tracking-widest ${center ? 'justify-center' : ''}`}
+        transition={{ delay: 0.25, duration: 0.5 }}
+        className={`text-secondary mt-4 mb-8 flex items-center gap-3 font-mono text-sm tracking-widest uppercase ${center ? 'justify-center' : ''}`}
       >
-        {time && (
-          <span data-clock={time} data-clock-label={label} className="text-primary">
-            {time}
-          </span>
-        )}
-        {time && (
-          <motion.span
-            aria-hidden
-            className="bg-border h-px w-8 origin-left"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2, duration: 0.6, ease: RISE_EASE }}
-          />
-        )}
-        <span className="text-muted">{label}</span>
+        <motion.span
+          aria-hidden
+          className="h-px w-10 origin-left bg-white/40"
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.3, duration: 0.6, ease: RISE_EASE }}
+        />
+        {label}
       </motion.p>
-      <h2 className="text-primary text-4xl leading-[0.98] font-semibold tracking-[-0.035em] text-balance md:text-6xl lg:text-7xl">
+      <h2 className={`text-primary text-3xl leading-[1.02] font-semibold tracking-[-0.03em] text-balance md:text-5xl ${center ? '' : 'max-w-3xl'}`}>
         <Words text={title} inView start={0.1} />
       </h2>
       {desc && (
@@ -142,25 +157,6 @@ export function CtaLink({ label, href = '/register', tone = 'solid', className =
     </Link>
   )
 }
-
-// Bölüm arkasındaki ışık. rgb: "155 165 253" gibi üçlü (logo blok renkleri).
-export function Glow({ rgb, className }: { rgb: string; className: string }) {
-  return (
-    <div
-      aria-hidden
-      className={`landing-glow pointer-events-none absolute -z-10 rounded-full ${className}`}
-      style={{ ['--glow' as string]: rgb }}
-    />
-  )
-}
-
-// Hero bloklarıyla aynı dört renk; bölümler ışığını buradan alır.
-export const GLOW = {
-  tasks: '155 165 253',
-  plan: '27 190 244',
-  nutrition: '28 207 109',
-  workout: '253 139 75',
-} as const
 
 const TIME_RE = /^(\d{2}:\d{2})\s*·\s*(.+)$/
 

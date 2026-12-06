@@ -5,7 +5,7 @@ import { motion, useInView, useSpring, useTransform, useReducedMotion } from 'mo
 import { calculateWsjf, wsjfToPriorityLabel, type WsjfScores } from '@lifeos/shared'
 import type { LandingCopy } from './copy'
 import { Figure } from './Figure'
-import { GLOW, Glow, Reveal, SectionHeading } from './primitives'
+import { Reveal, SectionHeading } from './primitives'
 
 // Başlangıç puanları dört öncelik seviyesini birer kez gösterecek şekilde seçildi;
 // sıra, gün kurma sahnesindeki havuzla aynı: vergi, doktor, sunum, dolap.
@@ -65,7 +65,6 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
 
   return (
     <section id="features" className="relative mx-auto max-w-7xl scroll-mt-24 px-6 py-28 md:py-36">
-      <Glow rgb={GLOW.tasks} className="top-1/3 -right-[10%] h-[60vh] w-[45vw]" />
       <SectionHeading eyebrow={copy.wsjf_eyebrow} title={copy.wsjf_title} desc={copy.wsjf_desc} />
 
       <div className="mt-16">
@@ -95,8 +94,8 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
                         aria-pressed={isSel}
                         className={`group flex min-h-16 w-full flex-wrap items-center gap-3 rounded-2xl px-5 py-4 text-left transition-[background,box-shadow] duration-300 ${
                           isSel
-                            ? 'landing-glass'
-                            : 'hover:bg-white/[0.04] landing-lift'
+                            ? 'bg-white/[0.07] ring-1 ring-white/15'
+                            : 'hover:bg-white/[0.04]'
                         }`}
                       >
                         <span className="text-subtle w-6 font-mono text-sm">{sorted ? String(rank + 1).padStart(2, '0') : '··'}</span>
@@ -119,7 +118,7 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
             </Reveal>
 
             <Reveal delay={0.1}>
-              <div className="landing-glass landing-glass-liquid overflow-hidden rounded-3xl p-6 md:p-8">
+              <div className="overflow-hidden rounded-3xl bg-[rgb(6_9_20/0.72)] p-6 ring-1 ring-white/10 md:p-8">
                 <motion.p
                   key={selected}
                   initial={reduce ? false : { opacity: 0, x: -8 }}
