@@ -9,13 +9,20 @@ const GOAL_TASK_COLUMNS = 'id, title, goal_id, status, tags, estimated_minutes, 
 /** Başlık, hedefin adım listesi için. */
 export type GoalTask = GoalTaskLike & { id: string; title: string }
 
-/** period_start >= since olan hedefler (değerlendirme için geçen çeyrekten başlatın). */
-export async function getGoals(supabase: Supabase, userId: string, since: string): Promise<Goal[]> {
-  const { data, error } = await supabase
+/**
+ * period_start >= since olan hedefler (değerlendirme için geçen çeyrekten başlatın).
+ * yearStart verilirse o tarihten başlayan yıl ve çeyrek hedefleri de gelir: yılın planı
+ * ay ve hafta penceresini genişletmeden görünsün.
+ */
+export async function getGoals(supabase: Supabase, userId: string, since: string, yearStart?: string): Promise<Goal[]> {
+  const base = supabase
     .from('goals')
     .select('*')
     .eq('user_id', userId)
-    .gte('period_start', since)
+  const windowed = yearStart
+    ? base.or(`period_start.gte.${since},and(horizon.in.(year,quarter),period_start.gte.${yearStart})`)
+    : base.gte('period_start', since)
+  const { data, error } = await windowed
     .order('period_start')
     .order('created_at')
 

@@ -5,7 +5,7 @@
 // Prompt'lar ve yanıt ayrıştırma _shared/ai/coach.ts içinde. Buradaki iş:
 // yetkilendirme, erişim kararı ve yönlendirme. Veritabanından bağlam toplama,
 // modele gitme ve yanıtı döndürme rota modüllerinde: planning.ts, tasks.ts,
-// workout.ts, nutrition.ts, lifeSetup.ts, dailyReport.ts.
+// workout.ts, nutrition.ts, lifeSetup.ts, dailyReport.ts, yearReview.ts.
 
 import { serve } from 'https://deno.land/std@0.208.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.47.2'
@@ -24,6 +24,7 @@ import { withAiMode, type RouteContext, type SuggestRequest } from './request.ts
 import { handleBrainDump, handleTaskPriority } from './tasks.ts'
 import { userTimeZone } from './time.ts'
 import { handleWorkoutPlan, handleWorkoutProgramChat } from './workout.ts'
+import { handleYearReview } from './yearReview.ts'
 
 serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(req)
@@ -102,6 +103,7 @@ serve(async (req: Request) => {
       if (type === 'nutrition_chat') return await handleNutritionChat(route)
       if (type === 'life_setup') return await handleLifeSetup(route)
       if (type === 'daily_report') return await handleDailyReport(route)
+      if (type === 'year_review') return await handleYearReview(route)
       return json({ error: 'Geçersiz istek tipi' }, 400)
     }
     const response = await dispatch()

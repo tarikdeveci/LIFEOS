@@ -12,10 +12,11 @@ interface TaskGoalSelectProps {
   onChange: (goalId: string | null) => void
 }
 
-const GROUPS: { horizon: GoalHorizon; labelKey: 'goal_group_week' | 'goal_group_month' | 'goal_group_quarter' }[] = [
+const GROUPS: { horizon: GoalHorizon; labelKey: 'goal_group_week' | 'goal_group_month' | 'goal_group_quarter' | 'goal_group_year' }[] = [
   { horizon: 'week', labelKey: 'goal_group_week' },
   { horizon: 'month', labelKey: 'goal_group_month' },
   { horizon: 'quarter', labelKey: 'goal_group_quarter' },
+  { horizon: 'year', labelKey: 'goal_group_year' },
 ]
 
 /** Görevi bu dönemin aktif hedeflerinden birine bağlar; bağlanınca değer puanı en az 4 olur. */
