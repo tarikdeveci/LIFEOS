@@ -15,16 +15,17 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, radius } from '@/src/theme/tokens'
+import { radius, type Domain, tintOf } from '@/src/theme/tokens'
 import { coachRef } from '@/src/onboarding/coach'
 
-export const TABS = [
-  { segment: 'today',     label: 'tab_today',     icon: 'home-outline',             iconActive: 'home'             },
-  { segment: 'planning',  label: 'tab_planning',  icon: 'calendar-outline',         iconActive: 'calendar'         },
-  { segment: 'tasks',     label: 'tab_tasks',     icon: 'checkmark-circle-outline', iconActive: 'checkmark-circle' },
-  { segment: 'nutrition', label: 'tab_nutrition', icon: 'restaurant-outline',       iconActive: 'restaurant'       },
-  { segment: 'workout',   label: 'tab_workout',   icon: 'barbell-outline',          iconActive: 'barbell'          },
-] as const
+/** domain null: Bugün nötr; öteki sekmeler kendi alan renginde. */
+export const TABS: readonly { segment: string; label: 'tab_today' | 'tab_planning' | 'tab_tasks' | 'tab_nutrition' | 'tab_workout'; icon: string; iconActive: string; domain: Domain | null }[] = [
+  { segment: 'today',     label: 'tab_today',     icon: 'home-outline',             iconActive: 'home',             domain: null        },
+  { segment: 'planning',  label: 'tab_planning',  icon: 'calendar-outline',         iconActive: 'calendar',         domain: 'plan'      },
+  { segment: 'tasks',     label: 'tab_tasks',     icon: 'checkmark-circle-outline', iconActive: 'checkmark-circle', domain: 'tasks'     },
+  { segment: 'nutrition', label: 'tab_nutrition', icon: 'restaurant-outline',       iconActive: 'restaurant',       domain: 'nutrition' },
+  { segment: 'workout',   label: 'tab_workout',   icon: 'barbell-outline',          iconActive: 'barbell',          domain: 'workout'   },
+]
 
 const BAR_HEIGHT = 64
 const ROW_PADDING = 6
@@ -54,7 +55,6 @@ export function FloatingTabBar() {
   const insets = useSafeAreaInsets()
   const reduceMotion = useReducedMotion()
   const bottomOffset = Math.max(insets.bottom + 8, Platform.OS === 'ios' ? 28 : 16)
-  const activeColor = isDark ? palette.accent2 : palette.accent
 
   const focusedIndex = TABS.findIndex((tab) => pathname === `/${tab.segment}` || pathname.startsWith(`/${tab.segment}/`))
   const [itemWidth, setItemWidth] = useState(0)
@@ -127,6 +127,11 @@ export function FloatingTabBar() {
   }))
 
   const highlighted = hoverIndex ?? focusedIndex
+  const tabColor = (index: number) => {
+    const domain = TABS[index]?.domain
+    return domain ? colors.domain[domain] : colors.textPrimary
+  }
+  const pillColor = tabColor(highlighted)
 
   return (
     <View
@@ -173,9 +178,9 @@ export function FloatingTabBar() {
                     width: itemWidth - PILL_INSET * 2,
                     height: PILL_HEIGHT,
                     borderRadius: PILL_HEIGHT / 2,
-                    backgroundColor: `${activeColor}1F`,
+                    backgroundColor: tintOf(colors, pillColor),
                     borderWidth: 1,
-                    borderColor: `${activeColor}40`,
+                    borderColor: colors.border,
                     overflow: 'hidden',
                   },
                   pillStyle,
@@ -207,7 +212,7 @@ export function FloatingTabBar() {
                   <Ionicons
                     name={(isLit ? tab.iconActive : tab.icon) as never}
                     size={22}
-                    color={isLit ? activeColor : colors.tabInactive}
+                    color={isLit ? tabColor(index) : colors.tabInactive}
                   />
                 </TouchableOpacity>
               )

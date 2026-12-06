@@ -7,6 +7,7 @@ import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import { radius, spacing, fontSize, fontWeight } from '../../theme/tokens'
 import { sheetDragOffset, shouldCloseSheet } from './sheetDrag'
+import { NoticeHost } from './Notice'
 
 const SETTLE_MS = 180
 // Ekran onClose'u reddedebilir (içe aktarma sürerken). Bu süre sonunda hâlâ açıksa sheet yerine döner.
@@ -36,7 +37,7 @@ export function BottomSheet({ visible, onClose, title, children, scrollable = fa
   // Sayfa flex-end ile klavyenin üstüne yaslanır, dolayısıyla kullanabileceği
   // alan yalnızca bu kadardır. Eski hesapta `Math.max(screenHeight * 0.45, ...)`
   // tabanı vardı: klavye ekrana oranla yüksek olduğunda (küçük telefonlar) bu
-  // taban mevcut alanı aşıyor ve sayfayı YUKARIDAN kırpıyordu — başlık ve
+  // taban mevcut alanı aşıyor ve sayfayı YUKARIDAN kırpıyordu, başlık ve
   // kapatma düğmesi ekran dışında kalıyordu. Taban kaldırıldı; içerik zaten
   // kısa olduğunda sayfa kendiliğinden küçülür.
   const available = screenHeight - bottomOffset - spacing[4]
@@ -91,7 +92,7 @@ export function BottomSheet({ visible, onClose, title, children, scrollable = fa
         The sheet's bottom edge lands exactly at the keyboard top.
       */}
       <View style={{ flex: 1, justifyContent: 'flex-end', paddingBottom: bottomOffset }}>
-        {/* Tap-to-close backdrop — absolute so it covers the full screen including keyboard area */}
+        {/* Tap-to-close backdrop, absolute so it covers the full screen including keyboard area */}
         <TouchableOpacity
           activeOpacity={1}
           onPress={onClose}
@@ -151,6 +152,7 @@ export function BottomSheet({ visible, onClose, title, children, scrollable = fa
           )}
         </Animated.View>
       </View>
+      <NoticeHost inSheet />
       </GestureHandlerRootView>
     </Modal>
   )

@@ -13,7 +13,7 @@ export function PriorityLabel({ score }: PriorityLabelProps) {
   const { colors } = useTheme()
   const { t } = useLang()
   return (
-    <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>
+    <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>
       {t.task_priority}: {priorityWord(t, score)}
     </Text>
   )

@@ -1,312 +1,189 @@
 import { useRef, useState } from 'react'
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  useWindowDimensions,
-  type NativeSyntheticEvent,
-  type NativeScrollEvent,
-} from 'react-native'
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native'
 import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Ionicons from '@expo/vector-icons/Ionicons'
+import Animated, { FadeIn, FadeInRight } from 'react-native-reanimated'
+import { useTaskStore, DEFAULT_WSJF_SCORES } from '@lifeos/shared'
+import { createTimeBlocks } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
 import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
+import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { useSubscriptionStatus } from '@/src/contexts/SubscriptionContext'
 import { useAuth } from '@/src/contexts/AuthContext'
 import { markOnboardingSeen } from '@/src/onboarding/storage'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { LogoToDay } from '@/src/onboarding/LogoToDay'
+import { TaskStep, stepScore, type StepScores } from '@/src/onboarding/TaskStep'
+import { DayStep } from '@/src/onboarding/DayStep'
+import { firstSlot, FIRST_BLOCK_MINUTES, type FirstSlot } from '@/src/onboarding/slot'
+import { PRIVACY_URL, openLegalPage } from '@/src/lib/legal'
+import { promptPushNow } from '@/src/notifications/firstActionPrompt'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
 
-type SlideKey = 'priority' | 'day' | 'nutrition' | 'health'
+const STEPS = 3
 
 /**
- * İlk açılış turu. Her adım soyut bir çizim yerine uygulamanın kendi
- * arayüzünden bir parça gösterir, böylece tanıtım gerçekten ne göreceğini
- * anlatır.
+ * İlk açılış: anlatmak yerine yaptırır. Logo güne dönüşür, kullanıcı kendi
+ * işini yazıp önceliğini görür, iş gerçek saatine oturur. Kaydedilen görev ve
+ * blok gerçektir; tanıtım bittiğinde Bugün ekranında durur.
  */
 export default function OnboardingScreen() {
   const { colors } = useTheme()
   const { t } = useLang()
   const subscription = useSubscriptionStatus()
-  const { isAnonymous } = useAuth()
-  const { width } = useWindowDimensions()
+  const { isAnonymous, userId } = useAuth()
+  const { addTask } = useTaskStore()
   const insets = useSafeAreaInsets()
-  const scrollRef = useRef<ScrollView>(null)
-  const [index, setIndex] = useState(0)
 
-  const slides: { key: SlideKey; title: string; body: string; preview: React.ReactNode }[] = [
-    { key: 'priority',  title: t.onb_priority_title,  body: t.onb_priority_body,  preview: <PriorityPreview /> },
-    { key: 'day',       title: t.onb_day_title,       body: t.onb_day_body,       preview: <DayPreview nowLabel={t.onb_now} /> },
-    { key: 'nutrition', title: t.onb_nutrition_title, body: t.onb_nutrition_body, preview: <NutritionPreview /> },
-    { key: 'health',    title: t.onb_health_title,    body: t.onb_health_body,    preview: <HealthPreview /> },
-  ]
+  const [step, setStep] = useState(0)
+  const [title, setTitle] = useState('')
+  const [scores, setScores] = useState<StepScores>({
+    value: DEFAULT_WSJF_SCORES.value_score,
+    urgency: DEFAULT_WSJF_SCORES.urgency_score,
+    effort: DEFAULT_WSJF_SCORES.effort_score,
+  })
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [slot, setSlot] = useState<FirstSlot | null>(null)
+  const [stage, setStage] = useState({ width: 0, height: 0 })
+  // Görev kaydedilip blok kaydı düşerse, yeniden denemede ikinci görev açılmasın.
+  const savedTask = useRef<{ id: string; title: string } | null>(null)
 
-  const isLast = index === slides.length - 1
-
-  async function finish() {
+  async function finish(notify = false) {
+    setSaving(true)
+    try {
+      if (notify) await promptPushNow()
+    } catch {
+      // İzin penceresi açılmazsa tanıtım yine biter; izin sonra Ayarlar'dan verilir.
+    }
     const { data } = await supabase.auth.getUser()
     if (data.user) await markOnboardingSeen(data.user.id)
     router.replace('/(tabs)/today')
     // Turun sonunda (atlansa da) deneme teklifi bir kez, kapatılabilir
-    // biçimde gösterilir. Paywall'u yalnızca kilide dokunan görüyordu; onu
-    // hiç görmeyen kullanıcı denemeden de habersiz kalıyordu.
-    // Misafirde zorla açılmaz: Pro hesap ister, ilk izlenim hesap duvarı olmasın.
+    // biçimde gösterilir. Misafirde zorla açılmaz: Pro hesap ister, ilk
+    // izlenim hesap duvarı olmasın.
     if (!subscription.isPro && !isAnonymous) {
       router.push({ pathname: '/paywall', params: { source: 'onboarding' } })
     }
   }
 
-  function goNext() {
-    if (isLast) { void finish(); return }
-    const next = index + 1
-    scrollRef.current?.scrollTo({ x: next * width, animated: true })
-    setIndex(next)
-  }
-
-  function handleScrollEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    const page = Math.round(event.nativeEvent.contentOffset.x / width)
-    if (page !== index) setIndex(page)
+  async function place() {
+    const name = title.trim()
+    if (!name || !userId || saving) return
+    setSaving(true)
+    setError(null)
+    try {
+      const at = firstSlot(new Date())
+      if (!savedTask.current || savedTask.current.title !== name) {
+        const task = await addTask(supabase, userId, {
+          title: name,
+          scheduled_date: at.date,
+          estimated_minutes: FIRST_BLOCK_MINUTES,
+          value_score: scores.value,
+          urgency_score: scores.urgency,
+          effort_score: scores.effort,
+          status: 'planned',
+        })
+        savedTask.current = { id: task.id, title: task.title }
+      }
+      await createTimeBlocks(supabase, userId, [{
+        date: at.date, start_time: at.start, end_time: at.end,
+        block_type: 'task', label: savedTask.current.title, task_id: savedTask.current.id,
+      }])
+      setSlot(at)
+      setStep(2)
+    } catch {
+      setError(t.onb_save_error)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
     <ScreenBackground>
-      <View style={{ flex: 1, paddingTop: insets.top + spacing[2], paddingBottom: insets.bottom + spacing[5] }}>
-        {/* Atla her adımda erişilebilir kalmalı */}
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: spacing[5] }}>
-          <TouchableOpacity
-            onPress={() => void finish()}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-            accessibilityRole="button"
-            accessibilityLabel={t.onb_skip}
-          >
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted }}>
-              {t.onb_skip}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView
-          ref={scrollRef}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={handleScrollEnd}
-          style={{ flex: 1 }}
-        >
-          {slides.map((slide) => (
-            <View key={slide.key} style={{ width, paddingHorizontal: spacing[6], justifyContent: 'center' }}>
-              <View style={{ marginBottom: spacing[8] }}>{slide.preview}</View>
-              <Text style={{ fontSize: fontSize['3xl'], fontWeight: fontWeight.bold, color: colors.textPrimary, marginBottom: spacing[3] }}>
-                {slide.title}
-              </Text>
-              <Text style={{ fontSize: fontSize.base, lineHeight: 24, color: colors.textMuted }}>
-                {slide.body}
-              </Text>
-            </View>
-          ))}
-        </ScrollView>
-
-        <View style={{ paddingHorizontal: spacing[6], gap: spacing[5] }}>
-          <View style={{ flexDirection: 'row', gap: 6 }} accessibilityRole="progressbar">
-            {slides.map((slide, i) => (
-              <View
-                key={slide.key}
-                style={{ height: 3, flex: 1, borderRadius: radius.full, backgroundColor: i <= index ? palette.accent : colors.border }}
-              />
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1, paddingTop: insets.top + spacing[2], paddingBottom: insets.bottom + spacing[5] }}
+      >
+        {/* Üst satır: ilerleme ve Atla tek hatta, içerikle aynı kenar boşluğu. Son adımda atlanacak şey kalmaz. */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4], paddingHorizontal: spacing[6], minHeight: MIN_TOUCH }}>
+          <View style={{ flex: 1, flexDirection: 'row', gap: spacing[1] }} accessibilityRole="progressbar"
+            accessibilityValue={{ min: 1, max: STEPS, now: step + 1 }}>
+            {Array.from({ length: STEPS }, (_, i) => (
+              <View key={i} style={{ height: 4, flex: 1, borderRadius: radius.full, backgroundColor: i <= step ? colors.ink : colors.border }} />
             ))}
           </View>
-
-          <TouchableOpacity
-            onPress={goNext}
-            accessibilityRole="button"
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: spacing[2],
-              paddingVertical: 15,
-              borderRadius: radius.lg,
-              backgroundColor: palette.accent,
-            }}
-          >
-            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: '#fff' }}>
-              {isLast ? t.onb_start : t.onb_next}
-            </Text>
-            {!isLast && <Ionicons name="arrow-forward" size={17} color="#fff" />}
-          </TouchableOpacity>
-
-          {/* Mevcut hesabı olan misafir ilk adımda girişe geçebilir; veri uyarısı giriş ekranında. */}
-          {isAnonymous && index === 0 && (
+          {step < 2 && (
             <TouchableOpacity
-              onPress={() => router.push('/(auth)/login')}
+              onPress={() => void finish()}
+              disabled={saving}
               accessibilityRole="button"
-              style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+              style={{ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}
+              accessibilityLabel={t.onb_skip}
             >
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.guest_have_account}</Text>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted }}>{t.onb_skip}</Text>
             </TouchableOpacity>
           )}
         </View>
-      </View>
-    </ScreenBackground>
-  )
-}
 
-/** Ortak kart yüzeyi — önizlemeler uygulamanın kendi kart diliyle çizilir. */
-function PreviewCard({ children }: { children: React.ReactNode }) {
-  const { colors } = useTheme()
-  return (
-    <View
-      style={{
-        padding: spacing[4],
-        borderRadius: radius.lg,
-        backgroundColor: colors.glassInner,
-        borderWidth: 1,
-        borderColor: colors.border,
-        gap: spacing[3],
-      }}
-    >
-      {children}
-    </View>
-  )
-}
-
-function PriorityPreview() {
-  const { colors } = useTheme()
-  const { t } = useLang()
-  const rows = [
-    { title: t.onb_task_1, score: '4.0', hot: true },
-    { title: t.onb_task_2, score: '2.3', hot: false },
-    { title: t.onb_task_3, score: '1.4', hot: false },
-  ]
-  return (
-    <PreviewCard>
-      {rows.map((row) => (
-        <View key={row.title} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-          <View
-            style={{
-              minWidth: 38,
-              paddingHorizontal: 7,
-              paddingVertical: 3,
-              borderRadius: radius.sm,
-              alignItems: 'center',
-              backgroundColor: row.hot ? `${palette.accent}22` : colors.glassInner,
-              borderWidth: 1,
-              borderColor: row.hot ? `${palette.accent}55` : colors.border,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: fontSize.xs,
-                fontWeight: fontWeight.bold,
-                color: row.hot ? palette.accent : colors.textSubtle,
-                fontVariant: ['tabular-nums'],
-              }}
-            >
-              {row.score}
-            </Text>
-          </View>
-          <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textSecondary }} numberOfLines={1}>
-            {row.title}
-          </Text>
-        </View>
-      ))}
-    </PreviewCard>
-  )
-}
-
-function DayPreview({ nowLabel }: { nowLabel: string }) {
-  const { colors } = useTheme()
-  const { t } = useLang()
-  const blocks = [
-    { time: '08:00', label: t.onb_block_focus,   tone: palette.focus,   now: true },
-    { time: '12:30', label: t.onb_block_meal,    tone: palette.meal,    now: false },
-    { time: '17:30', label: t.onb_block_workout, tone: palette.workout, now: false },
-  ]
-  return (
-    <PreviewCard>
-      {blocks.map((block) => (
-        <View key={block.time} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-          <Text style={{ width: 40, fontSize: fontSize.xs, color: colors.textSubtle, fontVariant: ['tabular-nums'] }}>
-            {block.time}
-          </Text>
-          <View style={{ width: 3, height: 26, borderRadius: 2, backgroundColor: block.tone }} />
-          <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textSecondary }} numberOfLines={1}>
-            {block.label}
-          </Text>
-          {block.now && (
-            <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.full, backgroundColor: `${palette.accent}22` }}>
-              <Text style={{ fontSize: 10, fontWeight: fontWeight.bold, color: palette.accent }}>{nowLabel}</Text>
-            </View>
-          )}
-        </View>
-      ))}
-    </PreviewCard>
-  )
-}
-
-function NutritionPreview() {
-  const { colors } = useTheme()
-  const { t } = useLang()
-  const macros = [
-    { label: t.onb_macro_calories, value: 1840, target: 2300, tone: palette.warning },
-    { label: t.onb_macro_protein,  value: 118,  target: 150,  tone: palette.info },
-    { label: t.onb_macro_carbs,    value: 190,  target: 240,  tone: palette.success },
-  ]
-  return (
-    <PreviewCard>
-      {macros.map((macro) => (
-        <View key={macro.label} style={{ gap: 6 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{macro.label}</Text>
-            <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, fontVariant: ['tabular-nums'] }}>
-              {macro.value} / {macro.target}
-            </Text>
-          </View>
-          <View style={{ height: 5, borderRadius: radius.full, backgroundColor: colors.border, overflow: 'hidden' }}>
+        {step === 0 && (
+          <Animated.View entering={FadeIn.duration(250)} style={{ flex: 1 }}>
             <View
-              style={{
-                width: `${Math.round((macro.value / macro.target) * 100)}%`,
-                height: '100%',
-                borderRadius: radius.full,
-                backgroundColor: macro.tone,
-              }}
-            />
-          </View>
-        </View>
-      ))}
-    </PreviewCard>
-  )
-}
+              style={{ flex: 1, marginHorizontal: spacing[6], marginVertical: spacing[6] }}
+              onLayout={(e) => setStage({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+            >
+              {stage.width > 0 && <LogoToDay width={stage.width} height={stage.height} />}
+            </View>
+            <View style={{ paddingHorizontal: spacing[6], gap: spacing[2] }}>
+              <Text accessibilityRole="header" style={{ fontSize: fontSize['4xl'], fontWeight: fontWeight.bold, color: colors.textPrimary }}>
+                {t.onb_welcome_title}
+              </Text>
+              <Text style={{ fontSize: fontSize.lg, color: colors.textMuted }}>{t.onb_welcome_body}</Text>
+              <Button label={t.onb_start} onPress={() => setStep(1)} size="lg" fullWidth style={{ marginTop: spacing[4] }} />
+              {/* Mevcut hesabı olan misafir girişe geçebilir; veri uyarısı giriş ekranında. Gizlilik bağlantısı aynı satırda, ekran altına taşmasın. */}
+              <View style={{ minHeight: MIN_TOUCH, flexDirection: 'row', justifyContent: 'center', gap: spacing[6] }}>
+                {isAnonymous && (
+                  <TouchableOpacity
+                    onPress={() => router.push('/(auth)/login')}
+                    accessibilityRole="button"
+                    style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
+                  >
+                    <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.guest_have_account}</Text>
+                  </TouchableOpacity>
+                )}
+                <TouchableOpacity
+                  onPress={() => openLegalPage(PRIVACY_URL)}
+                  accessibilityRole="link"
+                  style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
+                >
+                  <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textDecorationLine: 'underline' }}>{t.onb_privacy}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Animated.View>
+        )}
 
-function HealthPreview() {
-  const { colors } = useTheme()
-  const { t } = useLang()
-  const metrics = [
-    { icon: 'footsteps-outline' as const, label: t.onb_health_steps, value: '8.240',    tone: palette.info },
-    { icon: 'flame-outline' as const,     label: t.onb_health_active, value: '412 kcal', tone: palette.warning },
-    { icon: 'moon-outline' as const,      label: t.onb_health_sleep,  value: '7s 20d',   tone: palette.deferred },
-  ]
-  return (
-    <PreviewCard>
-      {metrics.map((metric) => (
-        <View key={metric.label} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-          <Ionicons name={metric.icon} size={16} color={metric.tone} />
-          <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textSecondary }}>{metric.label}</Text>
-          <Text
-            style={{
-              fontSize: fontSize.sm,
-              fontWeight: fontWeight.bold,
-              color: colors.textPrimary,
-              fontVariant: ['tabular-nums'],
-            }}
-          >
-            {metric.value}
-          </Text>
-        </View>
-      ))}
-    </PreviewCard>
+        {step === 1 && (
+          <Animated.View entering={FadeInRight.duration(250)} style={{ flex: 1 }}>
+            <TaskStep
+              title={title}
+              onTitle={(v) => { setTitle(v); if (error) setError(null) }}
+              scores={scores}
+              onScore={(key, n) => setScores((s) => ({ ...s, [key]: n }))}
+              saving={saving}
+              error={error}
+              onSubmit={() => void place()}
+            />
+          </Animated.View>
+        )}
+
+        {step === 2 && slot && (
+          <Animated.View entering={FadeInRight.duration(250)} style={{ flex: 1 }}>
+            <DayStep title={title.trim()} slot={slot} score={stepScore(scores)} busy={saving} onFinish={(notify) => void finish(notify)} />
+          </Animated.View>
+        )}
+      </KeyboardAvoidingView>
+    </ScreenBackground>
   )
 }

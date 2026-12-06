@@ -23,28 +23,15 @@ import { PhysicalInfoSheet, NutritionTargetsSheet, nutritionDraftGrams } from '@
 import type { ProfileState, NutritionState } from '@/src/components/profile/ProfileSheets'
 import { useHealthStore } from '@/src/stores/healthStore'
 import { Button } from '@/src/components/ui/Button'
+import { showError, showNotice } from '@/src/components/ui/Notice'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { PRIVACY_URL } from '@/src/lib/legal'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
-
-const ACTIVITY_LEVELS_DEF = [
-  { key: 'sedentary',          trLabel: 'Hareketsiz',  enLabel: 'Sedentary',      trSub: 'Masabaşı, spor yok',       enSub: 'Desk job, no exercise' },
-  { key: 'lightly_active',     trLabel: 'Az Aktif',    enLabel: 'Lightly Active', trSub: 'Haftada 1-3 gün spor',    enSub: '1-3 days/week' },
-  { key: 'moderately_active',  trLabel: 'Orta Aktif',  enLabel: 'Moderately Active', trSub: 'Haftada 3-5 gün spor', enSub: '3-5 days/week' },
-  { key: 'very_active',        trLabel: 'Çok Aktif',   enLabel: 'Very Active',    trSub: 'Haftada 6-7 gün spor',    enSub: '6-7 days/week' },
-]
-
-const FITNESS_GOALS_DEF = [
-  { key: 'weight_loss',  trLabel: 'Kilo Vermek',  enLabel: 'Weight Loss',  icon: 'trending-down-outline' },
-  { key: 'muscle_gain',  trLabel: 'Kas Kazanmak', enLabel: 'Muscle Gain',  icon: 'barbell-outline' },
-  { key: 'maintenance',  trLabel: 'Kilo Korumak', enLabel: 'Maintenance',  icon: 'fitness-outline' },
-  { key: 'endurance',    trLabel: 'Dayanıklılık', enLabel: 'Endurance',    icon: 'timer-outline' },
-]
+import { fontSize, fontWeight, spacing, radius, tintOf, hitSlopFor } from '@/src/theme/tokens'
 
 export default function ProfileScreen() {
   const { colors } = useTheme()
-  const { lang, t } = useLang()
+  const { t } = useLang()
   const bottomPadding = useBottomTabPadding()
   const scrollRef = useKeyboardScrollIntoView()
 
@@ -167,7 +154,7 @@ export default function ProfileScreen() {
         activityLevel: draft.activityLevel,
       }))
       setShowPhysical(false)
-      Alert.alert(t.acc_saved, t.acc_physical_info_updated)
+      showNotice({ message: t.acc_physical_info_updated, tone: 'info' })
       return true
     } catch {
       return false
@@ -203,6 +190,8 @@ export default function ProfileScreen() {
         : await supabase.from('nutrition_targets').insert({ user_id: userId, ...payload })
 
       if (error) throw error
+      // Bugün ve Beslenme hedefi ortak store'dan okur; tazelenmezse yeni hedef yeniden açılışa kadar görünmez.
+      void fetchDayNutrition(supabase, userId)
       setNutrition({
         calories: String(payload.calories),
         protein: String(payload.protein_g),
@@ -211,7 +200,7 @@ export default function ProfileScreen() {
         fiber: String(payload.fiber_g),
       })
       setShowNutrition(false)
-      Alert.alert(t.acc_saved, t.acc_nutrition_goals_updated)
+      showNotice({ message: t.acc_nutrition_goals_updated, tone: 'info' })
       return true
     } catch {
       return false
@@ -226,7 +215,7 @@ export default function ProfileScreen() {
     const age = parseInt(profile.age, 10)
 
     if (!Number.isFinite(height) || !Number.isFinite(weight) || !Number.isFinite(age) || height <= 0 || weight <= 0 || age <= 0) {
-      Alert.alert(t.acc_missing_info, t.acc_fill_info_for_calc)
+      showError(t.acc_fill_info_for_calc)
       return null
     }
 
@@ -267,7 +256,7 @@ export default function ProfileScreen() {
     try {
       await Linking.openURL(url)
     } catch {
-      Alert.alert(t.acc_link_open_failed, t.acc_link_open_failed_desc)
+      showError(`${t.acc_link_open_failed}. ${t.acc_link_open_failed_desc}`, { label: t.retry, onPress: () => void openExternalUrl(url) })
     }
   }
 
@@ -277,9 +266,9 @@ export default function ProfileScreen() {
       const { error } = await supabase.functions.invoke('delete-account', { body: {} })
       if (error) throw error
       await supabase.auth.signOut()
-      Alert.alert(lang === 'tr' ? 'Hesap silindi' : 'Account deleted', lang === 'tr' ? 'Hesabın ve ilişkili verilerin kalıcı olarak silindi.' : 'Your account and associated data were permanently deleted.')
-    } catch (error: unknown) {
-      Alert.alert(lang === 'tr' ? 'Hesap silinemedi' : 'Could not delete account', error instanceof Error ? error.message : (lang === 'tr' ? 'Lütfen daha sonra tekrar dene.' : 'Please try again later.'))
+      showNotice({ message: t.acc_delete_done, tone: 'info' })
+    } catch {
+      showError(t.acc_delete_failed, { label: t.retry, onPress: () => void deleteAccount() })
     } finally {
       setDeleting(false)
     }
@@ -287,14 +276,14 @@ export default function ProfileScreen() {
 
   function handleDeleteAccount() {
     Alert.alert(
-      lang === 'tr' ? 'Hesabı kalıcı olarak sil' : 'Permanently delete account',
-      lang === 'tr' ? 'Görevlerin, planların, beslenme kayıtların ve profilin kalıcı olarak silinecek. Bu işlem geri alınamaz.' : 'Your tasks, plans, nutrition records, and profile will be permanently deleted. This cannot be undone.',
+      t.acc_delete_title,
+      t.acc_delete_warning,
       [
-        { text: lang === 'tr' ? 'Vazgeç' : 'Cancel', style: 'cancel' },
-        { text: lang === 'tr' ? 'Hesabı Sil' : 'Delete Account', style: 'destructive', onPress: () => {
-          Alert.alert(lang === 'tr' ? 'Son onay' : 'Final confirmation', lang === 'tr' ? 'Hesabını ve tüm verilerini şimdi silelim mi?' : 'Delete your account and all data now?', [
-            { text: lang === 'tr' ? 'Hayır' : 'No', style: 'cancel' },
-            { text: lang === 'tr' ? 'Evet, kalıcı sil' : 'Yes, delete permanently', style: 'destructive', onPress: () => void deleteAccount() },
+        { text: t.switch_warn_cancel, style: 'cancel' },
+        { text: t.acc_delete_button, style: 'destructive', onPress: () => {
+          Alert.alert(t.acc_delete_final_title, t.acc_delete_final_body, [
+            { text: t.acc_delete_final_no, style: 'cancel' },
+            { text: t.acc_delete_final_yes, style: 'destructive', onPress: () => void deleteAccount() },
           ])
         } },
       ],
@@ -303,12 +292,12 @@ export default function ProfileScreen() {
 
   const initials = profile.displayName.split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2) || '?'
   const hasNutrition = !!(nutrition.calories || nutrition.protein)
-  const membershipTitle = lang === 'tr' ? 'Üyelik Durumu' : 'Membership'
+  const membershipTitle = t.acc_membership
   const membershipSubtitle = subscription.isLoading
-    ? (lang === 'tr' ? 'Kontrol ediliyor' : 'Checking status')
+    ? t.acc_membership_checking
     : subscription.isPro
-      ? (lang === 'tr' ? 'Pro özellikler aktif' : 'Pro features active')
-      : (lang === 'tr' ? 'Ücretsiz plan' : 'Free plan')
+      ? t.acc_membership_pro
+      : t.acc_membership_free
 
   return (
     <ScreenBackground>
@@ -317,12 +306,12 @@ export default function ProfileScreen() {
         {/* User card */}
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }}>
-            <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: `${palette.accent}18`, borderWidth: 1.5, borderColor: `${palette.accent}35`, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: palette.accent }}>{initials}</Text>
+            <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: tintOf(colors, colors.accent), borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: colors.accent }}>{initials}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{profile.displayName || t.acc_user}</Text>
-              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 }}>{isAnonymous ? t.guest_badge : profile.email}</Text>
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>{isAnonymous ? t.guest_badge : profile.email}</Text>
             </View>
           </View>
         </GlassCard>
@@ -333,18 +322,19 @@ export default function ProfileScreen() {
           <TouchableOpacity
             onPress={() => { if (requireAccount('paywall')) router.push('/paywall') }}
             activeOpacity={0.75}
+            accessibilityRole="button"
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[3] }}
           >
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                 {membershipTitle}
               </Text>
-              <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>
-                {subscription.isPro ? membershipSubtitle : (lang === 'tr' ? 'Pro planları incele' : 'See Pro plans')}
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>
+                {subscription.isPro ? membershipSubtitle : t.acc_see_pro_plans}
               </Text>
             </View>
-            <View style={{ paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: radius.full, backgroundColor: subscription.isPro ? `${palette.success}18` : colors.glassInner, borderWidth: 1, borderColor: subscription.isPro ? `${palette.success}35` : colors.border }}>
-              <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: subscription.isPro ? palette.success : colors.textMuted }}>
+            <View style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radius.full, backgroundColor: subscription.isPro ? tintOf(colors, colors.success) : colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
+              <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: subscription.isPro ? colors.success : colors.textMuted }}>
                 {subscription.isPro ? 'PRO' : 'FREE'}
               </Text>
             </View>
@@ -369,45 +359,44 @@ export default function ProfileScreen() {
         <HealthSettingsCard userId={userId} />
 
         {/* Physical info */}
-        <SectionCard title={lang === 'tr' ? 'Fiziksel Bilgiler' : 'Physical Info'} icon="body-outline" onEdit={() => setShowPhysical(true)} style={{ marginBottom: spacing[4] }}>
+        <SectionCard title={t.acc_physical_info} icon="body-outline" onEdit={() => setShowPhysical(true)} style={{ marginBottom: spacing[4] }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-            <InfoChip label={t.acc_height_label} value={profile.height ? `${profile.height} cm` : '—'} />
-            <InfoChip label={t.acc_weight_label} value={profile.weight ? `${formatWeightKg(Number(profile.weight))} kg` : '—'} />
-            <InfoChip label={t.acc_age_label} value={profile.age || '—'} />
+            <InfoChip label={t.acc_height_label} value={profile.height ? `${profile.height} cm` : '-'} />
+            <InfoChip label={t.acc_weight_label} value={profile.weight ? `${formatWeightKg(Number(profile.weight))} kg` : '-'} />
+            <InfoChip label={t.acc_age_label} value={profile.age || '-'} />
             <InfoChip label={t.acc_gender_label} value={profile.gender === 'female' ? t.profile_gender_female : t.profile_gender_male} />
-            <InfoChip label={t.acc_goal_label} value={FITNESS_GOALS.find((g) => g.key === profile.fitnessGoal)?.label ?? '—'} />
-            <InfoChip label={t.acc_activity_label} value={ACTIVITY_LEVELS.find((a) => a.key === profile.activityLevel)?.label ?? '—'} />
+            <InfoChip label={t.acc_goal_label} value={FITNESS_GOALS.find((g) => g.key === profile.fitnessGoal)?.label ?? '-'} />
+            <InfoChip label={t.acc_activity_label} value={ACTIVITY_LEVELS.find((a) => a.key === profile.activityLevel)?.label ?? '-'} />
           </View>
         </SectionCard>
 
         {/* Nutrition targets */}
-        <SectionCard title={lang === 'tr' ? 'Beslenme Hedefleri' : 'Nutrition Goals'} icon="nutrition-outline" onEdit={() => setShowNutrition(true)} style={{ marginBottom: spacing[4] }}>
+        <SectionCard title={t.acc_nutrition_goals} icon="nutrition-outline" onEdit={() => setShowNutrition(true)} style={{ marginBottom: spacing[4] }}>
           {hasNutrition ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
-              <InfoChip label={t.acc_calorie_label} value={nutrition.calories ? `${nutrition.calories} kcal` : '—'} color={palette.warning} />
-              <InfoChip label={t.acc_protein_label} value={nutrition.protein ? `${nutrition.protein}g` : '—'} color={palette.info} />
-              <InfoChip label={t.acc_carb_label} value={nutrition.carbs ? `${nutrition.carbs}g` : '—'} color={palette.success} />
-              <InfoChip label={t.acc_fat_label} value={nutrition.fat ? `${nutrition.fat}g` : '—'} color={palette.danger} />
-              <InfoChip label={t.acc_fiber_label} value={nutrition.fiber ? `${nutrition.fiber}g` : '—'} color="#10B981" />
+              <InfoChip label={t.acc_calorie_label} value={nutrition.calories ? `${nutrition.calories} kcal` : '-'} color={colors.domain.nutrition} />
+              <InfoChip label={t.acc_protein_label} value={nutrition.protein ? `${nutrition.protein}g` : '-'} color={colors.domain.nutrition} />
+              <InfoChip label={t.acc_carb_label} value={nutrition.carbs ? `${nutrition.carbs}g` : '-'} color={colors.domain.nutrition} />
+              <InfoChip label={t.acc_fat_label} value={nutrition.fat ? `${nutrition.fat}g` : '-'} color={colors.domain.nutrition} />
+              <InfoChip label={t.acc_fiber_label} value={nutrition.fiber ? `${nutrition.fiber}g` : '-'} color={colors.domain.nutrition} />
             </View>
           ) : (
-            <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle }}>{t.acc_no_nutrition_targets}</Text>
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.acc_no_nutrition_targets}</Text>
           )}
         </SectionCard>
 
         {/* Haftalık değerlendirme */}
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        <TouchableOpacity onPress={() => router.push('/review' as any)} activeOpacity={0.7}>
+        <TouchableOpacity onPress={() => router.push('/review' as never)} activeOpacity={0.7} accessibilityRole="button">
           <GlassCard style={{ marginBottom: spacing[4] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flex: 1 }}>
-                <Ionicons name="bar-chart-outline" size={18} color={palette.accent} />
+                <Ionicons name="bar-chart-outline" size={18} color={colors.accent} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
-                    {lang === 'tr' ? 'Haftalık Değerlendirme' : 'Weekly Review'}
+                    {t.acc_weekly_review}
                   </Text>
-                  <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>
-                    {lang === 'tr' ? 'Geçen hafta ile karşılaştırmalı özet' : 'Comparative summary with last week'}
+                  <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>
+                    {t.acc_weekly_review_sub}
                   </Text>
                 </View>
               </View>
@@ -418,25 +407,25 @@ export default function ProfileScreen() {
 
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginBottom: spacing[3] }}>
-            <Ionicons name="shield-checkmark-outline" size={19} color={palette.accent} />
+            <Ionicons name="shield-checkmark-outline" size={19} color={colors.accent} />
             <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
-              {lang === 'tr' ? 'Hesap ve Gizlilik' : 'Account & Privacy'}
+              {t.acc_account_privacy}
             </Text>
           </View>
-          <TouchableOpacity onPress={() => void openExternalUrl(PRIVACY_URL)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing[3] }}>
+          <TouchableOpacity onPress={() => void openExternalUrl(PRIVACY_URL)} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing[3] }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{t.acc_privacy_title}</Text>
-              <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{t.acc_privacy_sub}</Text>
+              <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{t.acc_privacy_title}</Text>
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>{t.acc_privacy_sub}</Text>
             </View>
             <Ionicons name="open-outline" size={17} color={colors.textMuted} />
           </TouchableOpacity>
           <View style={{ height: 1, backgroundColor: colors.border }} />
-          <TouchableOpacity onPress={handleDeleteAccount} disabled={deleting} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: spacing[3] }}>
+          <TouchableOpacity onPress={handleDeleteAccount} disabled={deleting} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: spacing[3] }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.danger }}>{deleting ? (lang === 'tr' ? 'Hesap siliniyor...' : 'Deleting account...') : (isAnonymous ? t.guest_delete_title : (lang === 'tr' ? 'Hesabı kalıcı olarak sil' : 'Permanently delete account'))}</Text>
-              <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{lang === 'tr' ? 'Tüm LifeOS verilerini geri alınamaz biçimde siler' : 'Permanently removes all LifeOS data'}</Text>
+              <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.danger }}>{deleting ? t.acc_deleting : (isAnonymous ? t.guest_delete_title : t.acc_delete_title)}</Text>
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>{t.acc_delete_sub}</Text>
             </View>
-            <Ionicons name="trash-outline" size={17} color={palette.danger} />
+            <Ionicons name="trash-outline" size={17} color={colors.danger} />
           </TouchableOpacity>
         </GlassCard>
 
@@ -464,12 +453,12 @@ function SectionCard({ title, icon, onEdit, children, style }: { title: string; 
     <GlassCard style={style}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[4] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-          <Ionicons name={icon as never} size={18} color={palette.accent} />
+          <Ionicons name={icon as never} size={18} color={colors.accent} />
           <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{title}</Text>
         </View>
-        <TouchableOpacity onPress={onEdit} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <TouchableOpacity onPress={onEdit} accessibilityRole="button" hitSlop={hitSlopFor(64, 20)} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
           <Ionicons name="pencil-outline" size={14} color={colors.textMuted} />
-          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontWeight: fontWeight.medium }}>{t.acc_edit}</Text>
+          <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, fontWeight: fontWeight.medium }}>{t.acc_edit}</Text>
         </TouchableOpacity>
       </View>
       {children}
@@ -480,8 +469,8 @@ function SectionCard({ title, icon, onEdit, children, style }: { title: string; 
 function InfoChip({ label, value, color }: { label: string; value: string; color?: string }) {
   const { colors } = useTheme()
   return (
-    <View style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radius.md, backgroundColor: color ? `${color}12` : colors.glassInner, borderWidth: 1, borderColor: color ? `${color}25` : colors.border }}>
-      <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, marginBottom: 2 }}>{label}</Text>
+    <View style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radius.md, backgroundColor: color ? tintOf(colors, color) : colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
+      <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing[1] }}>{label}</Text>
       <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: color ?? colors.textPrimary }}>{value}</Text>
     </View>
   )

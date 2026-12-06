@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import type { HabitWeek } from '@lifeos/shared'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 import { Reveal, clamp01, type Progress } from './motion'
 import { SectionTitle } from './ReportSections'
 import { fill, type ProgramRow } from '@lifeos/shared'
@@ -36,12 +36,12 @@ function Pip({ index, filled, progress, color }: PipProps) {
 }
 
 function HabitRow({ habit, progress }: HabitRowProps) {
-  const { colors, isDark } = useTheme()
+  const { colors } = useTheme()
   const { t } = useLang()
   const filled = Math.min(habit.done, habit.target)
   const met = habit.done >= habit.target
   // Hedefe ulaşan satır yalnız renkle ayrılmaz: sayının yanında onay işareti de var.
-  const color = met ? palette.success : isDark ? palette.accent2 : palette.accent
+  const color = met ? colors.success : colors.accent
 
   return (
     <View
@@ -53,14 +53,14 @@ function HabitRow({ habit, progress }: HabitRowProps) {
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] }}>
         <Text style={{ flex: 1, fontSize: fontSize.base, lineHeight: 21, color: colors.textPrimary }} numberOfLines={2}>{habit.title}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          {met && <Ionicons name="checkmark-circle" size={16} color={palette.success} />}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
+          {met && <Ionicons name="checkmark-circle" size={16} color={colors.success} />}
           <Text style={{ fontSize: fontSize.base, lineHeight: 21, fontWeight: fontWeight.semibold, color: colors.textSecondary, fontVariant: ['tabular-nums'] }}>
             {habit.done}/{habit.target}
           </Text>
         </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: 3 }}>
+      <View style={{ flexDirection: 'row', gap: spacing[1] }}>
         {Array.from({ length: habit.target }, (_, index) => (
           <Pip key={index} index={index} filled={filled} progress={progress} color={color} />
         ))}
@@ -87,7 +87,7 @@ export function HabitsWeek({ habits }: HabitsWeekProps) {
 }
 
 function ProgramCard({ row, progress }: ProgramCardProps) {
-  const { colors, isDark } = useTheme()
+  const { colors } = useTheme()
   const { t } = useLang()
   const done = Math.min(row.done, row.target)
   const to = row.target > 0 ? done / row.target : 0
@@ -115,7 +115,7 @@ function ProgramCard({ row, progress }: ProgramCardProps) {
         </View>
       </View>
       <View style={{ height: BAR_HEIGHT, borderRadius: radius.full, backgroundColor: colors.border, overflow: 'hidden' }}>
-        <Animated.View style={[{ height: '100%', borderRadius: radius.full, backgroundColor: isDark ? palette.accent2 : palette.accent }, animated]} />
+        <Animated.View style={[{ height: '100%', borderRadius: radius.full, backgroundColor: colors.accent }, animated]} />
       </View>
       {caption !== null && <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{caption}</Text>}
     </View>

@@ -2,6 +2,12 @@
 // getTranslations birleştirir. tr, en ile aynı anahtarları taşımak zorunda (Faz 4).
 
 export const miscEn = {
+  misc_goal_delete_error: 'The goal could not be deleted. Try again.',
+  misc_routine_delete_error: 'The routine could not be deleted. Try again.',
+  misc_habit_save_error: 'The habit count could not be saved. Try again.',
+  misc_ritual_action_error: 'The planning step could not be saved. Try again.',
+  misc_task_action_error: 'The task change could not be saved. Try again.',
+  misc_calendar_sync_error: 'Some calendars could not be synced. Check your connection and try again.',
   misc_status_backlog: 'Backlog',
   misc_status_planned: 'Planned',
   misc_status_in_progress: 'In Progress',
@@ -52,7 +58,7 @@ export const miscEn = {
   misc_calendar_source: 'Calendar',
   misc_days: 'days',
   misc_sports_running: 'sports, running',
-  misc_low: 'Low',
+  misc_low: 'Low', misc_energy_1: 'Drained', misc_energy_3: 'Okay', misc_energy_5: 'Great',
   misc_good: 'Good',
   misc_uncheck_done: 'Uncheck done',
   misc_days_short: 'Mon,Tue,Wed,Thu,Fri,Sat,Sun',
@@ -85,6 +91,12 @@ export const miscEn = {
 }
 
 export const miscTr: Record<keyof typeof miscEn, string> = {
+  misc_goal_delete_error: 'Hedef silinemedi. Tekrar dene.',
+  misc_routine_delete_error: 'Rutin silinemedi. Tekrar dene.',
+  misc_habit_save_error: 'Al??kanl?k say?s? kaydedilemedi. Tekrar dene.',
+  misc_ritual_action_error: 'Planlama ad?m? kaydedilemedi. Tekrar dene.',
+  misc_task_action_error: 'G?rev de?i?ikli?i kaydedilemedi. Tekrar dene.',
+  misc_calendar_sync_error: 'Baz? takvimler senkronize edilemedi. Ba?lant?n? kontrol edip tekrar dene.',
   misc_status_backlog: 'Backlog',
   misc_status_planned: 'Planlandı',
   misc_status_in_progress: 'Devam',
@@ -135,7 +147,7 @@ export const miscTr: Record<keyof typeof miscEn, string> = {
   misc_calendar_source: 'Takvim',
   misc_days: 'gün',
   misc_sports_running: 'spor, koşu',
-  misc_low: 'Düşük',
+  misc_low: 'Düşük', misc_energy_1: 'Bitkin', misc_energy_3: 'Orta', misc_energy_5: 'Harika',
   misc_good: 'İyi',
   misc_uncheck_done: 'Tamamlandı işaretini kaldır',
   misc_days_short: 'Pzt,Sal,Çar,Per,Cum,Cmt,Paz',

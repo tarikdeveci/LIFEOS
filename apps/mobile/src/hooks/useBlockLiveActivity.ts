@@ -31,7 +31,7 @@ export function useBlockLiveActivity(): void {
   const tasks = useTaskStore((s) => s.tasks)
   const timeBlocks = usePlanningStore((s) => s.todayBlocks)
 
-  // En son gösterilen durumun imzası — gereksiz native çağrısı yapmamak için
+  // En son gösterilen durumun imzası, gereksiz native çağrısı yapmamak için
   const lastKeyRef = useRef<string | null>(null)
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export function useBlockLiveActivity(): void {
       const startsAt = atClock(dayDate, block.startTime)
       let endsAt = atClock(dayDate, block.endTime)
       if (!startsAt || !endsAt) return
-      // Gece yarısını aşan blok (23:30–00:15) ertesi güne taşar
+      // Gece yarısını aşan blok (23:30-00:15) ertesi güne taşar
       if (endsAt <= startsAt) endsAt = new Date(endsAt.getTime() + 86_400_000)
 
       // iOS'ta sayaç kendi akıyor; imza değişmediyse dokunma.

@@ -1,11 +1,11 @@
 /**
- * Android Health Connect okuyucu — sadece Android.
+ * Android Health Connect okuyucu, sadece Android.
  *
  * Modül dinamik import ediliyor: iOS'ta native taraf yok. Health Connect
  * Android 14'te sistemle gelir, öncesinde ayrı uygulama olarak kurulur;
  * `getSdkStatus` SDK_AVAILABLE değilse veri okunamaz.
  *
- * Toplamlar için `aggregateRecord` kullanılır — kaynak tekilleştirmesini
+ * Toplamlar için `aggregateRecord` kullanılır, kaynak tekilleştirmesini
  * (telefon + saat aynı adımı yazabilir) Health Connect kendi yapar.
  */
 

@@ -1,5 +1,5 @@
 /**
- * Android widget task handler — headless JS bağlamında çalışır.
+ * Android widget task handler, headless JS bağlamında çalışır.
  *
  * Sistem widget'ı eklediğinde/güncellediğinde/tıklandığında çağrılır. Uygulama
  * çalışmıyor olabileceği için veriyi depodan (AsyncStorage) okur; canlı store'a

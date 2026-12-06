@@ -19,7 +19,7 @@ module.exports = (config) => ({
   deploymentTarget: '17.0',
   frameworks: ['SwiftUI', 'WidgetKit', 'ActivityKit'],
   colors: {
-    $widgetBackground: { color: '#FFFFFF', darkColor: '#171726' },
-    $accent: '#6366F1',
+    $widgetBackground: { color: '#FFFFFF', darkColor: '#1C1C21' },
+    $accent: '#4F55C9',
   },
 })

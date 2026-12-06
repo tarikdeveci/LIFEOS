@@ -2,7 +2,7 @@
   "expo": {
     "name": "LifeOS",
     "slug": "lifeos",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -17,13 +17,13 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#1A1A2E"
+      "backgroundColor": "#111114"
     },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "tr.lifeos.app",
       "appleTeamId": "P2N597P2GX",
-      "buildNumber": "39",
+      "buildNumber": "40",
       "googleServicesFile": "./GoogleService-Info.plist",
       "entitlements": {
         "com.apple.security.application-groups": [
@@ -44,7 +44,8 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#1A1A2E"
+        "monochromeImage": "./assets/adaptive-icon-mono.png",
+        "backgroundColor": "#111114"
       },
       "package": "tr.lifeos.app",
       "googleServicesFile": "./google-services.json",
@@ -60,7 +61,7 @@
         "android.permission.health.READ_SLEEP",
         "android.permission.health.READ_WEIGHT"
       ],
-      "versionCode": 33
+      "versionCode": 34
     },
     "plugins": [
       "expo-router",
@@ -76,7 +77,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#4A90D9",
+          "color": "#4F55C9",
           "sounds": [],
           "mode": "production"
         }

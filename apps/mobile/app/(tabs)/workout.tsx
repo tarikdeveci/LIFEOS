@@ -37,7 +37,7 @@ import { useProgramPlanner } from '@/src/hooks/useProgramPlanner'
 import { useProgramEditor } from '@/src/hooks/useProgramEditor'
 import { ProgramEditView } from '@/src/components/workout/ProgramEditView'
 import { useWorkoutCoach } from '@/src/hooks/useWorkoutCoach'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '@/src/theme/tokens'
 
 type WorkoutTab = 'today' | 'library' | 'programs' | 'history'
 
@@ -189,20 +189,20 @@ export default function WorkoutScreen() {
         title={t.work_title}
         right={
           tab === 'today' && todayWorkout && todayWorkout.status !== 'completed' ? (
-            <TouchableOpacity onPress={() => setTab('library')} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing[4], paddingVertical: 10, borderRadius: radius.full, backgroundColor: `${palette.workout}18`, borderWidth: 1, borderColor: `${palette.workout}30` }}>
-              <Ionicons name="search-outline" size={14} color={palette.workout} />
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.workout }}>{t.wk_add_exercise_btn}</Text>
+            <TouchableOpacity onPress={() => setTab('library')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingHorizontal: spacing[4], borderRadius: radius.full, backgroundColor: tintOf(colors, colors.workout), borderWidth: 1, borderColor: colors.border }}>
+              <Ionicons name="search-outline" size={14} color={colors.workout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>{t.wk_add_exercise_btn}</Text>
             </TouchableOpacity>
           ) : undefined
         }
       />
       <ScrollView
         contentContainerStyle={{ padding: spacing[5], paddingBottom: bottomPadding }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={palette.workout} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.workout} />}
         showsVerticalScrollIndicator={false}
       >
         {/* Tabs */}
-        <View style={{ flexDirection: 'row', backgroundColor: colors.glassInner, borderRadius: radius.lg, padding: 4, marginBottom: spacing[5] }}>
+        <View style={{ flexDirection: 'row', backgroundColor: colors.glassInner, borderRadius: radius.lg, padding: spacing[1], marginBottom: spacing[5] }}>
           {TABS.map((t) => (
             <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.key }} style={{ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', borderRadius: radius.md, alignItems: 'center', backgroundColor: tab === t.key ? colors.bgSurface : 'transparent', ...(tab === t.key ? colors.shadowCard : {}) }}>
               <Text style={{ fontSize: fontSize.sm, fontWeight: tab === t.key ? fontWeight.semibold : fontWeight.regular, color: tab === t.key ? colors.textPrimary : colors.textMuted }}>{t.label}</Text>
@@ -292,7 +292,7 @@ export default function WorkoutScreen() {
       <BottomSheet visible={session.showStart} onClose={() => session.setShowStart(false)} title={t.work_start_modal}>
         <View style={{ gap: spacing[4] }}>
           <Input label={t.wk_workout_name} value={session.workoutName} onChangeText={session.setWorkoutName} placeholder={t.wk_workout_name_ph} autoFocus />
-          <Button label={session.starting ? t.wk_starting : t.wk_start} onPress={session.handleStart} loading={session.starting} fullWidth />
+          <Button tone="workout" label={session.starting ? t.wk_starting : t.wk_start} onPress={session.handleStart} loading={session.starting} fullWidth />
         </View>
       </BottomSheet>
 
@@ -398,6 +398,8 @@ export default function WorkoutScreen() {
             onEditNames={editor.openNames}
             onStartDay={(program, dayId) => void session.handleStartFromProgramDay(program, dayId)}
             onDelete={programs.handleDeleteProgram}
+            onCopyTemplate={(program) => void programs.handleCopyTemplate(program)}
+            copying={programs.copyingTemplate}
           />
         )}
       </BottomSheet>
@@ -418,7 +420,7 @@ export default function WorkoutScreen() {
         visible={coach.showCoach}
         onClose={() => coach.setShowCoach(false)}
         title={t.coach_title}
-        accent={palette.accent}
+        accent={colors.workout}
         messages={coach.coachMsgs}
         loading={coach.coachLoading}
         input={coach.coachInput}

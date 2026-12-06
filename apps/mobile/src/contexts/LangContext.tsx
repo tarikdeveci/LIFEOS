@@ -47,7 +47,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
     void AsyncStorage.setItem(LANG_STORAGE_KEY, l)
   }
 
-  // t is recomputed on every lang change — any component calling useLang() re-renders
+  // t is recomputed on every lang change, any component calling useLang() re-renders
   const t = getTranslations(lang)
 
   return (

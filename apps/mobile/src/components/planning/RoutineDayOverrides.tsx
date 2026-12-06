@@ -7,7 +7,7 @@ import { Input } from '@/src/components/ui/Input'
 import { TimeField } from '@/src/components/ui/PickerField'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH } from '@/src/theme/tokens'
 import type { DayRow, DayRows } from '@/src/planning/dayRows'
 
 /**
@@ -59,11 +59,11 @@ export function RoutineDayOverridesEditor({ days, rows, onChange, start, end }: 
   }
 
   const chip = (active: boolean) => ({
-    paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: radius.md, borderWidth: 1,
-    backgroundColor: active ? palette.accent : colors.glassInner,
-    borderColor: active ? palette.accent : colors.border,
+    minHeight: MIN_TOUCH, justifyContent: 'center' as const, paddingHorizontal: spacing[3], borderRadius: radius.md, borderWidth: 1,
+    backgroundColor: active ? tintOf(colors, colors.domain.plan) : colors.glassInner,
+    borderColor: active ? tintOf(colors, colors.domain.plan) : colors.border,
   })
-  const chipText = (active: boolean) => ({ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: active ? '#fff' : colors.textMuted })
+  const chipText = (active: boolean) => ({ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: active ? colors.domain.plan : colors.textMuted })
 
   const modes: [DayRow['mode'] | 'same', string][] = [
     ['same', t.routines_per_day_same], ['time', t.routines_per_day_time], ['minutes', t.routines_per_day_minutes],
@@ -77,7 +77,7 @@ export function RoutineDayOverridesEditor({ days, rows, onChange, start, end }: 
         return (
           <View key={d} style={{ gap: spacing[2] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-              <Text style={{ width: 40, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{names[d]}</Text>
+              <Text style={{ minWidth: 40, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{names[d]}</Text>
               {modes.map(([m, label]) => (
                 <TouchableOpacity
                   key={m}
@@ -85,7 +85,6 @@ export function RoutineDayOverridesEditor({ days, rows, onChange, start, end }: 
                   accessibilityRole="radio"
                   accessibilityState={{ selected: current === m }}
                   accessibilityLabel={`${names[d]} ${label}`}
-                  hitSlop={{ top: 6, bottom: 6 }}
                   style={chip(current === m)}
                 >
                   <Text style={chipText(current === m)}>{label}</Text>

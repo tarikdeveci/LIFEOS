@@ -7,7 +7,7 @@ import { Button } from '../ui/Button'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import { programDayDisplay } from './programDays'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '../../theme/tokens'
 
 interface Props {
   program: WorkoutProgram
@@ -40,9 +40,9 @@ export function AdaptProgramView({ program, catalog, owned, applying, onBack, on
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <TouchableOpacity onPress={onBack} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
-        <Ionicons name="chevron-back" size={16} color={palette.accent} />
-        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.wk_back_to_program}</Text>
+      <TouchableOpacity onPress={onBack} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
+        <Ionicons name="chevron-back" size={16} color={colors.workout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>{t.wk_back_to_program}</Text>
       </TouchableOpacity>
 
       <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{summary}.</Text>
@@ -53,14 +53,14 @@ export function AdaptProgramView({ program, catalog, owned, applying, onBack, on
             {programDayDisplay(day, program, t, lang)}
           </Text>
           {steps.length === 0 && (
-            <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{t.wk_day_empty}</Text>
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_day_empty}</Text>
           )}
           {steps.map((step) => {
             const name = nameOf(step.row.exercise)
             if (step.kind === 'keep') {
               return (
                 <View key={step.row.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-                  <Ionicons name="checkmark" size={14} color={colors.textSubtle} />
+                  <Ionicons name="checkmark" size={14} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
                   <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textSecondary }} numberOfLines={1}>{name}</Text>
                 </View>
               )
@@ -68,7 +68,7 @@ export function AdaptProgramView({ program, catalog, owned, applying, onBack, on
             if (step.kind === 'replace') {
               return (
                 <View key={step.row.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-                  <Ionicons name="swap-horizontal" size={14} color={palette.workout} />
+                  <Ionicons name="swap-horizontal" size={14} color={colors.workout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
                   <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textPrimary }} numberOfLines={2}>
                     <Text style={{ color: colors.textMuted, textDecorationLine: 'line-through' }}>{name}</Text>
                     {'  '}
@@ -80,10 +80,10 @@ export function AdaptProgramView({ program, catalog, owned, applying, onBack, on
             const missing = step.missing.map((key) => equipmentLabel(key, lang)).join(', ')
             return (
               <View key={step.row.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-                <Ionicons name="remove-circle-outline" size={14} color={palette.danger} />
+                <Ionicons name="remove-circle-outline" size={14} color={colors.danger} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textDecorationLine: 'line-through' }} numberOfLines={1}>{name}</Text>
-                  <Text style={{ fontSize: fontSize.xs, color: palette.danger }}>{t.wk_no_substitute.replace('{list}', missing)}</Text>
+                  <Text style={{ fontSize: fontSize.sm, color: colors.danger }}>{t.wk_no_substitute.replace('{list}', missing)}</Text>
                 </View>
               </View>
             )
@@ -92,11 +92,11 @@ export function AdaptProgramView({ program, catalog, owned, applying, onBack, on
       ))}
 
       {nothingLeft ? (
-        <Text style={{ fontSize: fontSize.sm, color: palette.danger, textAlign: 'center' }}>
+        <Text style={{ fontSize: fontSize.sm, color: colors.danger, textAlign: 'center' }}>
           {t.wk_nothing_doable}
         </Text>
       ) : (
-        <Button
+        <Button tone="workout"
           label={applying ? t.wk_applying : isTemplate ? t.wk_save_adapted : t.wk_update_program}
           onPress={() => onApply(adaptation)}
           loading={applying}
