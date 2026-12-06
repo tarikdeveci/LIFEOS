@@ -111,7 +111,7 @@ export default function SettingsScreen() {
         />
 
         {userId && (
-          <LinkRow icon="options-outline" title={t.plan_rules_title} sub={t.plan_rules_desc} trailing="chevron-forward" onPress={() => setShowRules(true)} />
+          <LinkRow icon="options-outline" title={t.acc_plan_rules_title} sub={t.acc_plan_rules_desc} trailing="chevron-forward" onPress={() => setShowRules(true)} />
         )}
 
         {/* Language */}

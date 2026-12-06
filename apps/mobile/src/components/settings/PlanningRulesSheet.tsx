@@ -69,36 +69,36 @@ export function PlanningRulesSheet({ visible, onClose, userId }: Props) {
   )
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={t.plan_rules_title} scrollable>
+    <BottomSheet visible={visible} onClose={onClose} title={t.acc_plan_rules_title} scrollable>
       {status === 'loading' && <ActivityIndicator color={colors.accent} style={{ paddingVertical: spacing[6] }} />}
       {status === 'load_failed' && (
         <View style={{ gap: spacing[3] }}>
-          <Text style={{ fontSize: fontSize.sm, color: colors.danger, textAlign: 'center' }}>{t.plan_rules_load_failed}</Text>
+          <Text style={{ fontSize: fontSize.sm, color: colors.danger, textAlign: 'center' }}>{t.acc_plan_rules_load_failed}</Text>
           <Button label={t.retry} onPress={() => void load()} variant="secondary" fullWidth />
         </View>
       )}
       {status === 'ready' && (
         <View>
-          {label(t.plan_rules_deep)}
+          {label(t.acc_plan_rules_deep)}
           <Segmented
             options={DEEP_OPTIONS.map((key) => ({ key, label: key }))}
             value={String(draft.max_deep_tasks)}
             onChange={(key) => setDraft((d) => ({ ...d, max_deep_tasks: Number(key) }))}
           />
-          {label(t.plan_rules_rollover)}
+          {label(t.acc_plan_rules_rollover)}
           <Segmented<RolloverMode>
-            options={[{ key: 'carry', label: t.plan_rules_carry }, { key: 'backlog', label: t.plan_rules_backlog }]}
+            options={[{ key: 'carry', label: t.acc_plan_rules_carry }, { key: 'backlog', label: t.acc_plan_rules_backlog }]}
             value={draft.rollover}
             onChange={(rollover) => setDraft((d) => ({ ...d, rollover }))}
           />
-          {label(t.plan_rules_buffer)}
+          {label(t.acc_plan_rules_buffer)}
           <Segmented
             options={bufferOptions.map((n) => ({ key: String(n), label: String(n) }))}
             value={String(draft.buffer_minutes)}
             onChange={(key) => setDraft((d) => ({ ...d, buffer_minutes: Number(key) }))}
           />
           <Input
-            label={t.plan_rules_about} value={draft.about} placeholder={t.plan_rules_about_ph}
+            label={t.acc_plan_rules_about} value={draft.about} placeholder={t.acc_plan_rules_about_ph}
             onChangeText={(about) => setDraft((d) => ({ ...d, about }))}
             multiline maxLength={PLANNING_ABOUT_MAX} style={{ minHeight: 96, textAlignVertical: 'top' }}
           />
