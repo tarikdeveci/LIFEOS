@@ -24,6 +24,7 @@ function ymd(dateStr: string): [number, number, number] {
 export function goalPeriodStart(horizon: GoalHorizon, dateStr: string): string {
   if (horizon === 'week') return mondayOf(dateStr)
   const [y, m] = ymd(dateStr)
+  if (horizon === 'year') return `${y}-01-01`
   if (horizon === 'month') return `${y}-${pad(m)}-01`
   const qMonth = Math.floor((m - 1) / 3) * 3 + 1
   return `${y}-${pad(qMonth)}-01`

@@ -3,10 +3,10 @@ import { useCallback, useRef, useState } from 'react'
 import {
   describeAiError,
   quarterGoalInputs,
-  requestQuarterSplit,
   useGoalStore,
   yearGoalInput,
 } from '@lifeos/shared'
+import { requestQuarterSplit } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
 import { useLang } from '@/src/contexts/LangContext'
 import { useProGate } from '@/src/hooks/useProGate'

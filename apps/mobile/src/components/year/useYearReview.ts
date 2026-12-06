@@ -2,12 +2,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   describeAiError,
-  loadYearReview,
-  requestYearNarrative,
   todayDate,
   yearReviewSeason,
-  type LoadedYearReview,
 } from '@lifeos/shared'
+import { loadYearReview, requestYearNarrative, type LoadedYearReview } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
 import { useLang } from '@/src/contexts/LangContext'
 import { useProGate } from '@/src/hooks/useProGate'

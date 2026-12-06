@@ -99,15 +99,6 @@ export async function getYearReview(supabase: Supabase, userId: string, year: nu
   return (data as YearReview | null) ?? null
 }
 
-/** Kaydı olan en son yıl; profil satırı sezon dışında geçen yılın özetini gösterir. */
-export async function latestYearReviewYear(supabase: Supabase, userId: string): Promise<number | null> {
-  const { data, error } = await supabase
-    .from('year_reviews').select('year').eq('user_id', userId).order('year', { ascending: false }).limit(1)
-  if (error) throw error
-  const year = (data as Array<{ year: number }> | null)?.[0]?.year
-  return typeof year === 'number' ? year : null
-}
-
 /** Sayıları yazar; narrative sütunu yükte olmadığı için korunur. */
 export async function saveYearStats(supabase: Supabase, userId: string, stats: YearStats): Promise<void> {
   const { error } = await supabase

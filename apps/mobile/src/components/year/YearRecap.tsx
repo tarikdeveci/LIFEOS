@@ -5,10 +5,10 @@ import {
   isShortYear,
   yearHighlights,
   yearSpanWeeks,
-  type LoadedYearReview,
   type YearHighlightKey,
   type YearShareCopy,
 } from '@lifeos/shared'
+import type { LoadedYearReview } from '@lifeos/shared/supabase'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { GlassCard } from '@/src/components/ui/GlassCard'
