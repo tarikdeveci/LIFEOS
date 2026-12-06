@@ -11,7 +11,7 @@ import { isIsoDate } from '../_shared/ai/muscleLoad.ts'
 export interface SuggestRequest {
   type:
     | 'daily_plan' | 'task_priority' | 'workout_plan' | 'workout_program_chat' | 'replan'
-    | 'nutrition_chat' | 'brain_dump' | 'life_setup' | 'daily_report'
+    | 'nutrition_chat' | 'brain_dump' | 'life_setup' | 'daily_report' | 'year_review'
   language?: Lang
   /** replan: planlanan gün. daily_report: raporun günü (YYYY-MM-DD, zorunlu). */
   date?: string
@@ -25,6 +25,12 @@ export interface SuggestRequest {
    * rotaları, eski sürümler) kullanıcının kayıtlı saat diliminden hesaplanır.
    */
   today?: string
+  /** year_review: özetlenen ya da planlanan yıl. */
+  year?: number
+  /** year_review: 'recap' yılın yorumu, 'split' yıl hedeflerini çeyreklere bölme. */
+  part?: 'recap' | 'split'
+  /** year_review split: yıl hedefleri (en çok 3). */
+  goals?: unknown
   task_id?: string
   fitness_goal?: string
   available_minutes?: number

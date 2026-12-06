@@ -74,7 +74,7 @@ export async function loadAdaptiveTdee(
     weighIns,
     intake,
     endDate,
-    initialExpenditure: initialExpenditureEstimate(profile, targetCalories, weighIns[0]?.weightKg ?? null),
+    initialExpenditure: initialExpenditureEstimate(profile, targetCalories, weighIns[weighIns.length - 1]?.weightKg ?? null),
     targetCalories,
     goal: profile.goal,
   })

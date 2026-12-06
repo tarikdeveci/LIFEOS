@@ -1,5 +1,5 @@
 import { useCallback, useRef, type ReactNode } from 'react'
-import { View, Text, TouchableOpacity, Alert } from 'react-native'
+import { View, Text, TouchableOpacity, Alert, PixelRatio } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { TimeBlock } from '@lifeos/shared'
 import {
@@ -17,7 +17,7 @@ import { GlassCard } from '../ui/GlassCard'
 import { TaskCheckbox } from '../ui/TaskCheckbox'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf } from '../../theme/tokens'
 import type { LocalCalendarEvent } from '../../utils/calendarSync'
 import { withProgramDay } from '../../hooks/useProgramDays'
 import { dayPartKey } from '../../planning/dayPart'
@@ -27,7 +27,7 @@ interface Props {
   events: LocalCalendarEvent[]
   /** Google takviminden dolu aralıklar (gün içi dakika); başlık okunmaz. */
   busy: Interval[]
-  /** Görüntülenen gün bugün mü — değilse hiçbir "şu an" işareti çizilmez */
+  /** Görüntülenen gün bugün mü, değilse hiçbir "şu an" işareti çizilmez */
   isToday: boolean
   now: Date
   blockColors: Record<string, string>
@@ -50,7 +50,8 @@ interface Props {
   emptyContent?: ReactNode
 }
 
-const TIME_COL = 44
+// Saat sütunu yazı büyütmesiyle genişler: sabit 44dp, "09:30" yazısını 1.3 ölçekte bölerdi.
+const TIME_COL = Math.round(44 * Math.min(Math.max(PixelRatio.getFontScale(), 1), 1.5))
 // Aralıklar ve uzun bloklar süreyle orantılı yükseklik alır; tavan, 6 saatlik bir
 // boşluğun ekranı tek başına doldurmasını engeller.
 const PX_PER_MIN = 0.6
@@ -158,7 +159,7 @@ export function DayBlockList({
         timing={timing}
         isToday={isToday}
         isNext={index === nextIndex && activeIndex === -1}
-        color={blockColors[block.block_type] ?? palette.accent}
+        color={blockColors[block.block_type] ?? colors.domain.plan}
         typeLabel={blockLabels[block.block_type] ?? block.block_type}
         programDay={programDays?.[block.id]}
         onDelete={() => onDelete(block.id)}
@@ -182,14 +183,17 @@ export function DayBlockList({
         <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: spacing[3] }}>
           <Text style={{ flex: 1, fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{t.plan_agenda}</Text>
           {blocks.length > 0 && (
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: doneCount === blocks.length ? palette.success : colors.textSubtle }}>
-              ✓ {doneCount}/{blocks.length}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
+              <Ionicons name="checkmark" size={14} color={doneCount === blocks.length ? colors.success : colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: doneCount === blocks.length ? colors.success : colors.textMuted }}>
+                {doneCount}/{blocks.length}
+              </Text>
+            </View>
           )}
         </View>
         {header}
         {rows.length === 0 ? emptyContent : (
-          <View onLayout={(e) => track(listY)(e.nativeEvent.layout.y)} style={{ gap: 2 }}>{rows}</View>
+          <View onLayout={(e) => track(listY)(e.nativeEvent.layout.y)} style={{ gap: spacing[1] }}>{rows}</View>
         )}
       </GlassCard>
     </View>
@@ -202,9 +206,10 @@ function GapRow({ minutes }: { minutes: number }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', height: Math.max(spanPx(minutes), spacing[4]) }}>
       <View style={{ width: TIME_COL + spacing[2] }} />
+      {/* 1 dp: kesikli çizgi, BlockRow'daki 3 dp'lik şeridin ortasına hizalanır. */}
       <View style={{ width: 0, alignSelf: 'stretch', marginLeft: 1, borderLeftWidth: 1, borderStyle: 'dashed', borderColor: colors.border }} />
       {minutes >= LABEL_GAP_MIN && (
-        <Text style={{ marginLeft: spacing[3], fontSize: fontSize.xs, color: colors.textSubtle }}>
+        <Text style={{ marginLeft: spacing[3], fontSize: fontSize.xs, color: colors.textMuted }}>
           {t.plan_gap_free.replace('{d}', formatDuration(minutes, lang))}
         </Text>
       )}
@@ -213,16 +218,17 @@ function GapRow({ minutes }: { minutes: number }) {
 }
 
 function NowLine({ nowMinute, onLayoutY }: { nowMinute: number; onLayoutY?: (y: number) => void }) {
+  const { colors } = useTheme()
   return (
     <View
       onLayout={onLayoutY ? (e) => onLayoutY(e.nativeEvent.layout.y) : undefined}
       style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: spacing[1] }}
     >
-      <Text style={{ width: TIME_COL + spacing[2], fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: palette.accent, fontVariant: ['tabular-nums'] }}>
+      <Text style={{ width: TIME_COL + spacing[2], fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.domain.plan, fontVariant: ['tabular-nums'] }}>
         {minutesToClock(nowMinute)}
       </Text>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: palette.accent }} />
-      <View style={{ flex: 1, height: 2, borderRadius: 1, backgroundColor: palette.accent }} />
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.domain.plan }} />
+      <View style={{ flex: 1, height: 2, borderRadius: 1, backgroundColor: colors.domain.plan }} />
     </View>
   )
 }
@@ -255,7 +261,7 @@ function BlockRow({ block, timing, isToday, isNext, color, typeLabel, programDay
   const focusMinutes = useFocusStore((s) => s.sessions.reduce((sum, x) => (x.block_id === block.id ? sum + x.minutes : sum), 0))
 
   const meta = [typeLabel, formatDuration(timing.endMinute - timing.startMinute, lang)]
-  if (focusMinutes > 0) meta.push(`🎯 ${formatDuration(focusMinutes, lang)}`)
+  if (focusMinutes > 0) meta.push(`${t.focus_work} ${formatDuration(focusMinutes, lang)}`)
   const status = isActive
     ? `${formatDuration(timing.remainingMinutes, lang)} ${t.plan_remaining}`
     : isNext ? t.plan_starts_in.replace('{d}', formatDuration(timing.minutesUntilStart, lang)) : null
@@ -294,7 +300,7 @@ function BlockRow({ block, timing, isToday, isNext, color, typeLabel, programDay
       style={{
         flexDirection: 'row', alignItems: 'center', gap: spacing[2], minHeight,
         paddingVertical: spacing[3], paddingHorizontal: spacing[2], marginHorizontal: -spacing[2],
-        borderRadius: radius.md, backgroundColor: isActive ? `${color}14` : 'transparent',
+        borderRadius: radius.md, backgroundColor: isActive ? tintOf(colors, color) : 'transparent',
       }}
     >
       <View style={{ width: TIME_COL, opacity: faded ? 0.5 : 1 }}>
@@ -305,7 +311,7 @@ function BlockRow({ block, timing, isToday, isNext, color, typeLabel, programDay
             <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: isActive ? color : colors.textPrimary, fontVariant: ['tabular-nums'] }}>
               {block.start_time.slice(0, 5)}
             </Text>
-            <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, fontVariant: ['tabular-nums'] }}>{block.end_time.slice(0, 5)}</Text>
+            <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>{block.end_time.slice(0, 5)}</Text>
           </>
         )}
       </View>
@@ -317,7 +323,7 @@ function BlockRow({ block, timing, isToday, isNext, color, typeLabel, programDay
         >
           {withProgramDay(block.label ?? typeLabel, programDay)}
         </Text>
-        <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }} numberOfLines={1}>
+        <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: spacing[1] }} numberOfLines={2}>
           {meta.join(' · ')}
           {status ? <Text style={{ fontWeight: fontWeight.semibold, color: isActive ? color : colors.textSecondary }}>{`  ${status}`}</Text> : null}
         </Text>
@@ -335,14 +341,14 @@ function ExternalRow({ start, end, title, source, minHeight = 0 }: { start: stri
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingVertical: spacing[3], minHeight }}>
       <View style={{ width: TIME_COL }}>
         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>{start}</Text>
-        {end && <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, fontVariant: ['tabular-nums'] }}>{end}</Text>}
+        {end && <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>{end}</Text>}
       </View>
       <View style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colors.border }} />
       <View style={{ flex: 1, paddingLeft: spacing[1] }}>
         <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textSecondary }} numberOfLines={1}>{title}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
-          <Ionicons name="calendar-outline" size={11} color={colors.textSubtle} />
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{source}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], marginTop: spacing[1] }}>
+          <Ionicons name="calendar-outline" size={11} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{source}</Text>
         </View>
       </View>
     </View>

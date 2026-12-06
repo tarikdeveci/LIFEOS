@@ -1,14 +1,14 @@
 // Hedef hiyerarşisi tipleri
 // Şema: supabase/migrations/059_goals.sql → goals, tasks.goal_id
 
-export type GoalHorizon = 'quarter' | 'month' | 'week'
+export type GoalHorizon = 'year' | 'quarter' | 'month' | 'week'
 export type GoalStatus = 'active' | 'done' | 'dropped'
 export type GoalCountMode = 'tasks' | 'hours' | 'units'
 
 export interface Goal {
   id: string
   user_id: string
-  /** Bir üst ufuktaki hedef (hafta → ay → çeyrek). */
+  /** Bir üst ufuktaki hedef (hafta → ay → çeyrek → yıl, 086). */
   parent_id: string | null
   horizon: GoalHorizon
   title: string

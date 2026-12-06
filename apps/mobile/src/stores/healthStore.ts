@@ -8,12 +8,13 @@ import {
   type HealthSettingsUpdate,
   type WeightLogInput,
 } from '@lifeos/shared'
-// supabase/* kök barrel'dan re-export edilmiyor (döngüsel bağımlılık) — doğrudan al
+// supabase/* kök barrel'dan re-export edilmiyor (döngüsel bağımlılık), doğrudan al
 import {
   getHealthRange,
   getHealthSettings,
   updateHealthSettings,
   upsertHealthDaily,
+  syncProfileWeightToLatest,
   upsertWeightLog,
 } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
@@ -48,7 +49,7 @@ interface HealthStore {
   reset: () => void
 }
 
-// Cihazdan çekilecek gün sayısı — dinlenme nabzı taban çizgisi ve haftalık trend
+// Cihazdan çekilecek gün sayısı, dinlenme nabzı taban çizgisi ve haftalık trend
 const RANGE_DAYS = 7
 
 /**
@@ -60,6 +61,8 @@ async function syncWeight(userId: string, date: string, source: WeightLogInput['
     const weight = await readHealthWeight(date)
     if (!weight) return
     await upsertWeightLog(supabase, userId, { date, weight_kg: weight.weightKg, source })
+    // Profildeki kilo kopyası cihaz tartısıyla eskide kalmasın.
+    await syncProfileWeightToLatest(supabase, userId)
   } catch (err) {
     console.warn('[health] kilo senkronu atlandı:', err instanceof Error ? err.message : err)
   }
@@ -163,7 +166,7 @@ export const useHealthStore = create<HealthStore>((set, get) => ({
   },
 
   updateSettings: async (userId, updates) => {
-    // Optimistic — ayar anahtarları anında yansısın
+    // Optimistic, ayar anahtarları anında yansısın
     const prev = get().settings
     set({
       settings: {

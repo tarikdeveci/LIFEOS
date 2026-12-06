@@ -54,7 +54,7 @@ export function Closing({ t }: ClosingProps) {
               transition={{ type: 'spring', stiffness: 160, damping: 14 }}
               whileHover={{ rotate: -8, scale: 1.06 }}
             >
-              <Image src="/logo.png" alt="LifeOS" width={88} height={88} className="rounded-3xl shadow-[0_0_60px_-6px_rgba(99,102,241,0.8)]" />
+              <Image src="/logo.png" alt="LifeOS" width={88} height={88} className="rounded-3xl" />
             </motion.div>
           </div>
           <Reveal>

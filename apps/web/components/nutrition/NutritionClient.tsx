@@ -6,11 +6,11 @@ import type { CreateMealInput, MealType, Meal, ParseMealResponse } from '@lifeos
 import {
   todayDate, relativeDateLabel, shiftIsoDate,
   useNutritionStore, useWorkoutStore,
-  compareMacrosToTarget, APP_DEFAULTS,
+  compareMacrosToTarget,
   MEAL_TYPE_LABELS, MEAL_TYPE_ICONS, describeAiError } from '@lifeos/shared'
 import { searchCuratedFoods } from '@lifeos/shared/supabase'
 import { supabase } from '@/lib/supabase/client'
-import { MacroDashboard } from '@/components/nutrition/MacroProgress'
+import { MacroDashboard, MacroNoTarget } from '@/components/nutrition/MacroProgress'
 import { MealCard } from '@/components/nutrition/MealCard'
 import { MealAddModal } from '@/components/nutrition/MealAddModal'
 import { useSubscription } from '@/lib/hooks/useSubscription'
@@ -172,10 +172,10 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
         calories: dailySummary?.calories ?? 0, protein: dailySummary?.protein ?? 0,
         carbs: dailySummary?.carbs ?? 0, fat: dailySummary?.fat ?? 0, fiber: dailySummary?.fiber ?? 0,
       }
-      const tgt = {
-        calories: target?.calories ?? 2000, protein: target?.protein ?? 150,
-        carbs: target?.carbs ?? 250, fat: target?.fat ?? 70, fiber: target?.fiber ?? 25,
-      }
+      // Hedef yoksa uydurma sayı göndermiyoruz; mobil gibi alan boş gider.
+      const tgt = target
+        ? { calories: target.calories, protein: target.protein, carbs: target.carbs, fat: target.fat, fiber: target.fiber }
+        : undefined
       const meals_today = meals.map((m) => ({
         meal_type: m.meal_type,
         items: m.items.map((i) => ({ name: i.name, amount: i.amount, unit: i.unit, calories: i.calories })),
@@ -261,16 +261,6 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
       )
     : null
 
-  const defaultProgress = {
-    calories: { current: dailySummary?.calories ?? 0, target: APP_DEFAULTS.DEFAULT_CALORIES, percentage: Math.round(((dailySummary?.calories ?? 0) / APP_DEFAULTS.DEFAULT_CALORIES) * 100), status: 'low' as const },
-    protein:  { current: dailySummary?.protein  ?? 0, target: APP_DEFAULTS.DEFAULT_PROTEIN_G, percentage: Math.round(((dailySummary?.protein  ?? 0) / APP_DEFAULTS.DEFAULT_PROTEIN_G)  * 100), status: 'low' as const },
-    carbs:    { current: dailySummary?.carbs    ?? 0, target: APP_DEFAULTS.DEFAULT_CARBS_G,   percentage: Math.round(((dailySummary?.carbs    ?? 0) / APP_DEFAULTS.DEFAULT_CARBS_G)    * 100), status: 'low' as const },
-    fat:      { current: dailySummary?.fat      ?? 0, target: APP_DEFAULTS.DEFAULT_FAT_G,     percentage: Math.round(((dailySummary?.fat      ?? 0) / APP_DEFAULTS.DEFAULT_FAT_G)      * 100), status: 'low' as const },
-    fiber:    { current: dailySummary?.fiber    ?? 0, target: APP_DEFAULTS.DEFAULT_FIBER_G,   percentage: Math.round(((dailySummary?.fiber    ?? 0) / APP_DEFAULTS.DEFAULT_FIBER_G)    * 100), status: 'low' as const },
-  }
-
-  const progress = macroProgress ?? defaultProgress
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -311,7 +301,14 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
 
           <div className="grid grid-cols-12 gap-6">
             <div className="col-span-5 space-y-4">
-              <MacroDashboard {...progress} />
+              {macroProgress ? (
+                <MacroDashboard {...macroProgress} />
+              ) : dailySummary ? (
+                <MacroNoTarget
+                  calories={dailySummary.calories} protein={dailySummary.protein}
+                  carbs={dailySummary.carbs} fat={dailySummary.fat} fiber={dailySummary.fiber}
+                />
+              ) : null}
 
               {/* Yiyecek Ara & Ekle */}
               <div className="glass rounded-2xl p-4">

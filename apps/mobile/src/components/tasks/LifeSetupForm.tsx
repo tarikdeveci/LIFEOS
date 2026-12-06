@@ -4,7 +4,7 @@ import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { appendChip } from '@/src/onboarding/setupChips'
-import { palette, fontSize, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, spacing, radius } from '@/src/theme/tokens'
 import { LifeSetupReview } from './LifeSetupReview'
 
 interface Props {
@@ -53,12 +53,12 @@ export function LifeSetupForm({ ls, chips = false, hint }: Props) {
               ))}
             </View>
           )}
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, textAlign: 'right' }}>
+          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, textAlign: 'right' }}>
             {t.setup_counter.replace('{n}', String(ls.text.length)).replace('{max}', String(ls.textMax))}
           </Text>
           {ls.busy === 'ai' && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-              <ActivityIndicator size="small" color={palette.accent} />
+              <ActivityIndicator size="small" color={colors.accent} />
               <Text style={{ flex: 1, fontSize: fontSize.xs, color: colors.textMuted }}>{t.setup_loading}</Text>
             </View>
           )}
@@ -92,7 +92,7 @@ export function LifeSetupForm({ ls, chips = false, hint }: Props) {
           </View>
         </View>
       )}
-      {ls.error && <Text style={{ fontSize: fontSize.xs, color: palette.danger, marginTop: spacing[2], lineHeight: 18 }}>{ls.error}</Text>}
+      {ls.error && <Text style={{ fontSize: fontSize.xs, color: colors.danger, marginTop: spacing[2], lineHeight: 18 }}>{ls.error}</Text>}
     </>
   )
 }

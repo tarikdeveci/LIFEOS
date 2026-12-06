@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Database } from '../types/database'
 import type { Task, TaskFilters, CreateTaskInput, UpdateTaskInput, TaskStatus } from '../types/task'
 import {
   getTasks,

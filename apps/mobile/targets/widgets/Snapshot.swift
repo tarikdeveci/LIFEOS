@@ -88,16 +88,32 @@ enum SnapshotStore {
     }
 }
 
-// Blok tipi → renk (RN palette ile aynı)
+// Uygulamadaki alan renkleri (apps/mobile/src/theme/tokens.ts DOMAIN_LIGHT / DOMAIN_DARK).
+// Acik zeminde koyu ton, koyu zeminde acik ton; ikisi de zeminde 4.5 kontrasti gecer.
+private func rgb(_ hex: UInt32) -> UIColor {
+    UIColor(
+        red: CGFloat((hex >> 16) & 0xFF) / 255,
+        green: CGFloat((hex >> 8) & 0xFF) / 255,
+        blue: CGFloat(hex & 0xFF) / 255,
+        alpha: 1
+    )
+}
+
+func adaptiveColor(_ light: UInt32, _ dark: UInt32) -> Color {
+    Color(UIColor { $0.userInterfaceStyle == .dark ? rgb(dark) : rgb(light) })
+}
+
+/// Renkli dolgunun ustundeki yazi (tokens.ts onFill).
+let onFillColor = adaptiveColor(0xFFFFFF, 0x111114)
+
 func blockColor(_ type: String) -> Color {
     switch type {
-    case "task": return Color(red: 0.39, green: 0.40, blue: 0.95)
-    case "routine": return Color(red: 0.06, green: 0.72, blue: 0.51)
-    case "break": return Color(red: 0.58, green: 0.64, blue: 0.72)
-    case "focus": return Color(red: 0.96, green: 0.62, blue: 0.04)
-    case "meal": return Color(red: 0.93, green: 0.28, blue: 0.60)
-    case "workout": return Color(red: 0.94, green: 0.27, blue: 0.27)
-    default: return Color(red: 0.39, green: 0.40, blue: 0.95)
+    case "task", "focus": return adaptiveColor(0x4F55C9, 0x9095F0)
+    case "routine": return adaptiveColor(0x23708C, 0x5FB3D1)
+    case "meal": return adaptiveColor(0x2A7547, 0x63BE87)
+    case "workout": return adaptiveColor(0xB4521C, 0xF08A50)
+    case "break": return adaptiveColor(0x66666F, 0x9A9AA4)
+    default: return adaptiveColor(0x4F55C9, 0x9095F0)
     }
 }
 

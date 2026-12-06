@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { View, Text, ScrollView, Alert, Platform } from 'react-native'
+import { View, Text, ScrollView, Alert, Platform, ActivityIndicator } from 'react-native'
 import * as Linking from 'expo-linking'
 import * as WebBrowser from 'expo-web-browser'
 import type { Integration, IntegrationProvider } from '@lifeos/shared'
@@ -11,11 +11,12 @@ import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { Button } from '@/src/components/ui/Button'
 import { Input } from '@/src/components/ui/Input'
+import { showError, showNotice } from '@/src/components/ui/Notice'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
 import { useRequireAccount } from '@/src/hooks/useRequireAccount'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 
 const WEB_BASE = 'https://lifeos.tr'
 
@@ -50,16 +51,16 @@ export default function IntegrationsScreen() {
   }, [stage, accountReady, requireAccount])
 
   const done = (r: { created: number; updated: number }) =>
-    Alert.alert(t.integ_import_done.replace('{created}', String(r.created)).replace('{updated}', String(r.updated)))
+    showNotice({ message: t.integ_import_done.replace('{created}', String(r.created)).replace('{updated}', String(r.updated)), tone: 'info' })
 
   const importReminders = async () => {
     if (!userId) return
     setBusy('reminders')
     try {
       const items = await readOpenReminders()
-      if (items === 'denied') { Alert.alert(t.integ_reminders_denied); return }
+      if (items === 'denied') { showError(t.integ_reminders_denied); return }
       done(await importExternalTasks(supabase, userId, 'apple_reminders', items))
-    } catch { Alert.alert(t.integ_import_error) }
+    } catch { showError(t.integ_import_error, { label: t.retry, onPress: () => void importReminders() }) }
     finally { setBusy(null) }
   }
 
@@ -73,11 +74,11 @@ export default function IntegrationsScreen() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ token: token.trim() }),
       })
-      if (res.status === 400 || res.status === 401) { Alert.alert(t.integ_todoist_bad_token); return }
+      if (res.status === 400 || res.status === 401) { showError(t.integ_todoist_bad_token); return }
       if (!res.ok) throw new Error(String(res.status))
       setToken('')
       done((await res.json()) as { created: number; updated: number })
-    } catch { Alert.alert(t.integ_import_error) }
+    } catch { showError(t.integ_import_error, { label: t.retry, onPress: () => void importTodoist() }) }
     finally { setBusy(null) }
   }
 
@@ -96,7 +97,7 @@ export default function IntegrationsScreen() {
     setBusy('google')
     try {
       const res = await authedFetch('/api/integrations/google/start', { platform: 'mobile' })
-      if (res.status === 503) { Alert.alert(t.integ_unavailable.replace('{name}', name)); return }
+      if (res.status === 503) { showError(t.integ_unavailable.replace('{name}', name)); return }
       const { url } = (await res.json()) as { url?: string }
       if (!res.ok || !url) throw new Error(String(res.status))
       const result = await WebBrowser.openAuthSessionAsync(url, 'lifeos://integrations/google')
@@ -110,10 +111,12 @@ export default function IntegrationsScreen() {
           const done = await authedFetch('/api/integrations/google/complete', { handoff, code })
           ok = done.ok && ((await done.json()) as { ok?: boolean }).ok === true
         }
-        Alert.alert((ok ? t.integ_connect_ok : t.integ_connect_error).replace('{name}', name))
+        const message = (ok ? t.integ_connect_ok : t.integ_connect_error).replace('{name}', name)
+        if (ok) showNotice({ message, tone: 'info' })
+        else showError(message, { label: t.retry, onPress: () => void connectGoogle() })
         await load()
       }
-    } catch { Alert.alert(t.integ_connect_error.replace('{name}', name)) }
+    } catch { showError(t.integ_connect_error.replace('{name}', name), { label: t.retry, onPress: () => void connectGoogle() }) }
     finally { setBusy(null) }
   }
 
@@ -130,7 +133,7 @@ export default function IntegrationsScreen() {
               await deleteIntegration(supabase, item.id)
             }
             setItems((prev) => prev?.filter((i) => i.id !== item.id) ?? null)
-          } catch { Alert.alert(t.integ_disconnect_error) }
+          } catch { showError(t.integ_disconnect_error, { label: t.retry, onPress: () => disconnect(item) }) }
         },
       },
     ])
@@ -138,7 +141,7 @@ export default function IntegrationsScreen() {
 
   const locale = lang === 'tr' ? 'tr-TR' : 'en-US'
   const label = { fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary } as const
-  const hint = { fontSize: fontSize.xs, color: colors.textMuted, lineHeight: 18 } as const
+  const hint = { fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 20 } as const
 
   return (
     <ScreenBackground>
@@ -149,6 +152,7 @@ export default function IntegrationsScreen() {
 
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <Text style={[label, { marginBottom: spacing[3] }]}>{t.integ_connected}</Text>
+          {items === null && <ActivityIndicator size="small" color={colors.accent} style={{ alignSelf: 'flex-start' }} />}
           {items !== null && items.length === 0 && <Text style={hint}>{t.integ_none}</Text>}
           {items?.map((item) => (
             <View key={item.id} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[2] }}>
@@ -156,7 +160,7 @@ export default function IntegrationsScreen() {
                 <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary }}>
                   {PROVIDER_LABELS[item.provider]}{item.account_label ? ` · ${item.account_label}` : ''}
                 </Text>
-                <Text style={{ fontSize: fontSize.xs, color: item.status === 'active' && !item.last_error ? colors.textSubtle : palette.warning }}>
+                <Text style={{ fontSize: fontSize.sm, color: item.status === 'active' && !item.last_error ? colors.textMuted : colors.warning }}>
                   {item.status !== 'active' ? t.integ_status_error
                     : item.last_error ? t.integ_sync_failing
                     : item.last_synced_at ? t.integ_last_sync.replace('{date}', new Date(item.last_synced_at).toLocaleString(locale))

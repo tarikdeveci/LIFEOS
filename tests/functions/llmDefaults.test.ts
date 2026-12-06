@@ -14,8 +14,10 @@ test('defaults: her rota tanımlı ve modelleri katalogda', () => {
   }
 })
 
-test('defaults: migration 072 ilk verisiyle aynı', () => {
-  const sql = readFileSync('supabase/migrations/072_ai_model_routing.sql', 'utf8')
+test('defaults: migration 072 ve sonradan eklenen rotalarla aynı', () => {
+  // 086 year_review rotasını ekler.
+  const sql = ['072_ai_model_routing.sql', '086_yilini_planla.sql']
+    .map((f) => readFileSync(`supabase/migrations/${f}`, 'utf8')).join('\n')
   for (const r of AI_ROUTES) {
     const { primary, fallback } = DEFAULT_ROUTES[r]
     assert.match(

@@ -75,7 +75,12 @@ export const useCalendarStore = create<CalendarStore>()(
 
       syncEvents: async (daysAhead = 7) => {
         const { selectedCalendarIds, hasPermission } = get()
-        if (!hasPermission || selectedCalendarIds.length === 0) return
+        if (!hasPermission) return
+        if (selectedCalendarIds.length === 0) {
+          set({ localEvents: [], isSyncing: false, lastSyncedAt: new Date().toISOString(),
+            lastSyncError: get().availableCalendars.length === 0 ? getCurrentT().wk_sched_cal_none : null })
+          return
+        }
 
         set({ isSyncing: true, lastSyncError: null })
 

@@ -5,7 +5,7 @@ import { BODY_LIMITS, formatWeightKg } from '@lifeos/shared'
 import { Button } from '../ui/Button'
 import { useLang } from '../../contexts/LangContext'
 import { useTheme } from '../../contexts/ThemeContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '../../theme/tokens'
 
 const { min: MIN_KG, max: MAX_KG } = BODY_LIMITS.weightKg
 
@@ -55,10 +55,11 @@ export function WeightEntry({ initialKg, savedToday, saving, disabled, onSave }:
       <TouchableOpacity
         onPress={() => step(delta)}
         disabled={busy}
+        accessibilityRole="button"
         accessibilityLabel={label}
-        style={{ width: 44, height: 44, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: `${palette.accent}14` }}
+        style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: tintOf(colors, colors.domain.nutrition) }}
       >
-        <Ionicons name={icon} size={22} color={palette.accent} />
+        <Ionicons name={icon} size={22} color={colors.domain.nutrition} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       </TouchableOpacity>
     )
   }
@@ -84,16 +85,16 @@ export function WeightEntry({ initialKg, savedToday, saving, disabled, onSave }:
             editable={!busy}
             style={{ minWidth: 104, paddingVertical: 0, fontSize: fontSize['4xl'], fontWeight: fontWeight.bold, color: colors.textPrimary, textAlign: 'center', fontVariant: ['tabular-nums'] }}
           />
-          <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textMuted, marginLeft: 2 }}>kg</Text>
+          <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textMuted, marginLeft: spacing[1] }}>kg</Text>
         </View>
         {stepButton('add', STEP_KG, t.nut_weight_inc)}
       </View>
       {text.trim() !== '' && !valid && (
-        <Text style={{ fontSize: fontSize.xs, color: palette.danger, textAlign: 'center' }}>
+        <Text accessibilityRole="alert" style={{ fontSize: fontSize.sm, color: colors.danger, textAlign: 'center' }}>
           {t.nut_weight_invalid.replace('{min}', String(MIN_KG)).replace('{max}', String(MAX_KG))}
         </Text>
       )}
-      <Button
+      <Button tone="nutrition"
         label={unchanged ? t.nut_weight_saved : savedToday ? t.nut_weight_update : t.nut_weight_save}
         onPress={() => {
           if (valid) void onSave(parsed)

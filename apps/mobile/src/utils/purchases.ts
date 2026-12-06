@@ -75,7 +75,7 @@ export async function isPro(): Promise<boolean> {
 
 // Store urun kimlikleri.
 //
-// App Store'da PRO_1 / PRO_2, Play'de pro_1 / pro_2 — Play buyuk harfe izin
+// App Store'da PRO_1 / PRO_2, Play'de pro_1 / pro_2, Play buyuk harfe izin
 // vermiyor ("Subscription ID is malformed"), o yuzden kimlikler magazalar
 // arasinda birebir ayni olamiyor. Karsilastirmalar bu yuzden buyuk/kucuk harf
 // duyarsiz yapilir.
@@ -106,7 +106,7 @@ export interface ProPlan {
   priceString: string
   /** Bu kullanıcının alabileceği ücretsiz deneme; yoksa ya da uygun değilse null */
   trial: TrialOffer | null
-  /** RevenueCat paketi — offering tanimliysa dolu, getProducts fallback'inde null */
+  /** RevenueCat paketi, offering tanimliysa dolu, getProducts fallback'inde null */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   pkg: any | null
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -116,7 +116,7 @@ export interface ProPlan {
 function periodOf(productId: string): ProPeriod | null {
   // Play'de kimlik "pro_1:monthly" gibi productId:basePlanId biçiminde gelir,
   // App Store'da yalnızca "PRO_1". Base plan ekini atıp harf duyarsız
-  // karşılaştırıyoruz — tam eşleşme aramak Android'de hiçbir planı tanımıyordu.
+  // karşılaştırıyoruz, tam eşleşme aramak Android'de hiçbir planı tanımıyordu.
   const base = productId.split(':')[0]?.toLowerCase()
   if (base === PRO_PRODUCT_IDS.monthly.toLowerCase()) return 'monthly'
   if (base === PRO_PRODUCT_IDS.annual.toLowerCase()) return 'annual'
@@ -142,7 +142,7 @@ export async function fetchProPlans(): Promise<ProPlan[]> {
       if (period) plans.push({ period, productId: pkg.product.identifier, priceString: pkg.product.priceString, trial: null, pkg, product: pkg.product })
     }
   } catch {
-    // offering okunamadi — asagidaki fallback devreye girer
+    // offering okunamadi, asagidaki fallback devreye girer
   }
 
   if (plans.length === 0) {

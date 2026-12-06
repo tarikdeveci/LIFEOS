@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { minimumEndTime, splitMinimumDay, usePlanningStore, useRoutineStore } from '@lifeos/shared'
 import type { Task, TimeBlock } from '@lifeos/shared'
 import { supabase } from '@/src/lib/supabase'
@@ -16,6 +16,8 @@ export function useMinimumDay(tasks: Task[], blocks: TimeBlock[]) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [showClosed, setShowClosed] = useState(false)
+  // Durum bir sonraki çizimde güncellenir: hızlı ikinci dokunuş günü iki kez çevirmesin.
+  const busyRef = useRef(false)
 
   const { active, closed } = useMemo(() => {
     if (!minimum) return { active: { blocks, tasks }, closed: { blocks: [] as TimeBlock[], tasks: [] as Task[] } }
@@ -31,6 +33,8 @@ export function useMinimumDay(tasks: Task[], blocks: TimeBlock[]) {
   const hasProtected = routines.some((r) => r.is_active && r.is_protected)
 
   async function toggle() {
+    if (busyRef.current) return
+    busyRef.current = true
     setBusy(true)
     setFailed(false)
     try {
@@ -39,6 +43,7 @@ export function useMinimumDay(tasks: Task[], blocks: TimeBlock[]) {
     } catch {
       setFailed(true)
     } finally {
+      busyRef.current = false
       setBusy(false)
     }
   }

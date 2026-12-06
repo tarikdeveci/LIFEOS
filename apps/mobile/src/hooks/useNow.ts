@@ -4,8 +4,7 @@ import { AppState } from 'react-native'
 /**
  * Belirli aralıkla tazelenen "şu an" Date'i.
  *
- * Arka planda timer'lar kısıtlandığı için foreground'a dönüşte hemen tazeler —
- * aksi halde ekran dakikalar önceki saati göstermeye devam ediyordu.
+ * Arka planda timer'lar kısıtlandığı için foreground'a dönüşte hemen tazeler,  * aksi halde ekran dakikalar önceki saati göstermeye devam ediyordu.
  *
  * @param intervalMs Tazeleme aralığı. Varsayılan 30sn; dakika değişimini
  *   en fazla 30sn gecikmeyle yakalar.

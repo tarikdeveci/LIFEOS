@@ -18,7 +18,6 @@ import {
   getExercises,
   getWorkoutByDate,
   getOpenWorkoutBefore,
-  getWorkouts,
   createWorkout,
   updateWorkout,
   deleteWorkout,

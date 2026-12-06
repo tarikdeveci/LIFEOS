@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { View, Text, TouchableOpacity, AppState, Alert } from 'react-native'
+import { View, Text, TouchableOpacity, AppState } from 'react-native'
 import {
   focusMinutesByBlock,
   focusWorkMinutes,
@@ -20,7 +20,8 @@ import { GlassCard } from '@/src/components/ui/GlassCard'
 import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, MIN_TOUCH } from '@/src/theme/tokens'
+import { showError } from '@/src/components/ui/Notice'
 
 function clock(seconds: number): string {
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
@@ -119,7 +120,7 @@ export function FocusCard({ userId, date, activeBlock, wrap = false }: Props) {
       celebrate('root', 'medium')
       handleClose()
     } catch {
-      Alert.alert(t.error, t.plan_block_update_error)
+      showError(t.plan_block_update_error, { label: t.retry, onPress: () => void handleCompleteBlock() })
     }
   }
 
@@ -141,29 +142,29 @@ export function FocusCard({ userId, date, activeBlock, wrap = false }: Props) {
     return frame(
       <>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: palette.accent, letterSpacing: 0.6, textTransform: 'uppercase' }}>{phaseLabel}</Text>
-          <Text style={{ flex: 1, fontSize: fontSize.xs, color: colors.textMuted }} numberOfLines={1}>{active.label || t.focus_work}</Text>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.domain.plan }}>{phaseLabel}</Text>
+          <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textMuted }} numberOfLines={1}>{active.label || t.focus_work}</Text>
         </View>
         {running && (
-          <Text style={{ fontSize: 44, fontWeight: fontWeight.extrabold, color: colors.textPrimary, fontVariant: ['tabular-nums'], textAlign: 'center', marginVertical: spacing[1] }}>
+          <Text style={{ fontSize: fontSize['4xl'], fontWeight: fontWeight.extrabold, color: colors.textPrimary, fontVariant: ['tabular-nums'], textAlign: 'center', marginVertical: spacing[1] }}>
             {clock(remaining)}
           </Text>
         )}
         {saveError && (
-          <TouchableOpacity onPress={() => void save(supabase, true)} style={{ marginBottom: spacing[2] }}>
-            <Text style={{ fontSize: fontSize.xs, color: palette.danger }}>{t.focus_save_error} {t.focus_retry}</Text>
+          <TouchableOpacity onPress={() => void save(supabase, true)} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', marginBottom: spacing[2] }}>
+            <Text style={{ fontSize: fontSize.sm, color: colors.danger }}>{t.focus_save_error} {t.focus_retry}</Text>
           </TouchableOpacity>
         )}
         <View style={{ flexDirection: 'row', gap: spacing[2], marginTop: spacing[2] }}>
           {running ? (
-            <Button label={t.focus_stop} onPress={handleFinish} variant="secondary" style={{ flex: 1 }} />
+            <Button tone="plan" label={t.focus_stop} onPress={handleFinish} variant="secondary" style={{ flex: 1 }} />
           ) : (
             <>
               {focusBlock && !focusBlock.completed_at && (
-                <Button label={t.focus_complete_block} onPress={() => void handleCompleteBlock()} disabled={blocked} style={{ flex: 1 }} />
+                <Button tone="plan" label={t.focus_complete_block} onPress={() => void handleCompleteBlock()} disabled={blocked} style={{ flex: 1 }} />
               )}
-              {phase === 'ready' && <Button label={t.focus_again} onPress={handleAgain} disabled={blocked} variant={focusBlock && !focusBlock.completed_at ? 'secondary' : 'primary'} style={{ flex: 1 }} />}
-              <Button label={t.focus_close} onPress={handleClose} variant="ghost" disabled={blocked} style={{ flex: 1 }} />
+              {phase === 'ready' && <Button tone="plan" label={t.focus_again} onPress={handleAgain} disabled={blocked} variant={focusBlock && !focusBlock.completed_at ? 'secondary' : 'primary'} style={{ flex: 1 }} />}
+              <Button tone="plan" label={t.focus_close} onPress={handleClose} variant="ghost" disabled={blocked} style={{ flex: 1 }} />
             </>
           )}
         </View>
@@ -177,8 +178,9 @@ export function FocusCard({ userId, date, activeBlock, wrap = false }: Props) {
   const plan = minutesBetween(activeBlock.start_time.slice(0, 5), activeBlock.end_time.slice(0, 5))
   return frame(
     <>
-      <Button
-        label={`▶  ${t.focus_start.replace('{n}', String(focusWorkMinutes(activeBlock)))}`}
+      <Button tone="plan"
+        icon="play"
+        label={t.focus_start.replace('{n}', String(focusWorkMinutes(activeBlock)))}
         onPress={() => handleStart(activeBlock)}
         disabled={blocked}
         fullWidth

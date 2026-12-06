@@ -1,8 +1,14 @@
 import type { ComponentProps } from 'react'
-import { TouchableOpacity, Text, ActivityIndicator, type ViewStyle, type StyleProp } from 'react-native'
+import { Pressable, Text, ActivityIndicator, type ViewStyle, type StyleProp } from 'react-native'
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTheme } from '../../contexts/ThemeContext'
-import { palette, radius, fontSize, fontWeight, spacing } from '../../theme/tokens'
+import { radius, fontSize, fontWeight, spacing, tintOf, MIN_TOUCH, type Domain } from '../../theme/tokens'
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
+// Basinca kucul, birakinca hafif yaylanarak geri gel; "hareketi azalt" acikken yok.
+const PRESS_SCALE = 0.96
+const SPRING = { damping: 14, stiffness: 420, mass: 0.6 }
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
@@ -18,8 +24,11 @@ interface Props {
   fullWidth?: boolean
   icon?: ComponentProps<typeof Ionicons>['name']
   accessibilityLabel?: string
+  /** secondary için alan rengi; yoksa görevlerin rengi (accent). primary her zaman mürekkep rengi. */
+  tone?: Domain
 }
 
+// Her boyut en az MIN_TOUCH yüksekliğinde (DESIGN.md 3); sm sadece yazıyı küçültür.
 const sizeMap = {
   sm: { px: spacing[3], py: spacing[2], fontSize: fontSize.sm, radius: radius.md },
   md: { px: spacing[5], py: 13, fontSize: fontSize.base, radius: radius.lg },
@@ -37,55 +46,63 @@ export function Button({
   fullWidth = false,
   icon,
   accessibilityLabel,
+  tone,
 }: Props) {
-  const { colors, isDark } = useTheme()
+  const { colors } = useTheme()
   const s = sizeMap[size]
   const isDisabled = disabled || loading
+  const tint = tone ? colors.domain[tone] : colors.accent
+  const reduceMotion = useReducedMotion()
+  const scale = useSharedValue(1)
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }))
+  const press = (to: number) => { if (!reduceMotion) scale.value = withSpring(to, SPRING) }
 
   const bg: Record<Variant, string> = {
-    primary: palette.accent,
-    secondary: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(99,102,241,0.10)',
+    primary: colors.ink,
+    secondary: tintOf(colors, tint),
     ghost: 'transparent',
-    danger: palette.danger,
+    danger: colors.danger,
   }
 
   const textColor: Record<Variant, string> = {
-    primary: '#FFFFFF',
-    secondary: isDark ? colors.textPrimary : palette.accent,
+    primary: colors.onInk,
+    secondary: tint,
     ghost: colors.textMuted,
-    danger: '#FFFFFF',
+    danger: colors.onFill,
   }
 
   return (
-    <TouchableOpacity
+    <AnimatedPressable
       onPress={onPress}
+      onPressIn={() => press(PRESS_SCALE)}
+      onPressOut={() => press(1)}
       disabled={isDisabled}
-      activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
       style={[
         {
           backgroundColor: bg[variant],
           borderRadius: s.radius,
           paddingHorizontal: s.px,
           paddingVertical: s.py,
+          minHeight: MIN_TOUCH,
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
-          gap: 8,
+          gap: spacing[2],
           opacity: isDisabled ? 0.55 : 1,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
-          borderWidth: variant === 'secondary' ? 1 : 0,
-          borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(99,102,241,0.20)',
         },
         style,
+        pressStyle,
       ]}
     >
       {loading && <ActivityIndicator size="small" color={textColor[variant]} />}
       {!loading && icon && <Ionicons name={icon} size={s.fontSize + 2} color={textColor[variant]} />}
-      <Text style={{ fontSize: s.fontSize, fontWeight: fontWeight.semibold, color: textColor[variant] }}>
+      <Text style={{ flexShrink: 1, textAlign: 'center', fontSize: s.fontSize, fontWeight: fontWeight.semibold, color: textColor[variant] }}>
         {label}
       </Text>
-    </TouchableOpacity>
+    </AnimatedPressable>
   )
 }

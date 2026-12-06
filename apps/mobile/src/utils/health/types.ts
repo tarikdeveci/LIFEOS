@@ -1,18 +1,18 @@
 import type { HealthDailyInput } from '@lifeos/shared'
 
 /**
- * Bir günün okuma penceresi. Yerel saate göre hesaplanır — UTC ile hesaplamak
+ * Bir günün okuma penceresi. Yerel saate göre hesaplanır, UTC ile hesaplamak
  * UTC+3'te günü 3 saat kaydırıyor ve akşam adımları yarına yazılıyordu.
  */
 export interface DayRange {
-  /** 'YYYY-MM-DD' — kaydın yazılacağı takvim günü */
+  /** 'YYYY-MM-DD', kaydın yazılacağı takvim günü */
   date: string
   /** Günün yerel 00:00'ı */
   start: Date
   /** Günün yerel 23:59:59.999'u (bugün için: şu an) */
   end: Date
   /**
-   * Uyku aramasının başlangıcı — bir önceki akşam 18:00.
+   * Uyku aramasının başlangıcı, bir önceki akşam 18:00.
    * Gece yarısından önce başlayan uykuyu kaçırmamak için gün başından geriye gider.
    */
   sleepWindowStart: Date
@@ -38,7 +38,7 @@ export interface HealthReader {
 
 /**
  * Verilen takvim gününün yerel pencereleri.
- * Bugün için `end` şimdiki an — ileriye dönük sorgu HealthKit'te boş dönüyor.
+ * Bugün için `end` şimdiki an, ileriye dönük sorgu HealthKit'te boş dönüyor.
  */
 export function buildDayRange(date: string, now: Date = new Date()): DayRange {
   const [year, month, day] = date.split('-').map(Number) as [number, number, number]

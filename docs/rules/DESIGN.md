@@ -10,21 +10,36 @@ Bu dosya değerleri kopyalamaz; değer değişirse sadece `tokens.ts` değişir.
 
 | Ne | Nereden | Not |
 |----|---------|-----|
-| Temaya göre değişen renk (zemin, metin, kenar, input, gölge) | `const { colors } = useTheme()` | `light` ve `dark` nesnelerini doğrudan import etme |
-| İki temada aynı anlamsal renk (vurgu, başarı, uyarı, tehlike, blok ve durum renkleri) | `palette` | |
+| Her renk (zemin, metin, kenar, alan, anlamsal, blok, durum, kas haritası) | `const { colors } = useTheme()` | `light` ve `dark` nesnelerini doğrudan import etme; iki temada aynı renk yok |
+| Alan rengi | `colors.domain.tasks` / `plan` / `nutrition` / `workout` | `accent` Görevler, `info` Planlama, `success` Beslenme, `workout` Antrenman ile aynı |
+| Renkli dolgunun üstündeki yazı ve ikon | `colors.onFill` | Sadece silme düğmesi, işaretli kutu ve sayı rozeti; `'#fff'` yazılmaz |
+| Birincil düğme | `colors.ink` / `colors.onInk` | `Button` kendisi kullanır; alan rengi değil |
+| Seçili cip, rozet, ikincil düğme, çubuk izi zemini | `tintOf(colors, renk)` veya `colors.tint.*` | Yazısı alan renginde; düz renk, `` `${renk}18` `` gibi saydam karışım yazılmaz |
+| Logo blok renkleri (ikon, konfeti) | `logoBlocks` | Süs; metin taşımaz, kontrast kuralı dışında |
 | Boşluk | `spacing[n]` | 4'ün katları ölçeği; ara değer gerekiyorsa önce ölçeğe ekle |
 | Köşe | `radius.*` | |
 | Yazı | `fontSize.*`, `fontWeight.*` | |
 
 ```ts
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { palette, radius, spacing, fontSize, fontWeight } from '@/src/theme/tokens'
+import { radius, spacing, fontSize, fontWeight, type Domain } from '@/src/theme/tokens'
 ```
 
 - Bileşende hex, `rgba(...)` veya sayısal boşluk literal'i yazılmaz. Gereken değer yoksa
   `tokens.ts`'e eklenir: tema rengiyse hem `light` hem `dark`'a.
 - Kart yüzeyi kendin boyanmaz, `GlassCard` kullanılır (Android'de opak yüzey ve kenar uyumu orada çözülü).
 - Gölge `colors.shadowCard` veya `colors.shadowSoft`.
+- Alan rengi (2026-12-02, B yönü: renk veride): çerçeve nötr, her sekmenin tek rengi var. Alan
+  rengi sadece küçük yerlerde: seçili sekme ikonu, etiket yanındaki nokta, çubuğun dolgusu, açık
+  tonlu cip ve rozet. Kart ve özet kutusu nötr kalır, sayı `textPrimary`; alan rengiyle dolu kart,
+  dolu cip veya dolu gün seçimi yok (seçili cip: açık ton zemin, alan renginde yazı). Birincil
+  düğme mürekkep rengi (`ink`); `tone` sadece ikincil düğmeyi boyar. Mürekkep ile dolu alan rengi
+  yan yana gelmez (2026-12-04, uyumsuz durdu). Gradyan, renkli gölge ve iç parlama yok (denendi,
+  2010 ofis yazılımı gibi durdu); canlılık hareketten gelir.
+- Hareket: basışta yaylı küçülme (`Button`), açılışta dolan çubuk (`ProgressBar`), sayan sayı
+  (`useCountUp`). Hepsi sistemdeki "hareketi azalt" ayarında kapanır. Kırmızı (`danger`) sadece silme ve
+  hata, sarı (`warning`) sadece gecikme ve uyarı; hiçbir alan bu ikisini kullanmaz. Renk tek başına
+  bilgi taşımaz, yanında etiket ya da ikon olur.
 
 Sebep: aynı rengin iki yerde ayrı yazılması kart kenarında kontur bıraktı (`tokens.ts` içindeki
 `GLASS_LIGHT` notu). Kopyalanan değer zamanla kayar.
@@ -93,9 +108,3 @@ Veri bekleyen her ekran ve kartta yükleniyor, boş ve hata durumu tasarlanır. 
 
 Sebep: kaydetmeyen ama hata da vermeyen ekranlar (#20, #24) ve sessizce çalışmayan butonlar (#13, #15).
 
-## Bilinen sapmalar (kopyalama, Faz 3'te düzelir)
-
-Kodu doğrularken bulundu (2026-10-28); yeni kodda örnek alınmaz:
-- `Button` `size="sm"` 44'ün altında, `hitSlop` prop'u yok.
-- `Button` içinde `'#FFFFFF'` ve `rgba(...)` literal'leri var, token değil.
-- `fontSize: 10` literal'i: `app/(tabs)/nutrition.tsx`, `app/(tabs)/planning.tsx`, `app/onboarding.tsx`.

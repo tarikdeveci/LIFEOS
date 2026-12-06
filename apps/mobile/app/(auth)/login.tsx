@@ -13,9 +13,10 @@ import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
 import { useKeyboardScrollIntoView } from '@/src/hooks/useKeyboardScrollIntoView'
 import { Input } from '@/src/components/ui/Input'
 import { Button } from '@/src/components/ui/Button'
+import { showError, showNotice } from '@/src/components/ui/Notice'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
 
 // Supabase'in SMTP "minimum interval per user" ayarıyla aynı: daha erken
 // denemede sunucu zaten hata döner, bounce'ı tetiklemeden burada durduruyoruz.
@@ -96,7 +97,7 @@ export default function LoginScreen() {
   async function handlePasswordReset() {
     const normalizedEmail = email.trim()
     if (!normalizedEmail) {
-      Alert.alert(t.acc_email_required, t.acc_reset_link_email_desc)
+      setLoginError(t.acc_reset_link_email_desc)
       return
     }
     if (resetCooldown > 0) return
@@ -107,11 +108,11 @@ export default function LoginScreen() {
       })
       if (error) throw error
       setResetCooldown(RESET_COOLDOWN_SECONDS)
-      Alert.alert(t.acc_link_sent, t.acc_link_sent_desc)
+      showNotice({ message: t.acc_link_sent_desc, tone: 'info' })
     } catch (error: unknown) {
       const key = loginErrorKey(error)
       const reason = key === 'acc_login_err_rate_limit' || key === 'acc_login_err_network' ? t[key] : t.acc_try_again_later
-      Alert.alert(t.acc_send_failed, reason)
+      showError(`${t.acc_send_failed}. ${reason}`, { label: t.retry, onPress: () => void handlePasswordReset() })
     } finally {
       setLoading(false)
     }
@@ -141,7 +142,7 @@ export default function LoginScreen() {
 
         {/* Card */}
         <GlassCard borderRadius={radius['2xl']} padding={spacing[6]}>
-          <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: colors.textPrimary }}>
+          <Text accessibilityRole="header" style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: colors.textPrimary }}>
             {t.acc_login}
           </Text>
           <Text style={{ marginTop: spacing[1], marginBottom: spacing[5], fontSize: fontSize.sm, color: colors.textMuted }}>
@@ -172,22 +173,22 @@ export default function LoginScreen() {
           />
 
           {loginError && (
-            <Text accessibilityRole="alert" style={{ marginBottom: spacing[3], fontSize: fontSize.sm, color: palette.danger }}>
+            <Text accessibilityRole="alert" style={{ marginBottom: spacing[3], fontSize: fontSize.sm, color: colors.danger }}>
               {loginError}
             </Text>
           )}
           <Button label={loading ? t.acc_logging_in : t.acc_login} onPress={handleLogin} loading={loading} fullWidth />
 
-          <TouchableOpacity onPress={handlePasswordReset} disabled={loading || resetCooldown > 0} style={{ marginTop: spacing[4] }}>
-            <Text style={{ textAlign: 'center', fontSize: fontSize.sm, color: resetCooldown > 0 ? colors.textMuted : palette.accent, fontWeight: fontWeight.semibold }}>
+          <TouchableOpacity onPress={handlePasswordReset} disabled={loading || resetCooldown > 0} accessibilityRole="button" style={{ marginTop: spacing[2], minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+            <Text style={{ textAlign: 'center', fontSize: fontSize.sm, color: resetCooldown > 0 ? colors.textMuted : colors.accent, fontWeight: fontWeight.semibold }}>
               {resetCooldown > 0 ? t.acc_resend_seconds.replace('{n}', String(resetCooldown)) : t.acc_forgot_password}
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => router.push('/(auth)/register')} style={{ marginTop: spacing[4] }}>
+          <TouchableOpacity onPress={() => router.push('/(auth)/register')} accessibilityRole="button" style={{ marginTop: spacing[2], minHeight: MIN_TOUCH, justifyContent: 'center' }}>
             <Text style={{ textAlign: 'center', fontSize: fontSize.sm, color: colors.textMuted }}>
               {t.acc_no_account}{' '}
-              <Text style={{ color: palette.accent, fontWeight: fontWeight.bold }}>{t.acc_register_link}</Text>
+              <Text style={{ color: colors.accent, fontWeight: fontWeight.bold }}>{t.acc_register_link}</Text>
             </Text>
           </TouchableOpacity>
         </GlassCard>
@@ -197,7 +198,7 @@ export default function LoginScreen() {
           <View style={{ marginTop: spacing[4] }}>
             <Button label={t.guest_continue} onPress={handleGuest} loading={guestLoading} variant="secondary" fullWidth />
             {guestError && (
-              <Text accessibilityRole="alert" style={{ marginTop: spacing[2], textAlign: 'center', fontSize: fontSize.sm, color: palette.danger }}>
+              <Text accessibilityRole="alert" style={{ marginTop: spacing[2], textAlign: 'center', fontSize: fontSize.sm, color: colors.danger }}>
                 {t.guest_start_failed}
               </Text>
             )}

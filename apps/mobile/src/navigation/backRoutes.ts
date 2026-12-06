@@ -28,6 +28,7 @@ export function backFallback(pathname: string): string {
   if (pathname.startsWith('/integrations/')) return '/(tabs)/settings/integrations'
   if (isUnder(pathname, '/exercise')) return '/(tabs)/workout'
   if (isUnder(pathname, '/task')) return '/(tabs)/tasks'
+  if (pathname === '/year') return '/(tabs)/profile'
   return '/(tabs)/today'
 }
 

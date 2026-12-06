@@ -5,10 +5,7 @@ import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { PRIVACY_URL, openLegalPage } from '@/src/lib/legal'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
-
-/** Dokunma alanı alt sınırı (DESIGN.md): metin bağlantıları da bu yükseklikte. */
-const MIN_TOUCH = 44
+import { fontSize, fontWeight, spacing, MIN_TOUCH } from '@/src/theme/tokens'
 
 interface MessageProps {
   error: string | null
@@ -21,7 +18,7 @@ function Messages({ error, info }: MessageProps) {
   return (
     <Text
       accessibilityLiveRegion="polite"
-      style={{ marginBottom: spacing[3], fontSize: fontSize.sm, color: error ? palette.danger : colors.textMuted }}
+      style={{ marginBottom: spacing[3], fontSize: fontSize.sm, color: error ? colors.danger : colors.textMuted }}
     >
       {error ?? info}
     </Text>
@@ -37,7 +34,7 @@ function LinkButton({ label, onPress, disabled }: { label: string; onPress: () =
       accessibilityRole="button"
       style={{ minHeight: MIN_TOUCH, justifyContent: 'center', alignItems: 'center' }}
     >
-      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: disabled ? colors.textSubtle : palette.accent }}>{label}</Text>
+      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: disabled ? colors.textSubtle : colors.accent }}>{label}</Text>
     </TouchableOpacity>
   )
 }
@@ -54,7 +51,7 @@ function PrivacyConsent() {
     >
       <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center' }}>
         {t.upgrade_consent_before}
-        <Text style={{ color: palette.accent, fontWeight: fontWeight.semibold, textDecorationLine: 'underline' }}>{t.upgrade_consent_link}</Text>
+        <Text style={{ color: colors.accent, fontWeight: fontWeight.semibold, textDecorationLine: 'underline' }}>{t.upgrade_consent_link}</Text>
         {t.upgrade_consent_after}
       </Text>
     </TouchableOpacity>

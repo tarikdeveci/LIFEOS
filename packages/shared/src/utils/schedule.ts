@@ -50,15 +50,16 @@ export function minutesToClock(minutes: number): string {
 }
 
 /**
- * Dakikayı kısa süre etiketine çevirir: 95 → '1s 35d' (tr) / '1h 35m' (en).
+ * Dakikayı kısa süre etiketine çevirir: 95 → '1 sa 35 dk' (tr) / '1h 35m' (en).
  * 60'ın altında sadece dakika gösterir.
  */
 export function formatDuration(minutes: number, lang: 'tr' | 'en' = 'tr'): string {
   const total = Math.max(0, Math.round(minutes))
   const h = Math.floor(total / 60)
   const m = total % 60
-  const hourUnit = lang === 'tr' ? 's' : 'h'
-  const minuteUnit = lang === 'tr' ? 'd' : 'm'
+  // Türkçede tek harf ('1s', '48d') saniye ve gün gibi okunur; kısaltma boşlukla yazılır.
+  const hourUnit = lang === 'tr' ? ' sa' : 'h'
+  const minuteUnit = lang === 'tr' ? ' dk' : 'm'
 
   if (h === 0) return `${m}${minuteUnit}`
   if (m === 0) return `${h}${hourUnit}`

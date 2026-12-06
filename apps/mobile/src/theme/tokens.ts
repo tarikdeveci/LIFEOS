@@ -1,4 +1,4 @@
-// Design tokens — Light & Dark, 2026 liquid glass language
+// Design tokens: acik ve koyu tema
 
 export const radius = {
   xs: 8,
@@ -41,6 +41,8 @@ export const fontSize = {
   '2xl': 24,
   '3xl': 28,
   '4xl': 34,
+  /** Tek büyük sayı (tanıtımdaki öncelik skoru); gövde metninde kullanılmaz. */
+  display: 56,
 }
 
 export const fontWeight = {
@@ -51,30 +53,94 @@ export const fontWeight = {
   extrabold: '800' as const,
 }
 
-// Accent & semantic colors (same for both modes)
-export const palette = {
-  accent:    '#6366F1',
-  accent2:   '#818CF8',
-  success:   '#10B981',
-  warning:   '#F59E0B',
-  danger:    '#EF4444',
-  info:      '#3B82F6',
+// Alan renkleri (2026-12-02 karari, B yonu): cerceve notr, renk veride. Her
+// sekmenin tek rengi var; o renk secili sekme ikonunda ve o alanin verisinde
+// (sayi, cubuk, isaret, cip). Birincil dugme murekkep rengi (`ink`), alan rengi
+// degil. Kirmizi sadece silme ve hata, sari sadece gecikme ve uyari; hicbir alan
+// bu ikisini kullanmaz. Renk tek basina bilgi tasimaz.
+//
+// Tonlar OKLCH'de o parlaklikta ulasilabilen doygunlugun ~%92'si; eski tonlar
+// soluk kaldigi icin ucuz duruyordu. Renkler temaya bagli: `useTheme()`.
+// Her metin ve zemin cifti 4.5 uzerinde olculdu (zemin, kart ve tint uzerinde).
+const DOMAIN_LIGHT = {
+  tasks:     '#5B57F4',
+  plan:      '#1B75A2',
+  nutrition: '#1B7E3E',
+  workout:   '#B54E18',
+}
+const DOMAIN_DARK: typeof DOMAIN_LIGHT = {
+  tasks:     '#A0ABF4',
+  plan:      '#5ABDF4',
+  nutrition: '#47CF71',
+  workout:   '#F5956B',
+}
 
-  // Block type colors
-  task:      '#6366F1',
-  routine:   '#10B981',
-  break:     '#94A3B8',
-  focus:     '#F59E0B',
-  meal:      '#EC4899',
-  workout:   '#EF4444',
+// Cip, rozet ve ikincil dugme zemini: DUZ renk. Eski yari saydam zemin
+// (`${renk}18`) beyazla dogrusal karisip tozlu pastel uretiyordu; bunlar ayni
+// tonun OKLCH'de acik (koyu temada koyu) ve doygun hali. Rengin metni bu zeminde
+// 4.5 uzerinde.
+const TINT_LIGHT = {
+  tasks:     '#F1F3FE',
+  plan:      '#E9F6FE',
+  nutrition: '#E4FBE7',
+  workout:   '#FEF0EB',
+  danger:    '#FEEFF0',
+  warning:   '#FEF1E2',
+  neutral:   '#EDEDF0',
+}
+const TINT_DARK: typeof TINT_LIGHT = {
+  tasks:     '#1B1E3E',
+  plan:      '#042536',
+  nutrition: '#062911',
+  workout:   '#381607',
+  danger:    '#391418',
+  warning:   '#2F1D03',
+  neutral:   '#26262C',
+}
 
-  // Task status
-  backlog:    '#94A3B8',
-  planned:    '#6366F1',
-  inProgress: '#F59E0B',
-  blocked:    '#EF4444',
-  done:       '#10B981',
-  deferred:   '#8B5CF6',
+export type Domain = keyof typeof DOMAIN_LIGHT
+
+/**
+ * Logodaki blok renkleri (ikon, konfeti). Arayuz tonlarindan canli; bilincli karar:
+ * bunlar metin tasimaz, kontrast kurali arayuz renkleri icin gecerli.
+ */
+export const logoBlocks = {
+  plan:      '#1BBEF4',
+  workout:   '#FD8B4B',
+  nutrition: '#1CCF6D',
+  tasks:     '#9BA5FD',
+} as const
+
+function semantic(d: typeof DOMAIN_LIGHT, tint: typeof TINT_LIGHT, n: { danger: string; warning: string; muted: string; soft: string; ink: string; onInk: string }) {
+  return {
+    domain: d,
+    /** Duz acik zemin: cip, rozet, ikincil dugme, cubuk izi. Anahtar alan veya anlam adi. */
+    tint,
+    /** Birincil dugme dolgusu ve ustundeki yazi (B yonu: alan rengi degil). */
+    ink:   n.ink,
+    onInk: n.onInk,
+    accent:  d.tasks,
+    success: d.nutrition,
+    info:    d.plan,
+    warning: n.warning,
+    danger:  n.danger,
+
+    // Zaman blogu: her blok kendi alaninin renginde, mola notr
+    task:    d.tasks,
+    focus:   d.tasks,
+    routine: d.plan,
+    meal:    d.nutrition,
+    workout: d.workout,
+    break:   n.muted,
+
+    // Gorev durumu: notr ve anlamsal; etiket her zaman yaninda
+    backlog:    n.muted,
+    planned:    n.soft,
+    inProgress: d.tasks,
+    blocked:    n.danger,
+    done:       d.nutrition,
+    deferred:   n.muted,
+  }
 }
 
 // Cam yuzeyin rengi TEK yerde tanimli. Kenar cizgisi ile dolgu ayri ayri
@@ -82,7 +148,7 @@ export const palette = {
 // bir kontur olusuyordu (olculen fark sag kenarda 14 birimdi). Ayni sabiti
 // paylasarak bu bir daha mumkun olmuyor.
 const GLASS_LIGHT = 'rgba(255,255,255,0.80)'
-const GLASS_DARK  = 'rgba(255,255,255,0.07)'
+const GLASS_DARK  = 'rgba(255,255,255,0.05)'
 
 // Android kart yuzeyi OPAK. Iki ayri sebep var:
 //
@@ -94,20 +160,16 @@ const GLASS_DARK  = 'rgba(255,255,255,0.07)'
 //
 // 2. Yari saydam yuzey, ALTINDAKI her seyi iceri sizdiriyor. Olculen sonuc:
 //    kartin icinde, kenardan sabit ~31dp iceride biten ve 255 uzerinden 5
-//    birim koyu duran bir bant olusuyordu. Bant kartin boyutundan ve
-//    ekrandaki yerinden bagimsiz cikti (975x1076 ve 975x1202 kartlarda
-//    paylar birebir ayni: 90/73/81/82 piksel), yani bir padding kutusu ya da
-//    view siniri degil. Yuzey opak olunca alttan sizma yapisal olarak
-//    imkansiz hale geliyor.
+//    birim koyu duran bir bant olusuyordu. Yuzey opak olunca alttan sizma
+//    yapisal olarak imkansiz hale geliyor.
 //
-// Degerler goz karari degil: bugun ekranda olculen dogru bolgenin (kart
-// ortasinin) tam rengi. Acik temada (253,254,254), koyuda (33,36,46).
-const GLASS_SOLID_LIGHT = '#FDFEFE'
-const GLASS_SOLID_DARK  = '#21242E'
+// Deger yuzey rengiyle ayni (bgSurface); metin kontrasti bu yuzeyde olculdu.
+const GLASS_SOLID_LIGHT = '#FFFFFF'
+const GLASS_SOLID_DARK  = '#1C1C21'
 
 export const light = {
   // Backgrounds
-  bg:         '#F1F3F9',
+  bg:         '#F3F3F5',
   bgSurface:  '#FFFFFF',
   bgElevated: '#FFFFFF',
 
@@ -120,45 +182,51 @@ export const light = {
   glassShimmer: 'rgba(255,255,255,0.50)',
 
   // Text
-  textPrimary:   '#0F172A',
-  textSecondary: '#334155',
-  textMuted:     '#64748B',
-  textSubtle:    '#94A3B8',
-  textInverse:   '#FFFFFF',
+  textPrimary:   '#17171C',
+  textSecondary: '#41414A',
+  textMuted:     '#66666F',
+  textSubtle:    '#8E8E97',
+  /** Renkli dolgunun (birincil dugme, secili cip, rozet) ustundeki yazi ve ikon. */
+  onFill:        '#FFFFFF',
 
   // Borders
-  border:        'rgba(15,23,42,0.08)',
-  borderStrong:  'rgba(15,23,42,0.16)',
+  border:        '#E2E2E7',
+  borderStrong:  'rgba(23,23,28,0.16)',
+  // Kas haritasi: veri olmayan kas, kas olmayan bolge, figur cevresi
+  bodyBase:      '#DCDCE2',
+  bodyNeutral:   '#EDEDF0',
+  bodyOutline:   '#C6C6CE',
 
   // Input
   inputBg:          'rgba(255,255,255,0.80)',
-  inputBorder:      'rgba(15,23,42,0.12)',
-  inputPlaceholder: '#94A3B8',
-  inputText:        '#0F172A',
+  inputBorder:      'rgba(23,23,28,0.12)',
+  inputPlaceholder: '#8E8E97',
+  inputText:        '#17171C',
 
   // Tab bar
   tabBg:     'rgba(255,255,255,0.75)',
   tabBorder: 'rgba(255,255,255,0.90)',
-  tabActive:  '#6366F1',
-  tabInactive:'#94A3B8',
+  tabInactive:'#66666F',
 
   // Shadow
-  shadowColor: '#1E293B',
-  shadowSoft:  { shadowColor: '#1E293B', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.10, shadowRadius: 24, elevation: 8 },
-  shadowCard:  { shadowColor: '#1E293B', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 },
+  shadowColor: '#17171C',
+  shadowSoft:  { shadowColor: '#17171C', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.10, shadowRadius: 24, elevation: 8 },
+  shadowCard:  { shadowColor: '#17171C', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 3 },
 
-  // Gradient (bg)
-  gradientColors: ['#E8ECFA', '#F1F3F9', '#EEF0FB'] as string[],
+  // Zemin duz; gradyan anlam tasimiyordu
+  gradientColors: ['#F3F3F5', '#F3F3F5'] as string[],
+
+  ...semantic(DOMAIN_LIGHT, TINT_LIGHT, { danger: '#D3224A', warning: '#966200', muted: '#66666F', soft: '#41414A', ink: '#17171C', onInk: '#FFFFFF' }),
 }
 
-export const dark = {
+export const dark: typeof light = {
   // Backgrounds
-  bg:         '#0A0E1A',
-  bgSurface:  '#111827',
-  bgElevated: '#1E2336',
+  bg:         '#111114',
+  bgSurface:  '#1C1C21',
+  bgElevated: '#24242A',
 
   // Glass surfaces
-  glass:        'rgba(30,35,54,0.70)',
+  glass:        'rgba(28,28,33,0.70)',
   glassFill:    GLASS_DARK,
   glassBorder:  GLASS_DARK,
   glassSolid:   GLASS_SOLID_DARK,
@@ -166,35 +234,52 @@ export const dark = {
   glassShimmer: 'rgba(255,255,255,0.08)',
 
   // Text
-  textPrimary:   '#F8FAFC',
-  textSecondary: '#CBD5E1',
-  textMuted:     '#94A3B8',
-  textSubtle:    '#64748B',
-  textInverse:   '#0F172A',
+  textPrimary:   '#F2F2F5',
+  textSecondary: '#C8C8D0',
+  textMuted:     '#9A9AA4',
+  textSubtle:    '#6E6E78',
+  onFill:        '#111114',
 
   // Borders
-  border:        'rgba(255,255,255,0.08)',
+  border:        '#2B2B32',
   borderStrong:  'rgba(255,255,255,0.16)',
+  bodyBase:      '#3A3A42',
+  bodyNeutral:   '#26262C',
+  bodyOutline:   '#4A4A53',
 
   // Input
   inputBg:          'rgba(255,255,255,0.06)',
   inputBorder:      'rgba(255,255,255,0.12)',
-  inputPlaceholder: '#64748B',
-  inputText:        '#F8FAFC',
+  inputPlaceholder: '#6E6E78',
+  inputText:        '#F2F2F5',
 
   // Tab bar
-  tabBg:     'rgba(15,20,35,0.85)',
+  tabBg:     'rgba(17,17,20,0.85)',
   tabBorder: 'rgba(255,255,255,0.10)',
-  tabActive:  '#818CF8',
-  tabInactive:'#64748B',
+  tabInactive:'#9A9AA4',
 
   // Shadow
   shadowColor: '#000000',
   shadowSoft:  { shadowColor: '#000000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.40, shadowRadius: 24, elevation: 8 },
   shadowCard:  { shadowColor: '#000000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.30, shadowRadius: 12, elevation: 3 },
 
-  // Gradient (bg)
-  gradientColors: ['#0A0E1A', '#0D1220', '#0A0E1A'] as string[],
+  gradientColors: ['#111114', '#111114'] as string[],
+
+  ...semantic(DOMAIN_DARK, TINT_DARK, { danger: '#F58F96', warning: '#E3A84A', muted: '#9A9AA4', soft: '#C8C8D0', ink: '#F2F2F5', onInk: '#111114' }),
 }
 
 export type ColorScheme = typeof light
+export type TintKey = keyof typeof TINT_LIGHT
+
+/**
+ * Bir rengin duz acik zemini. Alan, hata veya uyari rengiyse olculmus tint;
+ * degilse (notr veya disaridan gelen renk) eski yari saydam karisim.
+ */
+export function tintOf(colors: ColorScheme, color: string): string {
+  const c = color.toUpperCase()
+  for (const k of Object.keys(colors.domain) as Domain[]) if (colors.domain[k].toUpperCase() === c) return colors.tint[k]
+  if (colors.danger.toUpperCase() === c) return colors.tint.danger
+  if (colors.warning.toUpperCase() === c) return colors.tint.warning
+  if (colors.textMuted.toUpperCase() === c || colors.textSecondary.toUpperCase() === c) return colors.tint.neutral
+  return `${color}18`
+}

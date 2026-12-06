@@ -4,7 +4,7 @@ import { goalPeriodStart, todayDate, useGoalStore } from '@lifeos/shared'
 import { supabase } from '@/src/lib/supabase'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf } from '@/src/theme/tokens'
 
 interface Props {
   userId: string
@@ -31,12 +31,12 @@ export function TaskGoalPicker({ userId, goalId, onChange }: Props) {
   if (options.length === 0) return null
 
   const chip = (active: boolean) => ({
-    paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full, borderWidth: 1,
-    backgroundColor: active ? palette.accent : colors.glassInner,
-    borderColor: active ? palette.accent : colors.border,
+    paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radius.full, borderWidth: 1,
+    backgroundColor: active ? tintOf(colors, colors.accent) : colors.glassInner,
+    borderColor: active ? tintOf(colors, colors.accent) : colors.border,
   })
   const chipText = (active: boolean) => ({
-    fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: active ? '#fff' : colors.textMuted,
+    fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: active ? colors.accent : colors.textMuted,
   })
 
   return (

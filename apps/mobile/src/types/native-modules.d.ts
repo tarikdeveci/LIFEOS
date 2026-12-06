@@ -1,4 +1,4 @@
-// Opsiyonel native modüller — expo prebuild + EAS Build sonrası kurulur.
+// Opsiyonel native modüller, expo prebuild + EAS Build sonrası kurulur.
 // Bu tipler eksik modüllerden gelen TypeScript hatalarını önler.
 
 declare module 'react-native-purchases' {

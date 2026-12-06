@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { View, Text, TouchableOpacity, Alert } from 'react-native'
 import type { BlockType, CreateRoutineInput, DayPart, Routine, RoutineDayOverride, RoutineKind, Weekday } from '@lifeos/shared'
-import { findSimilarRoutine, todayDate, useRoutineStore } from '@lifeos/shared'
+import { clockToMinutes, findSimilarRoutine, minutesBetween, minutesToClock, todayDate, useRoutineStore } from '@lifeos/shared'
 import { BottomSheet } from '@/src/components/ui/BottomSheet'
 import { Input } from '@/src/components/ui/Input'
 import { TimeField } from '@/src/components/ui/PickerField'
@@ -15,7 +15,8 @@ import type { DayRows } from '@/src/planning/dayRows'
 import { DAY_PARTS, dayPartKey } from '@/src/planning/dayPart'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '@/src/theme/tokens'
+import { showError } from '@/src/components/ui/Notice'
 
 /** Ekranda Pazartesi başlangıçlı sıra. */
 export const WEEKDAY_ORDER: Weekday[] = [1, 2, 3, 4, 5, 6, 0]
@@ -164,7 +165,13 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
 
   // Form değişince eski doğrulama hatası kalkar; benzer rutin uyarısı ikinci Kaydet'e kadar durur.
   const patch = (p: Partial<FormState>) => {
-    setForm((f) => ({ ...f, ...p }))
+    setForm((f) => ({
+      ...f,
+      ...p,
+      ...(p.start && TIME_RE.test(p.start) && TIME_RE.test(f.start) && TIME_RE.test(f.end) && !('end' in p)
+        ? { end: minutesToClock((clockToMinutes(p.start) + minutesBetween(f.start, f.end)) % 1440) }
+        : {}),
+    }))
     setNotice((n) => (n && !n.warn ? null : n))
   }
   const names = t.routines_day_names.split(',')
@@ -203,19 +210,19 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
       {
         text: t.routines_delete, style: 'destructive', onPress: async () => {
           try { await onDelete(); onClose() }
-          catch { Alert.alert(t.routines_error) }
+          catch { showError(t.misc_routine_delete_error, { label: t.retry, onPress: () => void handleDelete() }) }
         },
       },
     ])
   }
 
   const chip = (active: boolean, disabled = false) => ({
-    paddingHorizontal: spacing[3], paddingVertical: 8, borderRadius: radius.md, borderWidth: 1,
-    backgroundColor: active ? palette.accent : colors.glassInner,
-    borderColor: active ? palette.accent : colors.border,
+    minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: 'center' as const, justifyContent: 'center' as const, paddingHorizontal: spacing[3], borderRadius: radius.md, borderWidth: 1,
+    backgroundColor: active ? tintOf(colors, colors.domain.plan) : colors.glassInner,
+    borderColor: active ? tintOf(colors, colors.domain.plan) : colors.border,
     opacity: disabled ? 0.4 : 1,
   })
-  const chipText = (active: boolean) => ({ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: active ? '#fff' : colors.textMuted })
+  const chipText = (active: boolean) => ({ fontSize: fontSize.sm, fontWeight: active ? fontWeight.bold : fontWeight.medium, color: active ? colors.domain.plan : colors.textMuted })
 
   const kinds: [RoutineKind, string][] = [
     ['block', t.routines_kind_block], ['task', t.routines_kind_task], ['habit', t.routines_kind_habit],
@@ -232,7 +239,7 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
             const locked = routine !== null && routine.kind !== k
             return (
               <TouchableOpacity key={k} disabled={locked} onPress={() => patch({ kind: k })} style={chip(form.kind === k, locked)}
-                accessibilityRole="radio" accessibilityState={{ checked: form.kind === k, disabled: locked }}>
+                accessibilityRole="radio" accessibilityState={{ selected: form.kind === k, checked: form.kind === k, disabled: locked }}>
                 <Text style={chipText(form.kind === k)}>{lbl}</Text>
               </TouchableOpacity>
             )
@@ -244,7 +251,7 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
             <View style={{ flexDirection: 'row', gap: spacing[2] }}>
               {(['daily', 'weekly'] as const).map((m) => (
                 <TouchableOpacity key={m} onPress={() => patch({ habitMode: m })} style={chip(form.habitMode === m)}
-                  accessibilityRole="radio" accessibilityState={{ checked: form.habitMode === m }}>
+                  accessibilityRole="radio" accessibilityState={{ selected: form.habitMode === m, checked: form.habitMode === m }}>
                   <Text style={chipText(form.habitMode === m)}>{m === 'daily' ? t.routines_habit_daily : t.routines_habit_weekly}</Text>
                 </TouchableOpacity>
               ))}
@@ -265,14 +272,14 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
                 const on = form.days.includes(d)
                 return (
                   <TouchableOpacity key={d} onPress={() => patch({ days: on ? form.days.filter((x) => x !== d) : [...form.days, d] })} style={chip(on)}
-                    accessibilityRole="checkbox" accessibilityLabel={longNames[d]} accessibilityState={{ checked: on }}>
+                    accessibilityRole="checkbox" accessibilityLabel={longNames[d]} accessibilityState={{ selected: on, checked: on }}>
                     <Text style={chipText(on)}>{names[d]}</Text>
                   </TouchableOpacity>
                 )
               })}
             </View>
             <TouchableOpacity onPress={() => patch({ biweekly: !form.biweekly })} style={[chip(form.biweekly), { alignSelf: 'flex-start' }]}
-              accessibilityRole="switch" accessibilityState={{ checked: form.biweekly }}>
+              accessibilityRole="switch" accessibilityState={{ selected: form.biweekly, checked: form.biweekly }}>
 
               <Text style={chipText(form.biweekly)}>{t.routines_biweekly}</Text>
             </TouchableOpacity>
@@ -282,7 +289,7 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
                   ? { dayPart: null, start: form.start || '09:00', end: form.end || '10:00' }
                   : { dayPart: 'morning' })}
                 accessibilityRole="switch"
-                accessibilityState={{ checked: floating }}
+                accessibilityState={{ selected: floating, checked: floating }}
                 style={[chip(floating), { alignSelf: 'flex-start' }]}
               >
                 <Text style={chipText(floating)}>{t.routines_day_part_toggle}</Text>
@@ -296,8 +303,8 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
                       key={p}
                       onPress={() => patch({ dayPart: p })}
                       accessibilityRole="radio"
-                      accessibilityState={{ checked: form.dayPart === p }}
-                      style={[chip(form.dayPart === p), { minHeight: MIN_TOUCH, justifyContent: 'center' }]}
+                      accessibilityState={{ selected: form.dayPart === p, checked: form.dayPart === p }}
+                      style={chip(form.dayPart === p)}
                     >
                       <Text style={chipText(form.dayPart === p)}>{t[dayPartKey(p)]}</Text>
                     </TouchableOpacity>
@@ -312,19 +319,19 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
               <TimeField label={t.routines_end} value={form.end} onChange={(v) => patch({ end: v })} defaultTime={form.start || '10:00'} onClear={form.kind === 'task' ? () => patch({ start: '', end: '' }) : undefined} containerStyle={{ flex: 1 }} />
             </View>
             )}
-            {form.kind === 'task' && <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{t.routines_time_optional}</Text>}
+            {form.kind === 'task' && <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.routines_time_optional}</Text>}
             {form.days.length > 1 && dayOverrides.status === 'ready' && (
               <TouchableOpacity
                 onPress={() => patch({ perDay: !form.perDay })}
                 accessibilityRole="switch"
-                accessibilityState={{ checked: form.perDay }}
+                accessibilityState={{ selected: form.perDay, checked: form.perDay }}
                 style={[chip(form.perDay), { alignSelf: 'flex-start' }]}
               >
                 <Text style={chipText(form.perDay)}>{t.routines_per_day}</Text>
               </TouchableOpacity>
             )}
             {dayOverrides.status === 'error' && (
-              <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{t.routines_per_day_load_error}</Text>
+              <Text accessibilityRole="alert" style={{ fontSize: fontSize.sm, color: colors.danger }}>{t.routines_per_day_load_error}</Text>
             )}
             {form.perDay && form.days.length > 1 && dayOverrides.status === 'ready' && (
               <RoutineDayOverridesEditor
@@ -338,7 +345,7 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
             <TouchableOpacity
               onPress={() => patch({ isProtected: !form.isProtected })}
               accessibilityRole="switch"
-              accessibilityState={{ checked: form.isProtected }}
+              accessibilityState={{ selected: form.isProtected, checked: form.isProtected }}
               style={[chip(form.isProtected), { alignSelf: 'flex-start' }]}
             >
               <Text style={chipText(form.isProtected)}>{t.routines_protected}</Text>
@@ -361,10 +368,10 @@ export function RoutineSheet({ userId, visible, routine, onClose, onSave, onDele
         )}
 
         {notice && (
-          <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: notice.warn ? palette.warning : palette.danger }}>{notice.text}</Text>
+          <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: notice.warn ? colors.warning : colors.danger }}>{notice.text}</Text>
         )}
-        <Button label={notice?.warn ? t.ux_routine_save_anyway : t.routines_save} onPress={() => void handleSave()} loading={saving} fullWidth style={{ marginTop: spacing[2] }} />
-        {routine && onDelete && <Button label={t.routines_delete} onPress={handleDelete} variant="danger" fullWidth />}
+        <Button tone="plan" label={notice?.warn ? t.ux_routine_save_anyway : t.routines_save} onPress={() => void handleSave()} loading={saving} fullWidth style={{ marginTop: spacing[2] }} />
+        {routine && onDelete && <Button tone="plan" label={t.routines_delete} onPress={handleDelete} variant="danger" fullWidth />}
       </View>
     </BottomSheet>
   )

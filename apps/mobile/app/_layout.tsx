@@ -19,6 +19,7 @@ import { SubscriptionProvider } from '@/src/contexts/SubscriptionContext'
 import { SwipeBack } from '@/src/navigation/SwipeBack'
 import { Celebration } from '@/src/components/Celebration'
 import { CoachOverlay } from '@/src/onboarding/coach'
+import { NoticeHost } from '@/src/components/ui/Notice'
 import '../global.css'
 
 WebBrowser.maybeCompleteAuthSession()
@@ -155,6 +156,7 @@ function AppNavigator() {
       </SwipeBack>
       <Celebration />
       <CoachOverlay />
+      <NoticeHost />
     </>
   )
 }

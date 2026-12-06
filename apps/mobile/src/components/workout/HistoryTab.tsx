@@ -7,7 +7,7 @@ import { Button } from '../ui/Button'
 import { GlassCard } from '../ui/GlassCard'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '../../theme/tokens'
 
 interface Props {
   history: Workout[]
@@ -17,17 +17,16 @@ interface Props {
   onRetry?: () => Promise<void>
 }
 
-const HISTORY_COLOR: Record<string, string> = {
-  completed: palette.success,
-  in_progress: palette.workout,
-  planned: palette.accent,
-  skipped: palette.warning,
-}
-
 /** Antrenman ekranının Geçmiş sekmesi: geçmiş antrenmanlar, tarih, süre ve durum rozetiyle. */
 export function HistoryTab({ history, loading = false, error = null, onRetry }: Props) {
   const { colors } = useTheme()
   const { t, lang } = useLang()
+  const HISTORY_COLOR: Record<string, string> = {
+    completed: colors.success,
+    in_progress: colors.workout,
+    planned: colors.workout,
+    skipped: colors.warning,
+  }
   const [retrying, setRetrying] = useState(false)
 
   async function handleRetry() {
@@ -47,7 +46,7 @@ export function HistoryTab({ history, loading = false, error = null, onRetry }: 
       <GlassCard padding={spacing[5]} noShadow>
         <View style={{ alignItems: 'center', gap: spacing[3] }}>
           <Text accessibilityRole="alert" style={{ fontSize: fontSize.base, color: colors.textPrimary, textAlign: 'center' }}>{t.wkf_history_error}</Text>
-          <Button label={t.wkf_retry} onPress={() => void handleRetry()} loading={retrying || loading} disabled={!onRetry} style={{ minHeight: MIN_TOUCH, alignSelf: 'center' }} />
+          <Button tone="workout" label={t.wkf_retry} onPress={() => void handleRetry()} loading={retrying || loading} disabled={!onRetry} style={{ minHeight: MIN_TOUCH, alignSelf: 'center' }} />
         </View>
       </GlassCard>
     )
@@ -56,7 +55,7 @@ export function HistoryTab({ history, loading = false, error = null, onRetry }: 
   if (loading || retrying) {
     return (
       <View accessible accessibilityRole="progressbar" accessibilityLabel={t.wkf_history_loading} accessibilityState={{ busy: true }} style={{ padding: spacing[8], alignItems: 'center', gap: spacing[3] }}>
-        <ActivityIndicator color={palette.workout} />
+        <ActivityIndicator color={colors.workout} />
         <Text style={{ fontSize: fontSize.base, color: colors.textSecondary }}>{t.wkf_history_loading}</Text>
       </View>
     )
@@ -68,7 +67,7 @@ export function HistoryTab({ history, loading = false, error = null, onRetry }: 
   if (history.length === 0) {
     return (
       <View style={{ paddingTop: spacing[8], alignItems: 'center', gap: spacing[3] }}>
-        <Ionicons name="time-outline" size={48} color={colors.textMuted} />
+        <Ionicons name="time-outline" size={48} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         <Text style={{ fontSize: fontSize.base, color: colors.textSecondary, textAlign: 'center' }}>{t.wkf_history_empty}</Text>
       </View>
     )
@@ -81,13 +80,13 @@ export function HistoryTab({ history, loading = false, error = null, onRetry }: 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{w.name?.trim() || t.wk_workout}</Text>
-              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 }}>
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>
                 {fromDateString(w.date).toLocaleDateString(lang === 'en' ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'short', weekday: 'short' })}
                 {w.duration_minutes ? ` · ${t.wk_min_n.replace('{n}', String(w.duration_minutes))}` : ''}
               </Text>
             </View>
-            <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.md, backgroundColor: `${HISTORY_COLOR[w.status] ?? palette.warning}18` }}>
-              <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: HISTORY_COLOR[w.status] ?? palette.warning }}>
+            <View style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[1], borderRadius: radius.md, backgroundColor: tintOf(colors, HISTORY_COLOR[w.status] ?? colors.warning) }}>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: HISTORY_COLOR[w.status] ?? colors.warning }}>
                 {historyLabel(w.status)}
               </Text>
             </View>
