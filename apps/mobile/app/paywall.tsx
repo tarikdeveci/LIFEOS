@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ActivityIndicator, Alert, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import * as WebBrowser from 'expo-web-browser'
 import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { Button } from '@/src/components/ui/Button'
+import { showError, showNotice } from '@/src/components/ui/Notice'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { useSubscriptionStatus } from '@/src/contexts/SubscriptionContext'
@@ -16,37 +17,41 @@ import { aiBenefitKey, shouldShowFreeLeft } from '@/src/ai/benefit'
 import { supabase } from '@/src/lib/supabase'
 import { track } from '@lifeos/shared/supabase'
 import { fetchProPlans, purchasePlan, restorePurchases, type ProPeriod, type ProPlan, type TrialOffer } from '@/src/utils/purchases'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH, hitSlopFor } from '@/src/theme/tokens'
 import { useGoBack } from '@/src/navigation/useGoBack'
+import { PRIVACY_URL, SALES_TERMS_URL } from '@/src/lib/legal'
+import type { Translations } from '@/src/i18n'
 
-// Apple'in standart EULA'si — ASC'de ozel bir sozlesme tanimli degil.
+// Apple'in standart EULA'si, ASC'de ozel bir sozlesme tanimli degil.
 const EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
-const PRIVACY_URL = 'https://lifeos.tr/gizlilik-kvkk'
-const TERMS_URL = 'https://lifeos.tr/mesafeli-satis-sozlesmesi'
 
-const BENEFITS: Array<{ icon: keyof typeof Ionicons.glyphMap; tr: string; en: string }> = [
-  { icon: 'restaurant-outline', tr: 'Öğün fotoğrafını ve metnini AI ile çöz', en: 'Parse meals from free text with AI' },
-  { icon: 'nutrition-outline', tr: 'Beslenme koçu: makro ve hedef önerileri', en: 'Nutrition coach: macro and goal advice' },
-  { icon: 'flash-outline', tr: 'WSJF ile AI destekli görev önceliklendirme', en: 'AI-assisted WSJF task prioritisation' },
-  { icon: 'calendar-outline', tr: 'Günlük planı AI ile oluştur ve düzenle', en: 'Build and adjust your daily plan with AI' },
-  { icon: 'barbell-outline', tr: 'Antrenman programı önerileri', en: 'Workout programme suggestions' },
+const BENEFITS: Array<{ icon: keyof typeof Ionicons.glyphMap; key: keyof Translations }> = [
+  { icon: 'restaurant-outline', key: 'acc_pw_benefit_1' },
+  { icon: 'nutrition-outline', key: 'acc_pw_benefit_2' },
+  { icon: 'flash-outline', key: 'acc_pw_benefit_3' },
+  { icon: 'calendar-outline', key: 'acc_pw_benefit_4' },
+  { icon: 'barbell-outline', key: 'acc_pw_benefit_5' },
 ]
 
 /** "7 gün" / "7 days": deneme süresi, düğmede ve açıklamada aynı ifade. */
-function trialDuration(trial: TrialOffer, tr: boolean): string {
+const TRIAL_UNIT_KEYS = {
+  day: ['acc_pw_day', 'acc_pw_days'],
+  month: ['acc_pw_month', 'acc_pw_months'],
+  year: ['acc_pw_year', 'acc_pw_years'],
+} as const satisfies Record<string, readonly [keyof Translations, keyof Translations]>
+
+function trialDuration(trial: TrialOffer, t: Translations): string {
   const { count, unit } = trial
-  if (tr) return `${count} ${unit === 'day' ? 'gün' : unit === 'month' ? 'ay' : 'yıl'}`
-  const word = unit === 'day' ? 'day' : unit === 'month' ? 'month' : 'year'
-  return `${count} ${word}${count === 1 ? '' : 's'}`
+  const [one, many] = TRIAL_UNIT_KEYS[unit === 'day' || unit === 'month' ? unit : 'year']
+  return t[count === 1 ? one : many].replace('{n}', String(count))
 }
 
 export default function PaywallScreen() {
-  const { colors, isDark } = useTheme()
-  const { lang, t } = useLang()
+  const { colors } = useTheme()
+  const { t } = useLang()
   const subscription = useSubscriptionStatus()
   const { userId, stage } = useAuth()
   const { requireAccount } = useRequireAccount()
-  const tr = lang === 'tr'
   const goBack = useGoBack()
   // Ekranı kim açtı: 'onboarding' (ilk açılış), 'free_limit' (ücretsiz AI
   // planlama hakkı bitti) ya da yok (profil, Pro kilidi).
@@ -65,7 +70,7 @@ export default function PaywallScreen() {
   const [plans, setPlans] = useState<ProPlan[] | null>(null)
   const [selected, setSelected] = useState<ProPeriod>('annual')
 
-  // Paywall gerçekten gösterildi — dönüşüm oranının paydası bu. Ekran
+  // Paywall gerçekten gösterildi, dönüşüm oranının paydası bu. Ekran
   // açılışında bir kez; ödeme tarafını RevenueCat ölçtüğü için buraya
   // yalnızca "gördü" bilgisi ve nereden açıldığı yazılıyor.
   useEffect(() => {
@@ -73,18 +78,23 @@ export default function PaywallScreen() {
   }, [source, userId, accountReady])
   const [busy, setBusy] = useState(false)
 
+  // Okuma hatası da "plan yok" ile aynı sonuçlanır: ekran tekrar dene düğmesini gösterir.
+  const loadPlans = useCallback(async (isActive: () => boolean = () => true) => {
+    setPlans(null)
+    const result = await fetchProPlans().catch(() => [])
+    if (!isActive()) return
+    setPlans(result)
+    if (result.length > 0 && !result.some((p) => p.period === 'annual')) setSelected(result[0]!.period)
+  }, [])
+
   useEffect(() => {
     if (!accountReady) return
     let active = true
-    void fetchProPlans().then((result) => {
-      if (!active) return
-      setPlans(result)
-      if (result.length > 0 && !result.some((p) => p.period === 'annual')) setSelected(result[0]!.period)
-    })
+    void loadPlans(() => active)
     return () => {
       active = false
     }
-  }, [accountReady])
+  }, [accountReady, loadPlans])
 
   const openLink = useCallback((url: string) => {
     void WebBrowser.openBrowserAsync(url)
@@ -102,22 +112,18 @@ export default function PaywallScreen() {
       await subscription.refresh()
       // Webhook `subscriptions` satırını yazana kadar bekle; edge function'lar
       // yalnızca o satıra bakıyor, yoksa AI özellikleri 402 döner.
-      // Yetişmese de satın alma geçerli — kullanıcıya başarı gösteririz.
+      // Yetişmese de satın alma geçerli, kullanıcıya başarı gösteririz.
       await subscription.waitForBackendSync()
       const trial = plan.trial
-      Alert.alert(
-        tr ? 'Teşekkürler' : 'Thank you',
-        trial
-          ? (tr
-              ? `Ücretsiz denemen başladı. ${trialDuration(trial, tr)} boyunca AI özellikleri açık.`
-              : `Your free trial has started. AI features are unlocked for ${trialDuration(trial, tr)}.`)
-          : (tr ? 'Pro üyeliğin aktif. AI özellikleri açıldı.' : 'Your Pro membership is active. AI features are unlocked.'),
-        [{ text: tr ? 'Devam' : 'Continue', onPress: goBack }],
-      )
+      showNotice({
+        message: trial ? t.acc_pw_trial_started.replace('{duration}', trialDuration(trial, t)) : t.acc_pw_pro_active,
+        tone: 'info',
+      })
+      goBack()
     } else if (outcome === 'error') {
-      Alert.alert(tr ? 'Satın alma tamamlanamadı' : 'Purchase failed', tr ? 'Lütfen tekrar dene.' : 'Please try again.')
+      showError(t.acc_pw_purchase_failed, { label: t.retry, onPress: () => void handlePurchase() })
     } else if (outcome === 'unavailable') {
-      Alert.alert(tr ? 'Kullanılamıyor' : 'Unavailable', tr ? 'Satın alma bu sürümde açık değil.' : 'Purchases are not available in this build.')
+      showError(t.acc_pw_unavailable)
     }
   }
 
@@ -130,15 +136,12 @@ export default function PaywallScreen() {
     if (outcome === 'restored') {
       await subscription.refresh()
       await subscription.waitForBackendSync()
-      Alert.alert(
-        tr ? 'Geri yüklendi' : 'Restored',
-        tr ? 'Pro üyeliğin geri yüklendi.' : 'Your Pro membership has been restored.',
-        [{ text: tr ? 'Devam' : 'Continue', onPress: goBack }],
-      )
+      showNotice({ message: t.acc_pw_restored, tone: 'info' })
+      goBack()
     } else if (outcome === 'nothing') {
-      Alert.alert(tr ? 'Kayıt bulunamadı' : 'Nothing to restore', tr ? 'Bu hesapta aktif bir Pro aboneliği bulunamadı.' : 'No active Pro subscription found for this account.')
+      showNotice({ message: t.acc_pw_restore_nothing, tone: 'info' })
     } else {
-      Alert.alert(tr ? 'Geri yükleme başarısız' : 'Restore failed', tr ? 'Lütfen tekrar dene.' : 'Please try again.')
+      showError(t.acc_pw_restore_failed, { label: t.retry, onPress: () => void handleRestore() })
     }
   }
 
@@ -156,57 +159,49 @@ export default function PaywallScreen() {
   }
 
   const perLabel = (period: ProPeriod) =>
-    period === 'monthly' ? (tr ? '/ ay' : '/ month') : (tr ? '/ yıl' : '/ year')
+    period === 'monthly' ? t.acc_pw_per_month : t.acc_pw_per_year
 
   const selectedPlan = plans?.find((p) => p.period === selected) ?? null
-  const trialText = selectedPlan?.trial ? trialDuration(selectedPlan.trial, tr) : null
+  const trialText = selectedPlan?.trial ? trialDuration(selectedPlan.trial, t) : null
 
   // Apple 3.1.2: denemeli teklifte deneme sonrası tutar ve ne zaman
   // ödeneceği satın alma düğmesinin hemen üstünde, açıkça yazmalı.
   const trialNotice = selectedPlan && trialText
-    ? (tr
-        ? `${trialText} ücretsiz, sonra ${selectedPlan.priceString} ${perLabel(selectedPlan.period)}. Deneme bitmeden en az 24 saat önce iptal edersen ücret alınmaz.`
-        : `${trialText} free, then ${selectedPlan.priceString} ${perLabel(selectedPlan.period)}. Cancel at least 24 hours before the trial ends and you won't be charged.`)
+    ? t.acc_pw_trial_notice.replace('{trial}', trialText).replace('{price}', selectedPlan.priceString).replace('{per}', perLabel(selectedPlan.period))
     : null
 
   const storeName = Platform.OS === 'ios' ? 'App Store' : 'Google Play'
-  const renewalNotice = trialText
-    ? (tr
-        ? `Ücretsiz deneme bittiğinde abonelik otomatik başlar ve ücret ${storeName} hesabına yansıtılır. Deneme ya da dönem bitmeden en az 24 saat önce iptal edilmezse aynı tutarla yenilenir. Aboneliğini ${storeName} hesap ayarlarından yönetebilir veya iptal edebilirsin.`
-        : `When the free trial ends, the subscription starts automatically and is charged to your ${storeName} account. It renews at the same price unless cancelled at least 24 hours before the trial or current period ends. You can manage or cancel it in your ${storeName} account settings.`)
-    : (tr
-        ? `Abonelik otomatik olarak yenilenir. Ödeme, satın alma onaylandığında ${storeName} hesabına yansıtılır. Mevcut dönem bitmeden en az 24 saat önce iptal edilmezse aynı tutarla yenilenir. Aboneliğini ${storeName} hesap ayarlarından yönetebilir veya iptal edebilirsin.`
-        : `Your subscription renews automatically. Payment is charged to your ${storeName} account when the purchase is confirmed. It renews at the same price unless cancelled at least 24 hours before the current period ends. You can manage or cancel it in your ${storeName} account settings.`)
+  const renewalNotice = (trialText ? t.acc_pw_renewal_trial : t.acc_pw_renewal_plain).replace(/\{store\}/g, storeName)
 
   return (
     <ScreenBackground>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: spacing[5], paddingTop: spacing[2] }}>
-        <TouchableOpacity onPress={goBack} hitSlop={12} accessibilityLabel={tr ? 'Kapat' : 'Close'}>
-          <Ionicons name="close" size={26} color={colors.textMuted} />
+        <TouchableOpacity onPress={goBack} hitSlop={hitSlopFor(26, 26)} accessibilityRole="button" accessibilityLabel={t.close}>
+          <Ionicons name="close" size={26} color={colors.textMuted} accessible={false} importantForAccessibility="no" />
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: spacing[5], paddingBottom: spacing[10] }} showsVerticalScrollIndicator={false}>
         <View style={{ alignItems: 'center', marginBottom: spacing[6] }}>
-          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: `${palette.accent}18`, borderWidth: 1.5, borderColor: `${palette.accent}35`, alignItems: 'center', justifyContent: 'center', marginBottom: spacing[4] }}>
-            <Ionicons name="sparkles" size={30} color={palette.accent} />
+          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: tintOf(colors, colors.accent), borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginBottom: spacing[4] }}>
+            <Ionicons name="sparkles" size={30} color={colors.accent} accessible={false} importantForAccessibility="no" />
           </View>
-          <Text style={{ fontSize: fontSize['3xl'], fontWeight: fontWeight.bold, color: colors.textPrimary, textAlign: 'center' }}>
+          <Text accessibilityRole="header" style={{ fontSize: fontSize['3xl'], fontWeight: fontWeight.bold, color: colors.textPrimary, textAlign: 'center' }}>
             LifeOS Pro
           </Text>
           <Text style={{ fontSize: fontSize.base, color: colors.textMuted, textAlign: 'center', marginTop: spacing[2] }}>
             {source && aiBenefitKey(source) !== 'ai_benefit_default'
               ? t[aiBenefitKey(source)]
-              : (tr ? 'AI destekli beslenme, planlama ve antrenman özelliklerinin tamamı' : 'Every AI-powered nutrition, planning and workout feature')}
+              : t.acc_pw_subtitle}
           </Text>
           {source !== 'free_limit' && shouldShowFreeLeft(subscription.isPro, freeLeftCount) && (
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent, textAlign: 'center', marginTop: spacing[3] }}>
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.accent, textAlign: 'center', marginTop: spacing[3] }}>
               {t.paywall_free_left.replace('{n}', String(freeLeftCount))}
             </Text>
           )}
           {source === 'free_limit' && (
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.accent, textAlign: 'center', marginTop: spacing[3] }}>
-              {tr ? '3 ücretsiz AI planlama hakkını kullandın.' : "You've used your 3 free AI planning requests."}
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.accent, textAlign: 'center', marginTop: spacing[3] }}>
+              {t.acc_pw_free_limit_used}
             </Text>
           )}
         </View>
@@ -217,9 +212,9 @@ export default function PaywallScreen() {
               key={benefit.icon}
               style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3], borderTopWidth: index === 0 ? 0 : 1, borderTopColor: colors.border }}
             >
-              <Ionicons name={benefit.icon} size={20} color={palette.accent} />
+              <Ionicons name={benefit.icon} size={20} color={colors.accent} accessible={false} importantForAccessibility="no" />
               <Text style={{ flex: 1, fontSize: fontSize.base, color: colors.textSecondary }}>
-                {tr ? benefit.tr : benefit.en}
+                {t[benefit.key]}
               </Text>
             </View>
           ))}
@@ -228,29 +223,30 @@ export default function PaywallScreen() {
         {subscription.isPro ? (
           <GlassCard style={{ marginBottom: spacing[5] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-              <Ionicons name="checkmark-circle" size={24} color={palette.success} />
+              <Ionicons name="checkmark-circle" size={24} color={colors.success} accessible={false} importantForAccessibility="no" />
               <Text style={{ flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
-                {tr ? 'Pro üyeliğin zaten aktif' : 'Your Pro membership is already active'}
+                {t.acc_pw_already_active}
               </Text>
             </View>
           </GlassCard>
         ) : plans === null ? (
           <View style={{ paddingVertical: spacing[8], alignItems: 'center' }}>
-            <ActivityIndicator color={palette.accent} />
+            <ActivityIndicator color={colors.accent} />
           </View>
         ) : plans.length === 0 ? (
           <GlassCard style={{ marginBottom: spacing[5] }}>
             <Text style={{ fontSize: fontSize.base, color: colors.textSecondary, textAlign: 'center' }}>
-              {tr ? 'Abonelik seçenekleri şu anda yüklenemedi. Lütfen daha sonra tekrar dene.' : 'Subscription options could not be loaded right now. Please try again later.'}
+              {t.acc_pw_plans_failed}
             </Text>
+            <Button label={t.retry} onPress={() => void loadPlans()} variant="ghost" style={{ alignSelf: 'center', marginTop: spacing[3] }} />
           </GlassCard>
         ) : (
           <View style={{ gap: spacing[3], marginBottom: spacing[5] }}>
             {plans.map((plan) => {
               const active = plan.period === selected
-              const title = plan.period === 'monthly' ? (tr ? 'Aylık' : 'Monthly') : (tr ? 'Yıllık' : 'Annual')
+              const title = plan.period === 'monthly' ? t.acc_pw_monthly : t.acc_pw_annual
               const per = perLabel(plan.period)
-              const planTrial = plan.trial ? trialDuration(plan.trial, tr) : null
+              const planTrial = plan.trial ? trialDuration(plan.trial, t) : null
 
               return (
                 <TouchableOpacity
@@ -266,30 +262,30 @@ export default function PaywallScreen() {
                     padding: spacing[4],
                     borderRadius: radius.xl,
                     borderWidth: 1.5,
-                    borderColor: active ? palette.accent : colors.border,
-                    backgroundColor: active ? `${palette.accent}12` : (isDark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.55)'),
+                    borderColor: active ? colors.accent : colors.border,
+                    backgroundColor: active ? tintOf(colors, colors.accent) : colors.glassInner,
                   }}
                 >
                   <Ionicons
                     name={active ? 'radio-button-on' : 'radio-button-off'}
                     size={22}
-                    color={active ? palette.accent : colors.textSubtle}
+                    color={active ? colors.accent : colors.textSubtle}
+                    accessible={false}
+                    importantForAccessibility="no"
                   />
                   <View style={{ flex: 1 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
                       <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{title}</Text>
                       {plan.period === 'annual' && savingPercent !== null && (
-                        <View style={{ paddingHorizontal: spacing[2], paddingVertical: 3, borderRadius: radius.full, backgroundColor: `${palette.success}18`, borderWidth: 1, borderColor: `${palette.success}35` }}>
-                          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: palette.success }}>
-                            %{savingPercent} {tr ? 'tasarruf' : 'off'}
+                        <View style={{ paddingHorizontal: spacing[2], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: tintOf(colors, colors.success), borderWidth: 1, borderColor: colors.border }}>
+                          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.success }}>
+                            {t.acc_pw_saving.replace('{n}', String(savingPercent))}
                           </Text>
                         </View>
                       )}
                     </View>
-                    <Text style={{ fontSize: fontSize.sm, color: planTrial ? palette.success : colors.textMuted, marginTop: 2 }}>
-                      {planTrial
-                        ? (tr ? `${planTrial} ücretsiz, sonra otomatik yenilenir` : `${planTrial} free, then auto-renews`)
-                        : (tr ? 'Otomatik yenilenir, istediğin zaman iptal et' : 'Auto-renews, cancel anytime')}
+                    <Text style={{ fontSize: fontSize.sm, color: planTrial ? colors.success : colors.textMuted, marginTop: spacing[1] }}>
+                      {planTrial ? t.acc_pw_trial_renews.replace('{trial}', planTrial) : t.acc_pw_renews}
                     </Text>
                   </View>
                   <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>
@@ -310,9 +306,7 @@ export default function PaywallScreen() {
 
         {!subscription.isPro && (
           <Button
-            label={trialText
-              ? (tr ? `${trialText} ücretsiz dene` : `Try ${trialText} free`)
-              : (tr ? 'Pro üyeliği başlat' : 'Start Pro membership')}
+            label={trialText ? t.acc_pw_try_free.replace('{trial}', trialText) : t.acc_pw_start_pro}
             onPress={() => void handlePurchase()}
             size="lg"
             fullWidth
@@ -328,19 +322,19 @@ export default function PaywallScreen() {
           <TouchableOpacity
             onPress={goBack}
             accessibilityRole="button"
-            style={{ alignItems: 'center', paddingVertical: spacing[2], marginBottom: spacing[3] }}
+            style={{ alignItems: 'center', justifyContent: 'center', minHeight: MIN_TOUCH, paddingVertical: spacing[2], marginBottom: spacing[3] }}
           >
             <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textMuted }}>
-              {tr ? 'Şimdilik ücretsiz devam et' : 'Continue for free'}
+              {t.acc_pw_continue_free}
             </Text>
-            <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, marginTop: 4, textAlign: 'center' }}>
-              {tr ? 'Planlayıcı ücretsiz; 3 AI planlama hakkı da bizden.' : 'The planner is free, plus 3 AI planning requests on us.'}
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1], textAlign: 'center' }}>
+              {t.acc_pw_continue_free_sub}
             </Text>
           </TouchableOpacity>
         )}
 
         <Button
-          label={tr ? 'Satın alımları geri yükle' : 'Restore purchases'}
+          label={t.acc_pw_restore}
           onPress={() => void handleRestore()}
           variant="ghost"
           fullWidth
@@ -348,24 +342,24 @@ export default function PaywallScreen() {
           style={{ marginBottom: spacing[5] }}
         />
 
-        <Text style={{ fontSize: fontSize.xs, lineHeight: 17, color: colors.textSubtle, textAlign: 'center', marginBottom: spacing[4] }}>
+        <Text style={{ fontSize: fontSize.sm, lineHeight: 20, color: colors.textMuted, textAlign: 'center', marginBottom: spacing[4] }}>
           {renewalNotice}
         </Text>
 
         <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: spacing[4] }}>
-          <TouchableOpacity onPress={() => openLink(EULA_URL)}>
-            <Text style={{ fontSize: fontSize.xs, color: palette.accent, textDecorationLine: 'underline' }}>
-              {tr ? 'Kullanım Koşulları' : 'Terms of Use'}
+          <TouchableOpacity onPress={() => openLink(EULA_URL)} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+            <Text style={{ fontSize: fontSize.sm, color: colors.accent, textDecorationLine: 'underline' }}>
+              {t.acc_pw_terms}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => openLink(PRIVACY_URL)}>
-            <Text style={{ fontSize: fontSize.xs, color: palette.accent, textDecorationLine: 'underline' }}>
-              {tr ? 'Gizlilik Politikası' : 'Privacy Policy'}
+          <TouchableOpacity onPress={() => openLink(PRIVACY_URL)} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+            <Text style={{ fontSize: fontSize.sm, color: colors.accent, textDecorationLine: 'underline' }}>
+              {t.acc_pw_privacy}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => openLink(TERMS_URL)}>
-            <Text style={{ fontSize: fontSize.xs, color: palette.accent, textDecorationLine: 'underline' }}>
-              {tr ? 'Satış Sözleşmesi' : 'Sales Agreement'}
+          <TouchableOpacity onPress={() => openLink(SALES_TERMS_URL)} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+            <Text style={{ fontSize: fontSize.sm, color: colors.accent, textDecorationLine: 'underline' }}>
+              {t.acc_pw_sales}
             </Text>
           </TouchableOpacity>
         </View>

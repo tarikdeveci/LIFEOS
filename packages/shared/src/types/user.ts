@@ -25,6 +25,7 @@ export const PLANNING_ABOUT_MAX = 2000
 
 export interface UserPreferences {
   theme: 'light' | 'dark' | 'system'
+  language?: 'en' | 'tr'          // arayüz dili; cihazlar arası taşınır
   morning_briefing_time: string // 'HH:MM'
   evening_summary_time: string  // 'HH:MM'
   daily_effort_limit: number    // WSJF efor toplamı limiti (default: 25)

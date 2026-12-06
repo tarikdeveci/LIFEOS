@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import type { MacroProgress as MacroProgressType } from '@lifeos/shared'
 import { useLang } from '@/lib/contexts/LangContext'
 
@@ -95,6 +96,49 @@ export function MacroDashboard({ calories, protein, carbs, fat, fiber }: MacroDa
         <div className="rounded-xl border border-border/60 bg-surface p-3">
           <MacroProgress label={t.nutr_fiber} emoji="🥦" unit="g" progress={fiber} />
         </div>
+      </div>
+    </div>
+  )
+}
+
+interface MacroNoTargetProps {
+  calories: number
+  protein: number
+  carbs: number
+  fat: number
+  fiber: number
+}
+
+/** Beslenme hedefi yokken: yalnız yenen miktarlar, uydurma hedef ve yüzde yok. */
+export function MacroNoTarget({ calories, protein, carbs, fat, fiber }: MacroNoTargetProps) {
+  const { t } = useLang()
+  const macros = [
+    { label: t.nutr_protein, emoji: '🥩', value: protein },
+    { label: t.nutr_carbs, emoji: '🌾', value: carbs },
+    { label: t.nutr_fat, emoji: '🥑', value: fat },
+    { label: t.nutr_fiber, emoji: '🥦', value: fiber },
+  ]
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-accent/5 to-accent/10 p-5">
+        <span className="text-sm font-medium text-primary">🔥 {t.nutr_calories}</span>
+        <div className="mt-3 flex items-end gap-2">
+          <span className="text-3xl font-bold text-primary">{Math.round(calories)}</span>
+          <span className="mb-1 text-sm text-muted">kcal</span>
+        </div>
+        <p className="mt-2 text-xs text-muted">{t.nutr_no_target}</p>
+        <Link href="/settings" className="mt-3 inline-block text-xs font-medium text-accent hover:underline">
+          {t.nutr_set_target} →
+        </Link>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {macros.map((m) => (
+          <div key={m.label} className="rounded-xl border border-border/60 bg-surface p-3">
+            <span className="flex items-center gap-1.5 text-xs text-muted">{m.emoji} {m.label}</span>
+            <p className="mt-1 text-sm font-semibold text-primary">{Math.round(m.value)}g</p>
+          </div>
+        ))}
       </div>
     </div>
   )

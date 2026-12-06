@@ -9,6 +9,7 @@ test('geçmiş yokken alt sayfa kendi üstüne döner', () => {
   assert.equal(backFallback('/profile'), '/(tabs)/today')
   assert.equal(backFallback('/exercise/12'), '/(tabs)/workout')
   assert.equal(backFallback('/task/12'), '/(tabs)/tasks')
+  assert.equal(backFallback('/year'), '/(tabs)/profile')
   assert.equal(backFallback('/integrations/google'), '/(tabs)/settings/integrations')
 })
 

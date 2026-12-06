@@ -21,7 +21,7 @@ export async function getAvailableCalendars(): Promise<Calendar.Calendar[]> {
 
 export interface FetchEventsResult {
   events: Calendar.Event[]
-  /** Sorgulanamayan takvim kimlikleri — bayatlamış olabilirler */
+  /** Sorgulanamayan takvim kimlikleri, bayatlamış olabilirler */
   failedCalendarIds: string[]
 }
 
@@ -32,7 +32,7 @@ export interface FetchEventsResult {
  * sessizce yutuluyordu. iOS'ta listedeki TEK bir geçersiz kimlik bile çağrının
  * tamamını fırlatıyor (Android tolere ediyor); kimlikler AsyncStorage'da kalıcı
  * saklandığı için takvim silindiğinde/değiştiğinde bayatlıyor ve senkron hiç
- * çalışmıyormuş gibi görünüyordu — üstelik hiçbir hata gösterilmeden.
+ * çalışmıyormuş gibi görünüyordu, üstelik hiçbir hata gösterilmeden.
  *
  * Artık her takvim ayrı sorgulanıyor: bozuk olan diğerlerini düşürmüyor,
  * hangilerinin başarısız olduğu da çağırana bildiriliyor.
@@ -70,8 +70,8 @@ export interface LocalCalendarEvent {
    * Etkinliğin YEREL takvim günü (YYYY-MM-DD).
    *
    * `startsAt` UTC ISO'dur; gün filtresini onun ilk 10 karakterine göre yapmak
-   * UTC+3'te 00:00–02:59 arası etkinlikleri bir önceki güne düşürüyordu.
-   * Gün eşleştirmesi daima bu alan üzerinden yapılmalı — nasıl hesaplandığı
+   * UTC+3'te 00:00-02:59 arası etkinlikleri bir önceki güne düşürüyordu.
+   * Gün eşleştirmesi daima bu alan üzerinden yapılmalı, nasıl hesaplandığı
    * için `mapToLifeOSEvent` içindeki tüm gün notuna bak.
    */
   localDate: string
@@ -95,11 +95,11 @@ export function mapToLifeOSEvent(event: Calendar.Event): LocalCalendarEvent {
   const isAllDay = event.allDay ?? false
   // Tüm gün etkinliğinin gününü platform belirler; ikisini aynı şekilde okumak
   // günü kaydırıyor:
-  //   iOS   — EKEvent, tüm gün etkinliğini YEREL gece yarısında tutar. UTC+3'te
+  //   iOS  , EKEvent, tüm gün etkinliğini YEREL gece yarısında tutar. UTC+3'te
   //           30 Ağustos etkinliği 29 Ağustos 21:00Z olur; ISO'nun gün kısmını
   //           almak etkinliği bir gün geriye çekiyordu (kullanıcı bugünün
   //           listesinde yarının etkinliklerini görüyordu).
-  //   Android — takvim sağlayıcısı tüm gün etkinliklerini UTC gece yarısında
+  //   Android, takvim sağlayıcısı tüm gün etkinliklerini UTC gece yarısında
   //           tutar; yerele çevirmek negatif ofsetli saat dilimlerinde günü
   //           geriye kaydırır. Orada ISO'nun gün kısmı doğrudur.
   // Saatli etkinliklerde iki platform da aynı: yerel gün doğru gündür.
@@ -132,7 +132,7 @@ export function mapToLifeOSEvent(event: Calendar.Event): LocalCalendarEvent {
  *
  * `getDefaultCalendarAsync()` tek başına yetmiyor: iOS'ta varsayılan takvim
  * abonelik takvimi (tatiller, maç fikstürü) olabiliyor ve bunlara etkinlik
- * yazılamıyor — `createEventAsync` orada sessizce değil, fırlatarak patlıyor.
+ * yazılamıyor, `createEventAsync` orada sessizce değil, fırlatarak patlıyor.
  * Bu yüzden önce `allowsModifications` süzgecinden geçiriyoruz.
  */
 export async function findWritableCalendarId(): Promise<string | null> {
@@ -145,7 +145,7 @@ export async function findWritableCalendarId(): Promise<string | null> {
       const fallback = await Calendar.getDefaultCalendarAsync()
       if (fallback && writable.some((c) => c.id === fallback.id)) return fallback.id
     } catch {
-      // Varsayılan alınamadı — aşağıdaki seçim yine de çalışır.
+      // Varsayılan alınamadı, aşağıdaki seçim yine de çalışır.
     }
   }
 
@@ -197,7 +197,7 @@ export async function createRecurringEvent(
   })
 }
 
-// Android'de Calendar API'si iOS'tan farklı davranır — bu helper fark'ı normalize eder
+// Android'de Calendar API'si iOS'tan farklı davranır, bu helper fark'ı normalize eder
 export function isCalendarSupported(): boolean {
   return Platform.OS === 'ios' || Platform.OS === 'android'
 }

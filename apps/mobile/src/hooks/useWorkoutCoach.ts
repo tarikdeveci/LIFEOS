@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Alert } from 'react-native'
 import { useWorkoutStore } from '@lifeos/shared'
 import type { AiProgramPlan, WorkoutProgram } from '@lifeos/shared'
 import { supabase } from '@/src/lib/supabase'
 import { aiErrorMessage, callAiSuggest } from '@/src/lib/ai'
 import type { AiChatMessage } from '@/src/components/ai/AiChatSheet'
 import { useLang } from '@/src/contexts/LangContext'
+import { showError } from '@/src/components/ui/Notice'
 
 /** ai-suggest'in antrenman koçundan dönen program önerisi. */
 interface CoachProgramExercise { exercise_name: string; sets: number; reps: number; rest_seconds: number; notes: string | null }
@@ -105,7 +105,7 @@ export function useWorkoutCoach({ userId, requirePro, onProgramSaved }: Options)
               label: t.coach_save_program.replace('{n}', String(plan.days.length)),
               icon: 'bookmark-outline' as const,
               doneLabel: t.coach_saved,
-              onPress: async () => {
+              onPress: async function saveProgram() {
                 try {
                   const saved = await createProgramFromPlan(supabase, userId, plan)
                   // Kaydın hemen ardından planlayıcı açılıyor, varsayılanlar dolu:
@@ -114,7 +114,7 @@ export function useWorkoutCoach({ userId, requirePro, onProgramSaved }: Options)
                   setShowCoach(false)
                   onProgramSaved(full)
                 } catch {
-                  Alert.alert(t.error, t.coach_save_error)
+                  showError(t.coach_save_error, { label: t.retry, onPress: () => { void saveProgram().catch(() => {}) } })
                   throw new Error('save failed')
                 }
               },

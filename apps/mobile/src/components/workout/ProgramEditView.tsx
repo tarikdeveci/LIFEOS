@@ -4,7 +4,7 @@ import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '../../theme/tokens'
 import type { ProgramEditor } from '../../hooks/useProgramEditor'
 import { exerciseName } from './labels'
 
@@ -31,8 +31,8 @@ export function ProgramEditView({ editor }: Props) {
             maxLength={40}
           />
         ))}
-        {editor.error && <Text style={{ fontSize: fontSize.sm, color: palette.danger }}>{editor.error}</Text>}
-        <Button label={t.ux_wk_save} onPress={() => void editor.saveNames()} loading={editor.saving} fullWidth />
+        {editor.error && <Text style={{ fontSize: fontSize.sm, color: colors.danger }}>{editor.error}</Text>}
+        <Button tone="workout" label={t.ux_wk_save} onPress={() => void editor.saveNames()} loading={editor.saving} fullWidth />
       </View>
     )
   }
@@ -48,7 +48,7 @@ export function ProgramEditView({ editor }: Props) {
       accessibilityState={{ disabled }}
       style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border, opacity: disabled ? 0.4 : 1 }}
     >
-      <Ionicons name={icon} size={18} color={colors.textPrimary} />
+      <Ionicons name={icon} size={18} color={colors.textPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
     </TouchableOpacity>
   )
 
@@ -71,8 +71,8 @@ export function ProgramEditView({ editor }: Props) {
           {stepButton('arrow-down', t.ux_wk_move_down, position >= total, position + 1)}
         </View>
       )}
-      {editor.error && <Text style={{ fontSize: fontSize.sm, color: palette.danger }}>{editor.error}</Text>}
-      <Button label={t.ux_wk_save} onPress={() => void editor.saveExercise()} loading={editor.saving} fullWidth />
+      {editor.error && <Text style={{ fontSize: fontSize.sm, color: colors.danger }}>{editor.error}</Text>}
+      <Button tone="workout" label={t.ux_wk_save} onPress={() => void editor.saveExercise()} loading={editor.saving} fullWidth />
     </View>
   )
 }

@@ -8,6 +8,7 @@ export const AI_BENEFIT_KEYS = {
   nutrition_chat: 'ai_benefit_nutrition_chat',
   workout_coach: 'ai_benefit_workout_coach',
   task_priority: 'ai_benefit_task_priority',
+  year_review: 'ai_benefit_year_review',
 } as const
 
 export type AiBenefitKey = (typeof AI_BENEFIT_KEYS)[keyof typeof AI_BENEFIT_KEYS] | 'ai_benefit_default'

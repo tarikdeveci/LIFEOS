@@ -12,7 +12,7 @@ import { persistWidgetSnapshot } from '../widgets/storage'
 /**
  * Store'lardaki değişimi widget snapshot'ına yansıtır.
  *
- * Tabs layout'ta bir kez mount edilir — tab değiştirse de kalır. Store
+ * Tabs layout'ta bir kez mount edilir, tab değiştirse de kalır. Store
  * değişimlerinde ve dakika başında (aktif blok ilerlemesi için) yeniden yazar.
  * Yazma ucuz değil (native köprü), bu yüzden içerik gerçekten değişmediyse
  * atlanır.

@@ -19,6 +19,7 @@ import { SubscriptionProvider } from '@/src/contexts/SubscriptionContext'
 import { SwipeBack } from '@/src/navigation/SwipeBack'
 import { Celebration } from '@/src/components/Celebration'
 import { CoachOverlay } from '@/src/onboarding/coach'
+import { NoticeHost } from '@/src/components/ui/Notice'
 import '../global.css'
 
 WebBrowser.maybeCompleteAuthSession()
@@ -93,11 +94,12 @@ function AppNavigator() {
     if (userId) void markHadSession()
   }, [userId])
 
-  // Misafir ilk açılışta izin penceresi çıkarmaz; izin anlamlı bir anda istenir (ilk kaydedilen blok, bildirim ayarları).
+  // Açılışta izin penceresi çıkmaz (misafir ya da hesaplı); izin zaten verildiyse token tazelenir.
+  // İzin anlamlı bir anda istenir: ilk görev, öğün, blok veya antrenman (firstActionPrompt), bildirim ayarları.
   useEffect(() => {
     if (!userId) return
-    void registerForPushNotificationsAsync({ prompt: !isAnonymous })
-  }, [userId, isAnonymous])
+    void registerForPushNotificationsAsync({ prompt: false })
+  }, [userId])
 
   useEffect(() => {
     if (!initialized) return
@@ -153,6 +155,7 @@ function AppNavigator() {
       </SwipeBack>
       <Celebration />
       <CoachOverlay />
+      <NoticeHost />
     </>
   )
 }

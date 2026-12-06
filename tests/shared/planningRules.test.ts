@@ -88,15 +88,26 @@ test('girdiyi değiştirmez', () => {
 })
 
 // Profil sorgusu: preferences satırını tutan ve yazmaları kaydeden sahte istemci.
+// Varsayılan: 087 canlıda değil (rpc PGRST202), eski okuma-birleştirme-yazma yolu koşar.
 interface ProfileFake {
   client: SupabaseClient
   updates: Array<{ preferences: Record<string, unknown> }>
+  rpcs: Array<{ name: string; args: Record<string, unknown> }>
 }
 
-function profileClient(preferences: unknown, options: { row?: boolean; updateError?: boolean } = {}): ProfileFake {
+function profileClient(
+  preferences: unknown,
+  options: { row?: boolean; updateError?: boolean; rpc?: 'missing' | 'ok' } = {},
+): ProfileFake {
   const updates: ProfileFake['updates'] = []
+  const rpcs: ProfileFake['rpcs'] = []
   const hasRow = options.row ?? true
   const client = {
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      rpcs.push({ name, args })
+      if (options.rpc === 'ok') return { data: { ...(preferences as object), ...(args['p_patch'] as object) }, error: null }
+      return { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } }
+    },
     from: (table: string) => {
       assert.equal(table, 'user_profiles')
       return {
@@ -114,8 +125,18 @@ function profileClient(preferences: unknown, options: { row?: boolean; updateErr
       }
     },
   }
-  return { client: client as unknown as SupabaseClient, updates }
+  return { client: client as unknown as SupabaseClient, updates, rpcs }
 }
+
+test('updatePlanningRules: 087 varsa yalnız planning anahtarını tam nesne olarak rpc ile yazar', async () => {
+  const { client, updates, rpcs } = profileClient({ theme: 'dark', planning: { about: 'eski' } }, { rpc: 'ok' })
+
+  const result = await updatePlanningRules(client, 'u', { max_deep_tasks: 2 })
+
+  assert.equal(updates.length, 0)
+  assert.deepEqual(rpcs, [{ name: 'patch_user_preferences', args: { p_user_id: 'u', p_patch: { planning: result } } }])
+  assert.deepEqual(result, { max_deep_tasks: 2, rollover: 'carry', buffer_minutes: 15, about: 'eski' })
+})
 
 test('updatePlanningRules: diğer tercih anahtarlarını ezmez, yalnızca patch alanlarını değiştirir', async () => {
   const prefs = { theme: 'dark', email_morning_enabled: true, planning: { rollover: 'backlog', about: 'eski' } }

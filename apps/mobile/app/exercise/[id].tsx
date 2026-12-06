@@ -15,7 +15,7 @@ import { Button } from '@/src/components/ui/Button'
 import { categoryLabel, exerciseName, missingLabel, muscleGroupName } from '@/src/components/workout/labels'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '@/src/theme/tokens'
 
 // Görseli olmayan hareketlerde (yüzme, yoga, dans) fotoğraf yerine kategori ikonu.
 const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -44,7 +44,7 @@ export default function ExerciseDetailScreen() {
 
   const exercise = exercises.find((e) => e.id === id)
   const groupName = (g: { name: string; name_en: string } | null | undefined) => muscleGroupName(g, lang)
-  const sectionTitle = { fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: colors.textSubtle, textTransform: 'uppercase', letterSpacing: 1, marginBottom: spacing[2] } as const
+  const sectionTitle = { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted, marginBottom: spacing[2] } as const
   const bodyText = { fontSize: fontSize.base, color: colors.textPrimary } as const
 
   if (!exercise) {
@@ -56,14 +56,14 @@ export default function ExerciseDetailScreen() {
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing[3], padding: spacing[5] }}>
           {loadFailed ? (
             <>
-              <Text style={{ color: colors.textSubtle, textAlign: 'center' }}>{t.wk_err_load_library}</Text>
-              <TouchableOpacity onPress={() => void fetchLibrary(supabase, { force: true })} accessibilityRole="button" hitSlop={8}>
-                <Text style={{ color: palette.accent, fontWeight: fontWeight.medium }}>{t.retry}</Text>
+              <Text accessibilityRole="alert" style={{ fontSize: fontSize.base, color: colors.danger, textAlign: 'center' }}>{t.wk_err_load_library}</Text>
+              <TouchableOpacity onPress={() => void fetchLibrary(supabase, { force: true })} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+                <Text style={{ fontSize: fontSize.base, color: colors.accent, fontWeight: fontWeight.medium }}>{t.retry}</Text>
               </TouchableOpacity>
             </>
           ) : libraryLoading || exercises.length === 0
-            ? <ActivityIndicator color={palette.accent} />
-            : <Text style={{ color: colors.textSubtle }}>{t.wk_detail_not_found}</Text>}
+            ? <ActivityIndicator color={colors.accent} />
+            : <Text style={{ fontSize: fontSize.base, color: colors.textMuted }}>{t.wk_detail_not_found}</Text>}
         </View>
       </ScreenBackground>
     )
@@ -81,14 +81,14 @@ export default function ExerciseDetailScreen() {
   return (
     <ScreenBackground edges={['top']}>
       <ScreenHeader title="" back onBack={goBack} />
-      <ScrollView contentContainerStyle={{ paddingHorizontal: spacing[5], paddingTop: spacing[3], paddingBottom: 60, gap: spacing[4] }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: spacing[5], paddingTop: spacing[3], paddingBottom: spacing[12], gap: spacing[4] }} showsVerticalScrollIndicator={false}>
         <ExerciseImage
           uri={exercise.image_url}
           startUri={exercise.image_start_url}
           style={{ width: '100%', aspectRatio: exercise.image_start_url ? 2 : 3 / 2, borderRadius: radius.lg }}
           fallback={(
-            <View style={{ height: 120, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: `${palette.accent}10`, borderWidth: 1, borderColor: `${palette.accent}20` }}>
-              <Ionicons name={CATEGORY_ICONS[exercise.category] ?? 'fitness-outline'} size={48} color={palette.accent} />
+            <View style={{ height: 120, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: tintOf(colors, colors.accent), borderWidth: 1, borderColor: colors.border }}>
+              <Ionicons name={CATEGORY_ICONS[exercise.category] ?? 'fitness-outline'} size={48} color={colors.accent} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             </View>
           )}
         />
@@ -97,7 +97,7 @@ export default function ExerciseDetailScreen() {
           <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: colors.textPrimary }}>
             {exerciseName(exercise, lang, t)}
           </Text>
-          <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: 4 }}>
+          <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>
             {groupName(exercise.muscle_group)} · {categoryLabel(exercise.category, t)}
             {exercise.is_bodyweight ? ` · ${t.wk_bodyweight}` : ''}
           </Text>
@@ -119,7 +119,7 @@ export default function ExerciseDetailScreen() {
                 : exercise.equipment.map((key) => equipmentLabel(key, lang)).join(', ')}
             </Text>
             {missing && (
-              <Text style={{ fontSize: fontSize.sm, color: palette.warning, marginTop: spacing[2] }}>{missing}</Text>
+              <Text style={{ fontSize: fontSize.sm, color: colors.warning, marginTop: spacing[2] }}>{missing}</Text>
             )}
           </GlassCard>
         )}

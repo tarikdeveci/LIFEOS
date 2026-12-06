@@ -1,11 +1,12 @@
-import { useLang } from '../contexts/LangContext'
 import { useCallback, useEffect, useState } from 'react'
 import { Alert } from 'react-native'
 import { todayDate } from '@lifeos/shared'
 import type { TdeeProposal } from '@lifeos/shared'
-import { applyTdeeProposal, deleteWeightLog, loadAdaptiveTdee, patchProfilePreferences, upsertWeightLog } from '@lifeos/shared/supabase'
+import { applyTdeeProposal, deleteWeightLog, loadAdaptiveTdee, syncProfileWeightToLatest, upsertWeightLog } from '@lifeos/shared/supabase'
 import type { AdaptiveTdeeData } from '@lifeos/shared/supabase'
+import { useLang } from '../contexts/LangContext'
 import { supabase } from '../lib/supabase'
+import { showError } from '../components/ui/Notice'
 
 export type WeightLoadState =
   | { status: 'loading' }
@@ -39,19 +40,47 @@ export function useWeightTracking(userId: string, onDataChanged: () => void) {
     void load()
   }, [load])
 
-  /** Bugünün tartısını yazar, profildeki kiloyu da aynı değere çeker; aynı gün tekrar kaydedilirse üzerine yazar. */
+  /** Bugünün tartısını yazar, profildeki kilo kopyasını son tartıya çeker; aynı gün tekrar kaydedilirse üzerine yazar. */
   async function saveWeight(kg: number): Promise<boolean> {
     setBusy('save')
     try {
       const weightKg = Math.round(kg * 10) / 10
       await upsertWeightLog(supabase, userId, { date: todayDate(), weight_kg: weightKg, source: 'manual' })
-      await patchProfilePreferences(supabase, userId, { body_weight_kg: weightKg })
+      await syncProfileWeightToLatest(supabase, userId)
       await load()
       onDataChanged()
       return true
-    } catch (err) {
-      Alert.alert(t.nut_err_add_food_title, messageOf(err, t.nut_err_save_kg))
+    } catch {
+      showError(t.nut_err_save_kg, { label: t.retry, onPress: () => void saveWeight(kg) })
       return false
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function doRemove(date: string) {
+    setBusy('delete')
+    try {
+      await deleteWeightLog(supabase, userId, date)
+      // Silinen tartı profilde ve beslenme hedefinde kalmasın.
+      await syncProfileWeightToLatest(supabase, userId)
+      await load()
+      onDataChanged()
+    } catch {
+      showError(t.nut_adaptive_del_err_msg, { label: t.retry, onPress: () => void doRemove(date) })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function doApply(proposal: TdeeProposal) {
+    setBusy('apply')
+    try {
+      await applyTdeeProposal(supabase, userId, proposal)
+      onDataChanged()
+      await load()
+    } catch {
+      showError(t.nut_adaptive_upd_err_msg, { label: t.retry, onPress: () => void doApply(proposal) })
     } finally {
       setBusy(null)
     }
@@ -60,23 +89,7 @@ export function useWeightTracking(userId: string, onDataChanged: () => void) {
   function removeWeight(date: string, label: string) {
     Alert.alert(t.nut_adaptive_del_title, t.nut_adaptive_del_msg.replace('{date}', label), [
       { text: t.nut_give_up, style: 'cancel' },
-      {
-        text: t.nut_delete,
-        style: 'destructive',
-        onPress: () => {
-          void (async () => {
-            setBusy('delete')
-            try {
-              await deleteWeightLog(supabase, userId, date)
-              await load()
-            } catch (err) {
-              Alert.alert(t.nut_err_add_food_title, messageOf(err, t.nut_adaptive_del_err_msg))
-            } finally {
-              setBusy(null)
-            }
-          })()
-        },
-      },
+      { text: t.nut_delete, style: 'destructive', onPress: () => void doRemove(date) },
     ])
   }
 
@@ -86,23 +99,7 @@ export function useWeightTracking(userId: string, onDataChanged: () => void) {
       t.nut_adaptive_upd_msg.replace('{kcal}', String(proposal.calories)).replace('{p}', String(proposal.protein_g)).replace('{c}', String(proposal.carbs_g)).replace('{f}', String(proposal.fat_g)),
       [
         { text: t.nut_give_up, style: 'cancel' },
-        {
-          text: t.nut_update,
-          onPress: () => {
-            void (async () => {
-              setBusy('apply')
-              try {
-                await applyTdeeProposal(supabase, userId, proposal)
-                onDataChanged()
-                await load()
-              } catch (err) {
-                Alert.alert(t.nut_err_add_food_title, messageOf(err, t.nut_adaptive_upd_err_msg))
-              } finally {
-                setBusy(null)
-              }
-            })()
-          },
-        },
+        { text: t.nut_update, onPress: () => void doApply(proposal) },
       ],
     )
   }

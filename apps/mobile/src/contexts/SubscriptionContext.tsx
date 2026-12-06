@@ -17,7 +17,7 @@ export interface SubscriptionState {
    * Mağaza satın alması sonrası `subscriptions` satırının yazılmasını bekler.
    *
    * isPro artık "Supabase satırı VEYA RevenueCat hakkı" olduğu için satın alan
-   * kullanıcı anında Pro görünüyor — ama edge function'lar (parse-meal,
+   * kullanıcı anında Pro görünüyor, ama edge function'lar (parse-meal,
    * ai-suggest) yalnızca satıra bakıyor. Satır RevenueCat webhook'u ile
    * yazılıyor ve birkaç saniye gecikebiliyor; bu arada AI özellikleri 402
    * döner. Satır gelene kadar kısa süre bekleyip bu yarışı kapatıyoruz.
@@ -42,7 +42,7 @@ const SubscriptionContext = createContext<SubscriptionState>({
   waitForBackendSync: async () => false,
 })
 
-/** Provider'in ic durumu — aksiyonlar haric, yalnizca veri alanlari */
+/** Provider'in ic durumu, aksiyonlar haric, yalnizca veri alanlari */
 type SubscriptionData = Omit<SubscriptionState, 'refresh' | 'waitForBackendSync' | 'canPurchase'>
 
 function stateFromRow(row: Record<string, unknown> | null | undefined): SubscriptionData {

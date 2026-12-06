@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { shiftIsoDate, todayDate } from '../utils/date'
 import { profileFromPreferences } from '../utils/adaptiveTdee'
+import { patchProfilePreferences } from './profile'
 import {
   DEFAULT_HEALTH_SETTINGS,
   type HealthDaily,
@@ -149,29 +150,6 @@ export async function updateHealthSettings(
 // Kilo geçmişi: adaptif kalori hedefinin girdisi (bkz. utils/adaptiveTdee.ts)
 // -------------------------------------------------------
 
-/**
- * Profil tercihlerinin yalnız verilen anahtarlarını değiştirir. preferences tek JSONB
- * olduğu için tamamını yazmak planlama ve tema gibi diğer ayarları siler.
- */
-export async function patchProfilePreferences(
-  supabase: Supabase,
-  userId: string,
-  patch: Record<string, unknown>,
-): Promise<void> {
-  const { data, error: readError } = await supabase
-    .from('user_profiles')
-    .select('preferences')
-    .eq('id', userId)
-    .maybeSingle()
-  if (readError) throw readError
-
-  const current = (data as { preferences: Record<string, unknown> | null } | null)?.preferences ?? {}
-  const { error } = await supabase
-    .from('user_profiles')
-    .upsert({ id: userId, preferences: { ...current, ...patch } }, { onConflict: 'id' })
-  if (error) throw error
-}
-
 /** weight_logs.weight_kg CHECK aralığı (049). */
 export const WEIGHT_LOG_MIN_KG = 20
 export const WEIGHT_LOG_MAX_KG = 400
@@ -216,6 +194,32 @@ export async function upsertWeightLog(
     )
 
   if (error) throw error
+}
+
+/** En son tartı (tarih sınırı yok); hiç kayıt yoksa null. Ekranda gösterilen "güncel kilo" budur. */
+export async function getLatestWeightKg(supabase: Supabase, userId: string): Promise<number | null> {
+  const { data, error } = await supabase
+    .from('weight_logs')
+    .select('weight_kg')
+    .eq('user_id', userId)
+    .order('date', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (error) throw error
+  const kg = (data as { weight_kg: number | string } | null)?.weight_kg
+  return kg == null ? null : Number(kg)
+}
+
+/**
+ * Profildeki kilo kopyasını (preferences.body_weight_kg) son tartıya eşitler.
+ * Kopya yalnız hiç tartı yokken ve web ayarlarında okunur; tartı silinince ya da
+ * cihazdan gelince eski değerde kalmasın diye her tartı değişiminden sonra çağrılır.
+ */
+export async function syncProfileWeightToLatest(supabase: Supabase, userId: string): Promise<number | null> {
+  const latest = await getLatestWeightKg(supabase, userId)
+  await patchProfilePreferences(supabase, userId, { body_weight_kg: latest, weight_kg: null })
+  return latest
 }
 
 /** Bir günün kilo kaydını siler (yanlış girilen manuel kayıt için). */

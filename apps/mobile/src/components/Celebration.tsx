@@ -9,7 +9,8 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated'
 import { create } from 'zustand'
-import { palette } from '@/src/theme/tokens'
+import { logoBlocks } from '../theme/tokens'
+
 
 /**
  * iOS'ta modal ekran kök katmanın üstünde ayrı bir pencere gibi durur; modal içinden gelen
@@ -43,7 +44,8 @@ export function celebrate(scope: CelebrationScope = 'root', size: CelebrationSiz
 const PIECES: Record<CelebrationSize, number> = { small: 28, medium: 44, big: 80 }
 const DURATION_MS = 1100
 const GRAVITY = 900
-const COLORS = [palette.accent, palette.accent2, palette.warning, palette.success, palette.meal, palette.info]
+/** Logodaki dört blok rengi; süs olduğu için iki temada aynı. */
+const COLORS = Object.values(logoBlocks)
 
 interface Piece {
   angle: number
@@ -62,7 +64,7 @@ function makePieces(size: CelebrationSize): Piece[] {
     speed: (420 + Math.random() * 380) * boost,
     spin: (Math.random() - 0.5) * 720,
     size: 6 + Math.random() * 5,
-    color: COLORS[i % COLORS.length] ?? palette.accent,
+    color: COLORS[i % COLORS.length] ?? logoBlocks.tasks,
     round: i % 3 === 0,
   }))
 }

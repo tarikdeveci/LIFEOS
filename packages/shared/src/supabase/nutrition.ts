@@ -10,7 +10,6 @@ import type {
   NutritionTarget,
   MacroSummary,
   CreateMealInput,
-  Macros,
   QuestionChoice,
   FoodSearchResult,
   NutritionFeedbackInput,

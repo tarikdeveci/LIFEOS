@@ -9,7 +9,7 @@
  * "Veri yok" ile "sıfır" farklıdır ve burada karıştırılmaz.
  */
 
-import type { HealthDaily } from '../types/health'
+import type { HealthDaily, HealthSettings } from '../types/health'
 import type { ActivityLevel } from './nutrition'
 
 export interface GoalProgress {
@@ -74,6 +74,19 @@ export function calorieBudget(
   }
   const bonus = Math.round(activeEnergyKcal)
   return { budget: Math.round(targetCalories) + bonus, bonus }
+}
+
+/**
+ * Bugün ve Beslenme ekranlarının ortak kalori hedefi. Bonus yalnız sağlık senkronu açık ve
+ * "yakılanı bütçeye ekle" seçiliyken eklenir; iki ekran aynı sayıyı bu fonksiyondan alır.
+ */
+export function calorieBudgetFromHealth(
+  targetCalories: number,
+  settings: Pick<HealthSettings, 'enabled' | 'add_active_energy_to_budget'> | null,
+  today: Pick<HealthDaily, 'active_energy_kcal'> | null,
+): CalorieBudget {
+  const addToBudget = (settings?.enabled ?? false) && (settings?.add_active_energy_to_budget ?? false)
+  return calorieBudget(targetCalories, today?.active_energy_kcal ?? null, addToBudget)
 }
 
 export type RecoveryStatus = 'good' | 'elevated' | 'unknown'

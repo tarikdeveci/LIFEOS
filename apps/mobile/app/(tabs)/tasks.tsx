@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
-import { View, Text, ScrollView, RefreshControl, TouchableOpacity, Alert, Switch } from 'react-native'
+import { View, Text, ScrollView, RefreshControl, TouchableOpacity, Switch } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
 import { supabase } from '@/src/lib/supabase'
+import { promptPushAfterFirstAction } from '@/src/notifications/firstActionPrompt'
 import { addMinutesToClock, DEFAULT_TASK_MINUTES, DEFAULT_WSJF_SCORES, fromDateString, hasCustomPriority, parseQuickTask, relativeDateLabel, shiftIsoDate, todayDate, toDateString, useTaskStore, weekStart } from '@lifeos/shared'
 import { createTimeBlocks } from '@lifeos/shared/supabase'
 import type { Task } from '@lifeos/shared'
@@ -24,10 +25,11 @@ import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
 import { useProGate } from '@/src/hooks/useProGate'
 import { useAiHint } from '@/src/hooks/useAiHint'
 import { useTaskCompletion } from '@/src/hooks/useTaskCompletion'
-import { palette, fontSize, fontWeight, spacing, radius, hitSlopFor } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, hitSlopFor, tintOf } from '@/src/theme/tokens'
 import { PriorityLabel } from '@/src/components/tasks/PriorityLabel'
 import { ScreenHeader, HeaderIconButton } from '@/src/components/ui/ScreenHeader'
 import { filterTasks, sortTasks, type TaskFilter, type TaskSort } from '@/src/lib/taskFilters'
+import { showError } from '@/src/components/ui/Notice'
 
 interface Draft {
   title: string
@@ -76,6 +78,13 @@ export default function TasksScreen() {
   const [refreshing, setRefreshing] = useState(false)
   const [hideDone, setHideDone] = useState(true)
   const [showBrain, setShowBrain] = useState(false)
+  // Görev başka güne eklenince Bugün boş kalır; nereye gittiği kısa süre görünür.
+  const [notice, setNotice] = useState<string | null>(null)
+  useEffect(() => {
+    if (!notice) return
+    const id = setTimeout(() => setNotice(null), 3500)
+    return () => clearTimeout(id)
+  }, [notice])
   // İlk okuma bitmeden liste boş görünür; ipucu o arada çıkmasın.
   const [loaded, setLoaded] = useState(false)
   const { isPro, requirePro } = useProGate(userId)
@@ -98,7 +107,7 @@ export default function TasksScreen() {
     const last = weekDays[6]
     if (!first || !last) return ''
     const fmt = (d: string) => fromDateString(d).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
-    return `${fmt(first)} – ${fmt(last)}`
+    return `${fmt(first)} - ${fmt(last)}`
   }, [weekDays, locale])
 
   useEffect(() => {
@@ -121,7 +130,7 @@ export default function TasksScreen() {
   }, [tasks, filter, hideDone, sort, todayStr, weekDays])
 
   // Hafta düz liste olarak okunmuyor: "salı ne kadar dolu" sorusunun cevabı gün
-  // gruplarında. Boş günler atlanıyor — tamamlananlar gizliyken haftanın yarısı
+  // gruplarında. Boş günler atlanıyor, tamamlananlar gizliyken haftanın yarısı
   // boş başlıktan ibaret kalırdı.
   const weekSections = useMemo(() => {
     if (filter !== 'week') return []
@@ -147,13 +156,16 @@ export default function TasksScreen() {
     await completeTask(task)
   }, [completeTask])
 
+  // Başlıkta "yarın" gibi tarih varsa alan da aynı günü gösterir; elle seçim önce gelir.
+  const parsedDay = useMemo(() => parseQuickTask(draft.title, todayDate()).scheduled_date || todayStr, [draft.title, todayStr])
+
   const quickPreview = useMemo(() => {
     if (!draft.title.trim()) return null
     const p = parseQuickTask(draft.title, todayDate())
     const parts = [
       p.scheduled_date && `${relativeDateLabel(p.scheduled_date, lang)}${p.start_time ? ` ${p.start_time}` : ''}`,
       p.due_date && `${t.qtask_due_short}: ${relativeDateLabel(p.due_date, lang)}`,
-      p.estimated_minutes && `${p.estimated_minutes} ${lang === 'tr' ? 'dk' : 'min'}`,
+      p.estimated_minutes && `${p.estimated_minutes} ${t.misc_min_short}`,
       ...p.tags.map((tag) => `#${tag}`),
     ].filter(Boolean)
     return parts.length > 0 ? parts.join(' · ') : null
@@ -194,8 +206,14 @@ export default function TasksScreen() {
       }
       setDraft(emptyDraft())
       setShowAdd(false)
+      setNotice(
+        day === todayStr ? t.task_added_today
+          : day === shiftIsoDate(todayStr, 1) ? t.task_added_tomorrow
+            : t.task_added_date.replace('{d}', fromDateString(day).toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-US', { day: 'numeric', month: 'long' })),
+      )
+      void promptPushAfterFirstAction()
     } catch {
-      Alert.alert(t.error, t.task_add_error)
+      showError(t.task_add_error, { label: t.retry, onPress: () => void handleAdd() })
     } finally {
       addingRef.current = false
       setAdding(false)
@@ -209,16 +227,16 @@ export default function TasksScreen() {
           title={t.tasks_title}
           right={
             <>
-              <HeaderIconButton icon="bulb-outline" label={t.brain_button} onPress={() => setShowBrain(true)} color={palette.accent} />
+              <HeaderIconButton icon="bulb-outline" label={t.brain_button} onPress={() => setShowBrain(true)} color={colors.accent} />
               <TouchableOpacity
                 onPress={() => setShowAdd(true)}
                 accessibilityRole="button"
                 accessibilityLabel={t.tasks_new}
-                style={{ height: 40, paddingHorizontal: spacing[4], borderRadius: 20, backgroundColor: palette.accent, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+                style={{ height: 40, paddingHorizontal: spacing[4], borderRadius: 20, backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}
                 hitSlop={hitSlopFor(40)}
               >
-                <Ionicons name="add" size={20} color="#fff" />
-                <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: '#fff' }}>{t.tasks_new}</Text>
+                <Ionicons name="add" size={20} color={colors.onInk} />
+                <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.onInk }}>{t.tasks_new}</Text>
               </TouchableOpacity>
             </>
           }
@@ -237,19 +255,21 @@ export default function TasksScreen() {
                   <TouchableOpacity
                     key={f}
                     onPress={() => setFilter(f)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSel }}
                     hitSlop={hitSlopFor(32)}
                     style={{
                       height: 32,
                       paddingHorizontal: spacing[3],
                       borderRadius: radius.full,
-                      backgroundColor: isSel ? palette.accent : colors.glassInner,
+                      backgroundColor: isSel ? tintOf(colors, colors.accent) : colors.glassInner,
                       borderWidth: 1,
-                      borderColor: isSel ? palette.accent : colors.border,
+                      borderColor: isSel ? tintOf(colors, colors.accent) : colors.border,
                       alignItems: 'center',
                       justifyContent: 'center'
                     }}
                   >
-                    <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: isSel ? '#fff' : colors.textPrimary }}>
+                    <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: isSel ? colors.accent : colors.textPrimary }}>
                       {label}
                     </Text>
                   </TouchableOpacity>
@@ -259,18 +279,20 @@ export default function TasksScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[2] }}>
               <TouchableOpacity
                 onPress={() => setHideDone((v) => !v)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: hideDone }}
                 hitSlop={hitSlopFor(28)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.full, backgroundColor: hideDone ? `${palette.accent}18` : colors.glassInner, borderWidth: 1, borderColor: hideDone ? `${palette.accent}30` : colors.border }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radius.full, backgroundColor: hideDone ? tintOf(colors, colors.accent) : colors.glassInner, borderWidth: 1, borderColor: hideDone ? tintOf(colors, colors.accent) : colors.border }}
               >
-                <Ionicons name={hideDone ? 'eye-off-outline' : 'eye-outline'} size={13} color={hideDone ? palette.accent : colors.textMuted} />
-                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: hideDone ? palette.accent : colors.textMuted }}>
+                <Ionicons name={hideDone ? 'eye-off-outline' : 'eye-outline'} size={13} color={hideDone ? colors.accent : colors.textMuted} />
+                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: hideDone ? colors.accent : colors.textMuted }}>
                   {hideDone ? t.tasks_done_hidden : t.tasks_done_visible}
                 </Text>
               </TouchableOpacity>
 
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
                 {filter === 'week' && (
-                  <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{weekRange}</Text>
+                  <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{weekRange}</Text>
                 )}
                 <TouchableOpacity
                   hitSlop={hitSlopFor(28)}
@@ -280,7 +302,7 @@ export default function TasksScreen() {
                     else if (sort === 'due') setSort('created')
                     else setSort('priority')
                   }}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.full, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radius.full, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}
                 >
                   <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: colors.textSecondary }}>
                     {t.ux_tasks_sort_label.replace('{sort}', SORT_LABEL[sort])}
@@ -292,14 +314,18 @@ export default function TasksScreen() {
           </View>
         </ScreenHeader>
 
+        {notice && (
+          <Text accessibilityLiveRegion="polite" style={{ marginHorizontal: spacing[5], marginTop: spacing[2], paddingVertical: spacing[2], paddingHorizontal: spacing[3], borderRadius: radius.sm, backgroundColor: colors.glassInner, fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{notice}</Text>
+        )}
+
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: spacing[5], paddingBottom: bottomPadding, gap: spacing[3] }}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={palette.accent} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent} />}
           showsVerticalScrollIndicator={false}
         >
           <View style={{ flexDirection: 'row', gap: spacing[3], marginTop: spacing[1] }}>
-            <StatCard label={t.tasks_open} value={open} color={palette.accent} />
-            <StatCard label={t.tasks_completed} value={done} color={palette.success} />
+            <StatCard label={t.tasks_open} value={open} />
+            <StatCard label={t.tasks_completed} value={done} />
             <StatCard label={t.tasks_total} value={tasks.length} />
           </View>
 
@@ -310,8 +336,8 @@ export default function TasksScreen() {
           {filter === 'today' && <CarryPrompt tasks={tasks} />}
           {displayed.length === 0 ? (
             <View style={{ paddingTop: spacing[10], alignItems: 'center', gap: spacing[3] }}>
-              <Ionicons name="checkmark-done-circle-outline" size={48} color={colors.textSubtle} />
-              <Text style={{ fontSize: fontSize.base, color: colors.textSubtle, textAlign: 'center' }}>
+              <Ionicons name="checkmark-done-circle-outline" size={48} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
+              <Text style={{ fontSize: fontSize.base, color: colors.textMuted, textAlign: 'center' }}>
                 {filter === 'week' ? t.tasks_week_empty :
                  filter === 'overdue' ? t.ux_tasks_empty_overdue :
                  filter === 'unscheduled' ? t.ux_tasks_empty_unscheduled :
@@ -343,9 +369,9 @@ export default function TasksScreen() {
       <BottomSheet visible={showAdd} onClose={() => { setShowAdd(false); setDraft(emptyDraft()) }} title={t.tasks_new} scrollable>
         <View style={{ gap: spacing[3] }}>
           <Input label={t.task_field_title} value={draft.title} onChangeText={(v) => setDraft((d) => ({ ...d, title: v }))} placeholder={t.qtask_nl_placeholder} autoFocus returnKeyType="next" />
-          {quickPreview && <Text style={{ fontSize: fontSize.xs, color: palette.accent, fontWeight: fontWeight.medium, marginTop: -spacing[2] }}>{quickPreview}</Text>}
+          {quickPreview && <Text style={{ fontSize: fontSize.xs, color: colors.accent, fontWeight: fontWeight.medium, marginTop: -spacing[2] }}>{quickPreview}</Text>}
           <View style={{ flexDirection: 'row', gap: spacing[3] }}>
-            <DateField label={t.task_field_date} value={draft.scheduled_date} onChange={(v) => setDraft((d) => ({ ...d, scheduled_date: v }))} placeholder={relativeDateLabel(todayStr, lang)} onClear={() => setDraft((d) => ({ ...d, scheduled_date: '' }))} containerStyle={{ flex: 1 }} />
+            <DateField label={t.task_field_date} value={draft.scheduled_date} onChange={(v) => setDraft((d) => ({ ...d, scheduled_date: v }))} placeholder={relativeDateLabel(parsedDay, lang)} onClear={() => setDraft((d) => ({ ...d, scheduled_date: '' }))} containerStyle={{ flex: 1 }} />
             <Input label={t.task_field_minutes} value={draft.estimated_minutes} onChangeText={(v) => setDraft((d) => ({ ...d, estimated_minutes: v }))} keyboardType="number-pad" placeholder={String(DEFAULT_TASK_MINUTES)} containerStyle={{ flex: 1 }} returnKeyType="done" />
           </View>
 
@@ -357,8 +383,8 @@ export default function TasksScreen() {
                   value={draft.add_to_calendar}
                   onValueChange={(next) => setDraft((d) => ({ ...d, add_to_calendar: next, start_time: next && !d.start_time ? '09:00' : d.start_time }))}
                   accessibilityLabel={t.task_add_to_calendar}
-                  trackColor={{ false: colors.glassBorder, true: `${palette.accent}80` }}
-                  thumbColor={draft.add_to_calendar ? palette.accent : colors.textSubtle}
+                  trackColor={{ false: colors.glassBorder, true: colors.accent }}
+                  thumbColor={draft.add_to_calendar ? colors.accent : colors.textSubtle}
                 />
               </View>
               {draft.add_to_calendar && (
@@ -375,14 +401,14 @@ export default function TasksScreen() {
             accessibilityRole="button"
             accessibilityLabel={t.task_priority_set}
             accessibilityState={{ expanded: draft.priority_open }}
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44 }}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[2], minHeight: 44 }}
           >
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: palette.accent }}>{t.task_priority_set}</Text>
-            <Ionicons name={draft.priority_open ? 'chevron-up' : 'chevron-down'} size={16} color={palette.accent} />
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.accent }}>{t.task_priority_set}</Text>
+            <Ionicons name={draft.priority_open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.accent} />
           </TouchableOpacity>
           {draft.priority_open && (
             <>
-              <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, textAlign: 'center' }}>{t.task_priority_explain}</Text>
+              <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, textAlign: 'center' }}>{t.task_priority_explain}</Text>
               <ScoreRow label={t.task_score_value} value={draft.value_score} onChange={(v) => setDraft((d) => ({ ...d, value_score: v }))} />
               <ScoreRow label={t.task_score_urgency} value={draft.urgency_score} onChange={(v) => setDraft((d) => ({ ...d, urgency_score: v }))} />
               <ScoreRow label={t.task_score_effort} value={draft.effort_score} onChange={(v) => setDraft((d) => ({ ...d, effort_score: v }))} />
@@ -396,14 +422,14 @@ export default function TasksScreen() {
 
 function DayHeader({ label, count, minutes, isToday }: { label: string; count: number; minutes: number; isToday: boolean }) {
   const { colors } = useTheme()
-  const { lang } = useLang()
+  const { t } = useLang()
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing[2] }}>
-      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: isToday ? palette.accent : colors.textSecondary }}>
+      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: isToday ? colors.accent : colors.textSecondary }}>
         {label}
       </Text>
-      <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>
-        {count}{minutes > 0 ? ` · ${minutes}${lang === 'tr' ? 'dk' : ' min'}` : ''}
+      <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>
+        {count}{minutes > 0 ? ` · ${minutes} ${t.misc_min_short}` : ''}
       </Text>
     </View>
   )
@@ -411,16 +437,16 @@ function DayHeader({ label, count, minutes, isToday }: { label: string; count: n
 
 function TaskRow({ task, onPress, onToggle }: { task: Task; onPress: () => void; onToggle: () => void }) {
   const { colors } = useTheme()
-  const { lang } = useLang()
+  const { t } = useLang()
   const isDone = task.status === 'done'
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.8} accessibilityRole="button">
       <GlassCard padding={spacing[4]} noShadow style={isDone ? { opacity: 0.6 } : undefined}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] }}>
-          <View style={{ paddingTop: 1 }}>
+          <View style={{ paddingTop: spacing[1] }}>
             <TaskCheckbox done={isDone} onToggle={onToggle} />
           </View>
-          <View style={{ flex: 1, gap: 6 }}>
+          <View style={{ flex: 1, gap: spacing[2] }}>
             <Text
               style={{
                 fontSize: fontSize.base,
@@ -434,11 +460,11 @@ function TaskRow({ task, onPress, onToggle }: { task: Task; onPress: () => void;
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], flexWrap: 'wrap' }}>
               <StatusBadge status={task.status as never} />
-              {task.estimated_minutes && <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{task.estimated_minutes}{lang === 'tr' ? 'dk' : ' min'}</Text>}
+              {task.estimated_minutes && <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{task.estimated_minutes} {t.misc_min_short}</Text>}
               {task.priority_score != null && hasCustomPriority(task) && <PriorityLabel score={task.priority_score} />}
             </View>
           </View>
-          <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} style={{ marginTop: 2 }} />
+          <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} style={{ marginTop: spacing[1] }} />
         </View>
       </GlassCard>
     </TouchableOpacity>
@@ -450,10 +476,10 @@ function ScoreRow({ label, value, onChange }: { label: string; value: number; on
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary, fontWeight: fontWeight.medium }}>{label}</Text>
-      <View style={{ flexDirection: 'row', gap: 6 }}>
+      <View style={{ flexDirection: 'row', gap: spacing[2] }}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <TouchableOpacity key={n} onPress={() => onChange(n)} hitSlop={hitSlopFor(32)} accessibilityRole="button" accessibilityLabel={`${label} ${n}`} accessibilityState={{ selected: value === n }} style={{ width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: value === n ? palette.accent : colors.glassInner, borderWidth: 1, borderColor: value === n ? palette.accent : colors.border }}>
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: value === n ? '#fff' : colors.textMuted }}>{n}</Text>
+          <TouchableOpacity key={n} onPress={() => onChange(n)} hitSlop={hitSlopFor(32)} accessibilityRole="button" accessibilityLabel={`${label} ${n}`} accessibilityState={{ selected: value === n }} style={{ width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: value === n ? tintOf(colors, colors.accent) : colors.glassInner, borderWidth: 1, borderColor: value === n ? tintOf(colors, colors.accent) : colors.border }}>
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: value === n ? colors.accent : colors.textMuted }}>{n}</Text>
           </TouchableOpacity>
         ))}
       </View>

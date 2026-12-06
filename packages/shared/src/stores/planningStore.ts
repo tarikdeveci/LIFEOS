@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Database } from '../types/database'
 import type { TimeBlock, DailyPlan, CreateTimeBlockInput, UpdateTimeBlockInput } from '../types/planning'
 import type { Task } from '../types/task'
 import {

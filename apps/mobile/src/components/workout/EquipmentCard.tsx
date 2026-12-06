@@ -5,7 +5,7 @@ import type { EquipmentKey, ProgramEquipmentFit } from '@lifeos/shared'
 import { GlassCard } from '../ui/GlassCard'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH } from '../../theme/tokens'
 
 interface CardProps {
   equipment: EquipmentKey[] | null
@@ -33,13 +33,13 @@ export function EquipmentCard({ equipment, loaded, onEdit }: CardProps) {
 
   return (
     <GlassCard padding={spacing[4]} noShadow>
-      <TouchableOpacity onPress={onEdit} disabled={!loaded} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: `${palette.workout}18`, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="construct-outline" size={18} color={palette.workout} />
+      <TouchableOpacity onPress={onEdit} disabled={!loaded} accessibilityRole="button" accessibilityState={{ disabled: !loaded }} style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: tintOf(colors, colors.workout), alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="construct-outline" size={18} color={colors.workout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.wk_my_equipment}</Text>
-          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }} numberOfLines={2}>
+          <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }} numberOfLines={2}>
             {!loaded
               ? t.wk_loading
               : chosen
@@ -47,8 +47,8 @@ export function EquipmentCard({ equipment, loaded, onEdit }: CardProps) {
                 : t.wk_not_chosen}
           </Text>
         </View>
-        <View style={{ paddingHorizontal: spacing[3], paddingVertical: 7, borderRadius: radius.full, backgroundColor: `${palette.workout}18`, borderWidth: 1, borderColor: `${palette.workout}30` }}>
-          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.workout }}>{chosen ? t.wk_edit : t.wk_choose}</Text>
+        <View style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radius.full, backgroundColor: tintOf(colors, colors.workout), borderWidth: 1, borderColor: colors.border }}>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>{chosen ? t.wk_edit : t.wk_choose}</Text>
         </View>
       </TouchableOpacity>
     </GlassCard>
@@ -60,19 +60,20 @@ export function EquipmentCard({ equipment, loaded, onEdit }: CardProps) {
  * "tam salona uygun" demek bilgi vermiyor.
  */
 export function ProgramFitBadge({ fit }: { fit: ProgramEquipmentFit | null }) {
+  const { colors } = useTheme()
   const { t } = useLang()
   if (!fit || fit.total === 0) return null
   const unavailable = fit.total - fit.available
   const ok = unavailable === 0
-  const tint = ok ? palette.success : palette.warning
+  const tint = ok ? colors.success : colors.warning
   const label = ok
     ? t.wk_fits_yours
     : t.wk_lacks_n.replace('{n}', String(unavailable))
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing[3], paddingVertical: 4, borderRadius: radius.full, backgroundColor: `${tint}12`, borderWidth: 1, borderColor: `${tint}25` }}>
-      <Ionicons name={ok ? 'checkmark-circle-outline' : 'alert-circle-outline'} size={12} color={tint} />
-      <Text style={{ fontSize: fontSize.xs, color: tint, fontWeight: fontWeight.medium }}>{label}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingHorizontal: spacing[3], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: tintOf(colors, tint), borderWidth: 1, borderColor: colors.border }}>
+      <Ionicons name={ok ? 'checkmark-circle-outline' : 'alert-circle-outline'} size={12} color={tint} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+      <Text style={{ fontSize: fontSize.sm, color: tint, fontWeight: fontWeight.medium }}>{label}</Text>
     </View>
   )
 }

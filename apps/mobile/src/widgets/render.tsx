@@ -6,7 +6,7 @@
  * arka planda (headless) render edildiği için tema tespiti güvenilir değil;
  * bu yüzden koyu kart + açık metin ile sabit, okunur bir görünüm veriyoruz.
  *
- * Android'de kilit ekranı widget'ı yoktur (API kaldırıldı) — kilit ekranı
+ * Android'de kilit ekranı widget'ı yoktur (API kaldırıldı), kilit ekranı
  * öğeleri sadece iOS tarafında üretilir.
  */
 
@@ -15,26 +15,31 @@ import type { HexColor } from 'react-native-android-widget'
 import { resolveWidgetNow } from '@lifeos/shared'
 import type { WidgetSnapshot } from '@lifeos/shared'
 import { getCurrentT } from '../contexts/LangContext'
+import { dark } from '../theme/tokens'
+
+/** Widget her zaman koyu; uygulamanın koyu tema tokenları. */
+const hex = (value: string) => value as HexColor
 
 const COLORS = {
-  bg: '#171726',
-  card: '#20213A',
-  border: '#2E3050',
-  text: '#F5F6FF',
-  muted: '#A9ADC9',
-  subtle: '#6E7291',
-  accent: '#818CF8',
-  success: '#34D399',
-  warning: '#FBBF24',
-} satisfies Record<string, HexColor>
+  bg: hex(dark.bg),
+  card: hex(dark.bgSurface),
+  border: hex(dark.border),
+  text: hex(dark.textPrimary),
+  muted: hex(dark.textSecondary),
+  subtle: hex(dark.textSubtle),
+  accent: hex(dark.accent),
+  tasks: hex(dark.domain.tasks),
+  nutrition: hex(dark.domain.nutrition),
+  workout: hex(dark.domain.workout),
+}
 
 const BLOCK_COLORS: Record<string, HexColor> = {
-  task: '#818CF8',
-  routine: '#34D399',
-  break: '#94A3B8',
-  focus: '#FBBF24',
-  meal: '#F472B6',
-  workout: '#F87171',
+  task: hex(dark.task),
+  routine: hex(dark.routine),
+  break: hex(dark.break),
+  focus: hex(dark.focus),
+  meal: hex(dark.meal),
+  workout: hex(dark.workout),
 }
 
 function fmtRemaining(minutes: number, t: any): string {
@@ -80,7 +85,7 @@ export function renderLifeOSWidget(snapshot: WidgetSnapshot) {
           </FlexWidget>
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', width: 'match_parent', marginTop: 4 }} clickAction="OPEN_APP">
             <TextWidget
-              text={`${block.startTime} – ${block.endTime}`}
+              text={`${block.startTime} - ${block.endTime}`}
               style={{ fontSize: 12, color: COLORS.muted }}
             />
             <TextWidget
@@ -117,16 +122,16 @@ export function renderLifeOSWidget(snapshot: WidgetSnapshot) {
       <FlexWidget style={{ flexDirection: 'row', width: 'match_parent', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }} clickAction="OPEN_APP">
         <SummaryPill label={t.misc_task} value={`${snapshot.pendingTasks}`} color={COLORS.accent} />
         {snapshot.calories ? (
-          <SummaryPill label="kcal" value={`${snapshot.calories.consumed}/${snapshot.calories.target}`} color={COLORS.warning} />
+          <SummaryPill label="kcal" value={`${snapshot.calories.consumed}/${snapshot.calories.target}`} color={COLORS.nutrition} />
         ) : (
-          <SummaryPill label={t.misc_done} value={`${snapshot.doneTasks}`} color={COLORS.success} />
+          <SummaryPill label={t.misc_done} value={`${snapshot.doneTasks}`} color={COLORS.tasks} />
         )}
         {snapshot.steps ? (
-          <SummaryPill label={t.misc_steps} value={compact(snapshot.steps.value)} color={COLORS.success} />
+          <SummaryPill label={t.misc_steps} value={compact(snapshot.steps.value)} color={COLORS.workout} />
         ) : next && block ? (
           <SummaryPill label={t.misc_next} value={next.startTime} color={COLORS.muted} />
         ) : (
-          <SummaryPill label={t.misc_done} value={`${snapshot.doneTasks}`} color={COLORS.success} />
+          <SummaryPill label={t.misc_done} value={`${snapshot.doneTasks}`} color={COLORS.tasks} />
         )}
       </FlexWidget>
     </FlexWidget>

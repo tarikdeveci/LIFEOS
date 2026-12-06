@@ -6,13 +6,13 @@ import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import { BottomSheet } from '../ui/BottomSheet'
 import { Input } from '../ui/Input'
-import { fontSize, radius, spacing } from '../../theme/tokens'
+import { fontSize, radius, spacing, tintOf, fontWeight } from '../../theme/tokens'
 
 /**
  * Üç ekranın (beslenme, antrenman, planlama) AI koç sohbeti aynı iskeleti
  * paylaşıyor. Ekran başına kopyalamak yerine tek bileşen: mesaj listesi,
  * yazıyor göstergesi, hızlı öneri çipleri, ve asistan mesajının altına
- * çıkan aksiyon düğmeleri. Mesaj state'i çağıran ekranda kalır — koçun ne
+ * çıkan aksiyon düğmeleri. Mesaj state'i çağıran ekranda kalır, koçun ne
  * gönderdiği ekrana özgü, nasıl göründüğü değil.
  */
 
@@ -88,7 +88,7 @@ function ActionButton({ action, accent }: { action: AiChatAction; accent: string
       {busy
         ? <ActivityIndicator size="small" color={accent} />
         : <Ionicons name={done ? 'checkmark' : (action.icon ?? 'add')} size={15} color={done ? colors.textMuted : accent} />}
-      <Text style={{ fontSize: fontSize.sm, fontWeight: '600', color: done ? colors.textMuted : accent }}>
+      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: done ? colors.textMuted : accent }}>
         {done ? (action.doneLabel ?? action.label) : action.label}
       </Text>
     </TouchableOpacity>
@@ -108,7 +108,7 @@ export function AiChatSheet({
       <View style={{ gap: spacing[3] }}>
         {messages.length === 0 && (
           <View style={{ gap: spacing[3] }}>
-            <View style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: `${accent}10`, borderWidth: 1, borderColor: `${accent}20` }}>
+            <View style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: tintOf(colors, accent), borderWidth: 1, borderColor: colors.border }}>
               <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary, lineHeight: 20 }}>{emptyHint}</Text>
             </View>
             {suggestions && suggestions.length > 0 && (
@@ -141,12 +141,12 @@ export function AiChatSheet({
                 maxWidth: '88%',
                 padding: spacing[3],
                 borderRadius: radius.lg,
-                backgroundColor: msg.role === 'user' ? accent : colors.glassInner,
+                backgroundColor: msg.role === 'user' ? tintOf(colors, accent) : colors.glassInner,
                 borderWidth: 1,
-                borderColor: msg.role === 'user' ? accent : colors.border,
+                borderColor: msg.role === 'user' ? tintOf(colors, accent) : colors.border,
               }}
             >
-              <Text style={{ fontSize: fontSize.sm, color: msg.role === 'user' ? '#fff' : colors.textSecondary, lineHeight: 20 }}>
+              <Text style={{ fontSize: fontSize.sm, color: msg.role === 'user' ? colors.textPrimary : colors.textSecondary, lineHeight: 20 }}>
                 {msg.content}
               </Text>
             </View>
@@ -176,12 +176,12 @@ export function AiChatSheet({
             onPress={onSend}
             disabled={loading || !input.trim()}
             style={{
-              width: 44, height: 44, borderRadius: 22, marginTop: 2,
-              backgroundColor: input.trim() ? accent : colors.glassInner,
+              width: 44, height: 44, borderRadius: 22, marginTop: spacing[1],
+              backgroundColor: input.trim() ? colors.ink : colors.glassInner,
               alignItems: 'center', justifyContent: 'center',
             }}
           >
-            <Ionicons name="arrow-up" size={20} color={input.trim() ? '#fff' : colors.textSubtle} />
+            <Ionicons name="arrow-up" size={20} color={input.trim() ? colors.onInk : colors.textSubtle} />
           </TouchableOpacity>
         </View>
       </View>

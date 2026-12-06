@@ -4,10 +4,8 @@ import { Input } from '@/src/components/ui/Input'
 import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
-
-/** Dokunma alanı alt sınırı (DESIGN.md): metin bağlantıları da bu yükseklikte. */
-const MIN_TOUCH = 44
+import { PRIVACY_URL, openLegalPage } from '@/src/lib/legal'
+import { fontSize, fontWeight, spacing, MIN_TOUCH } from '@/src/theme/tokens'
 
 interface MessageProps {
   error: string | null
@@ -20,7 +18,7 @@ function Messages({ error, info }: MessageProps) {
   return (
     <Text
       accessibilityLiveRegion="polite"
-      style={{ marginBottom: spacing[3], fontSize: fontSize.sm, color: error ? palette.danger : colors.textMuted }}
+      style={{ marginBottom: spacing[3], fontSize: fontSize.sm, color: error ? colors.danger : colors.textMuted }}
     >
       {error ?? info}
     </Text>
@@ -36,7 +34,26 @@ function LinkButton({ label, onPress, disabled }: { label: string; onPress: () =
       accessibilityRole="button"
       style={{ minHeight: MIN_TOUCH, justifyContent: 'center', alignItems: 'center' }}
     >
-      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: disabled ? colors.textSubtle : palette.accent }}>{label}</Text>
+      <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: disabled ? colors.textSubtle : colors.accent }}>{label}</Text>
+    </TouchableOpacity>
+  )
+}
+
+/** Hesap açılırken gizlilik metni görünür ve açılabilir (KVKK aydınlatma, persona turu 2026-11-17). */
+function PrivacyConsent() {
+  const { t } = useLang()
+  const { colors } = useTheme()
+  return (
+    <TouchableOpacity
+      onPress={() => openLegalPage(PRIVACY_URL)}
+      accessibilityRole="link"
+      style={{ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: spacing[2] }}
+    >
+      <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center' }}>
+        {t.upgrade_consent_before}
+        <Text style={{ color: colors.accent, fontWeight: fontWeight.semibold, textDecorationLine: 'underline' }}>{t.upgrade_consent_link}</Text>
+        {t.upgrade_consent_after}
+      </Text>
     </TouchableOpacity>
   )
 }
@@ -64,6 +81,7 @@ export function UpgradeFormStep({ busy, error, emailTaken, initialEmail, onSubmi
       <Input label={t.acc_password} value={password} onChangeText={setPassword} secureTextEntry placeholder={t.acc_password_min_placeholder} containerStyle={{ marginBottom: spacing[4] }} onSubmitEditing={submit} returnKeyType="done" />
       <Messages error={error} />
       <Button label={t.upgrade_send_code} onPress={submit} loading={busy} disabled={!ready} fullWidth />
+      <PrivacyConsent />
       {emailTaken && <LinkButton label={t.upgrade_sign_in_instead} onPress={onSignIn} />}
     </>
   )

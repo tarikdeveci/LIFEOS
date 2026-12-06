@@ -2,6 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { shiftIsoDate, toDateString } from '../utils/date'
 import { EQUIPMENT } from '../constants/equipment'
+import { patchProfilePreferences } from './profile'
 import type {
   EquipmentKey,
   Exercise,
@@ -454,31 +455,13 @@ export async function getWorkoutEquipment(supabase: Supabase, userId: string): P
   return parseEquipmentPreference(prefs[EQUIPMENT_PREFERENCE_KEY])
 }
 
-/**
- * Ekipman seçimini yazar. preferences JSONB'sinde tema, hedef, e-posta
- * saatleri gibi ilgisiz alanlar da var: okuma-birleştirme-yazma şart, düz
- * update onları siler (bkz. updateEmailPreferences).
- */
+/** Ekipman seçimini yazar; diğer tercih anahtarlarına dokunmaz (patchProfilePreferences). */
 export async function saveWorkoutEquipment(
   supabase: Supabase,
   userId: string,
   equipment: readonly EquipmentKey[],
 ): Promise<EquipmentKey[]> {
-  const { data, error: readError } = await supabase
-    .from('user_profiles')
-    .select('preferences')
-    .eq('id', userId)
-    .maybeSingle()
-
-  if (readError) throw readError
-
-  const current = (data?.preferences ?? {}) as Record<string, unknown>
   const next = parseEquipmentPreference([...new Set(equipment)]) ?? []
-  const { error } = await supabase
-    .from('user_profiles')
-    .update({ preferences: { ...current, [EQUIPMENT_PREFERENCE_KEY]: next } })
-    .eq('id', userId)
-
-  if (error) throw error
+  await patchProfilePreferences(supabase, userId, { [EQUIPMENT_PREFERENCE_KEY]: next })
   return next
 }

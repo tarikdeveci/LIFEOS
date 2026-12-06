@@ -6,7 +6,7 @@ import { Input } from '@/src/components/ui/Input'
 import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, spacing } from '@/src/theme/tokens'
+import { fontSize, spacing } from '@/src/theme/tokens'
 
 interface ManualMacroFormProps {
   onAdd: (item: MealItem) => void
@@ -56,7 +56,7 @@ export function ManualMacroForm({ onAdd }: ManualMacroFormProps) {
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <Input label={t.ux_manual_name} value={draft.name} onChangeText={(v) => set('name', v)} returnKeyType="next" />
+      <Input testID="manual-food-name" label={t.ux_manual_name} value={draft.name} onChangeText={(v) => set('name', v)} returnKeyType="next" />
       <View style={{ flexDirection: 'row', gap: spacing[3] }}>
         <Input label={t.acc_protein_g} value={draft.protein} onChangeText={(v) => set('protein', v)} keyboardType="decimal-pad" containerStyle={{ flex: 1 }} />
         <Input label={t.acc_carbs_g} value={draft.carbs} onChangeText={(v) => set('carbs', v)} keyboardType="decimal-pad" containerStyle={{ flex: 1 }} />
@@ -71,9 +71,9 @@ export function ManualMacroForm({ onAdd }: ManualMacroFormProps) {
       />
       <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.ux_manual_total.replace('{kcal}', String(calories))}</Text>
       {error && (
-        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: palette.danger }}>{error}</Text>
+        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: colors.danger }}>{error}</Text>
       )}
-      <Button label={t.nutr_add_to_meal} onPress={handleAdd} variant="secondary" fullWidth />
+      <Button tone="nutrition" label={t.nutr_add_to_meal} onPress={handleAdd} variant="secondary" fullWidth />
     </View>
   )
 }

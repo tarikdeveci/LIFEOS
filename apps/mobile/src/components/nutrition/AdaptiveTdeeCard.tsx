@@ -18,7 +18,7 @@ import { WeightEntry } from './WeightEntry'
 import { useWeightTracking } from '../../hooks/useWeightTracking'
 import { useLang } from '../../contexts/LangContext'
 import { useTheme } from '../../contexts/ThemeContext'
-import { palette, fontSize, fontWeight, spacing, radius, hitSlopFor } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '../../theme/tokens'
 
 interface Props {
   userId: string
@@ -75,7 +75,8 @@ function signedKg(delta: number): string {
  */
 export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
   const { colors } = useTheme()
-  const { t } = useLang()
+  const { t, lang } = useLang()
+  const [savedFlash, setSavedFlash] = useState(false)
   const { state, busy, saveWeight, removeWeight, applyProposal } = useWeightTracking(userId, onDataChanged)
   const [range, setRange] = useState<Range>(30)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -93,14 +94,17 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[3] }}>
         <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.nut_adaptive_title}</Text>
         {weighIns.length > 0 && (
-          <View style={{ flexDirection: 'row', backgroundColor: colors.glassInner, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, padding: 2 }}>
+          <View style={{ flexDirection: 'row', backgroundColor: colors.glassInner, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, padding: spacing[1] }}>
             {RANGES.map((r) => (
               <TouchableOpacity
                 key={r}
                 onPress={() => setRange(r)}
-                style={{ paddingHorizontal: spacing[3], paddingVertical: 4, borderRadius: radius.full, backgroundColor: range === r ? palette.accent : 'transparent' }}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: range === r, checked: range === r }}
+                hitSlop={{ top: 8, bottom: 8 }}
+                style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radius.full, backgroundColor: range === r ? tintOf(colors, colors.domain.nutrition) : 'transparent' }}
               >
-                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: range === r ? '#FFFFFF' : colors.textMuted }}>{t.nut_adaptive_days.replace('{n}', String(r))}</Text>
+                <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: range === r ? colors.domain.nutrition : colors.textMuted }}>{t.nut_adaptive_days.replace('{n}', String(r))}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -115,7 +119,7 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
       )}
 
       {state.status === 'error' && (
-        <Text style={{ fontSize: fontSize.sm, color: palette.danger }}>{t.nut_adaptive_err.replace('{err}', state.message)}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.danger }}>{t.nut_adaptive_err.replace('{err}', state.message)}</Text>
       )}
 
       {data && (
@@ -128,18 +132,20 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
                   <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textMuted }}> kg</Text>
                 </Text>
                 <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>
-                  {t.nut_adaptive_last.replace('{date}', relativeDateLabel(latest.date))}
+                  {t.nut_adaptive_last.replace('{date}', relativeDateLabel(latest.date, lang))}
                   {data.result.trendWeightKg !== null ? t.nut_adaptive_trend_val.replace('{kg}', formatWeightKg(data.result.trendWeightKg)) : ''}
                 </Text>
               </View>
               {data.result.weeklyRateKg !== null && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.full, backgroundColor: `${palette.accent}14` }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radius.full, backgroundColor: tintOf(colors, colors.domain.nutrition) }}>
                   <Ionicons
                     name={data.result.weeklyRateKg > 0.05 ? 'trending-up' : data.result.weeklyRateKg < -0.05 ? 'trending-down' : 'remove'}
                     size={14}
-                    color={palette.accent}
+                    color={colors.domain.nutrition}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
                   />
-                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.accent }}>
+                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.domain.nutrition }}>
                     {t.nut_adaptive_weekly.replace('{val}', signedKg(data.result.weeklyRateKg))}
                   </Text>
                 </View>
@@ -159,8 +165,21 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
             savedToday={savedToday}
             saving={busy === 'save'}
             disabled={busy !== null && busy !== 'save'}
-            onSave={saveWeight}
+            onSave={async (kg) => {
+              const ok = await saveWeight(kg)
+              if (ok) {
+                setSavedFlash(true)
+                setTimeout(() => setSavedFlash(false), 2500)
+              }
+              return ok
+            }}
           />
+          {savedFlash && (
+            <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1] }}>
+              <Ionicons name="checkmark-circle" size={16} color={colors.success} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.success }}>{t.nut_weight_saved_toast}</Text>
+            </View>
+          )}
 
           {history.length > 0 && (
             <View>
@@ -169,12 +188,12 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
               </Text>
               {visibleHistory.map((entry, index) => {
                 const previous = history[index + 1]
-                const label = relativeDateLabel(entry.date)
+                const label = relativeDateLabel(entry.date, lang)
                 return (
                   <View key={entry.date} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: spacing[2], borderBottomWidth: 1, borderBottomColor: colors.border }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontSize: fontSize.sm, color: colors.textPrimary }}>{label}</Text>
-                      <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{getSourceLabel(entry.source, t)}</Text>
+                      <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{getSourceLabel(entry.source, t)}</Text>
                     </View>
                     {previous && (
                       <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginRight: spacing[3], fontVariant: ['tabular-nums'] }}>
@@ -188,14 +207,14 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
                       <TouchableOpacity
                         onPress={() => removeWeight(entry.date, label)}
                         disabled={busy !== null}
+                        accessibilityRole="button"
                         accessibilityLabel={t.nut_adaptive_del_a11y.replace('{date}', label)}
-                        hitSlop={hitSlopFor(16)}
-                        style={{ marginLeft: spacing[3] }}
+                        style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginRight: -spacing[3] }}
                       >
-                        <Ionicons name="trash-outline" size={16} color={colors.textSubtle} />
+                        <Ionicons name="trash-outline" size={16} color={colors.textMuted} />
                       </TouchableOpacity>
                     ) : (
-                      <View style={{ width: 16, marginLeft: spacing[3] }} />
+                      <View style={{ width: MIN_TOUCH, marginRight: -spacing[3] }} />
                     )}
                   </View>
                 )
@@ -203,12 +222,14 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
               {history.length > HISTORY_PREVIEW && (
                 <TouchableOpacity
                   onPress={() => setHistoryOpen((open) => !open)}
-                  style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1], paddingTop: spacing[3] }}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: historyOpen }}
+                  style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1] }}
                 >
-                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: palette.accent }}>
+                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.domain.nutrition }}>
                     {historyOpen ? t.nut_adaptive_show_less : t.nut_adaptive_show_all.replace('{n}', String(history.length))}
                   </Text>
-                  <Ionicons name={historyOpen ? 'chevron-up' : 'chevron-down'} size={16} color={palette.accent} />
+                  <Ionicons name={historyOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.domain.nutrition} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
                 </TouchableOpacity>
               )}
             </View>
@@ -224,7 +245,7 @@ export function AdaptiveTdeeCard({ userId, onDataChanged }: Props) {
             {data.result.proposal ? (
               <>
                 <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary }}>{data.result.proposal.reason}</Text>
-                <Button
+                <Button tone="nutrition"
                   label={busy === 'apply' ? t.nut_adaptive_btn_applying : t.nut_adaptive_btn_apply.replace('{kcal}', String(data.result.proposal.calories))}
                   onPress={() => {
                     if (data.result.proposal) applyProposal(data.result.proposal)

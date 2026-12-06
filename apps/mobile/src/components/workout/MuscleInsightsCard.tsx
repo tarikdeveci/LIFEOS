@@ -18,7 +18,7 @@ import { MuscleBodyMap, bodyBaseFill, type BodyMapLegendItem } from './MuscleBod
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import type { Translations } from '../../i18n'
-import { palette, fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf, type ColorScheme } from '../../theme/tokens'
 
 interface Props {
   sets: LoggedSet[]
@@ -35,25 +35,20 @@ interface Props {
 
 type Segment = 'balance' | 'recovery' | 'strength'
 
-/** Haftalık hacim ölçeği: seviye 1 (az) → 4 (en çok çalışılan kasa yakın). */
-const BALANCE_RAMP: Record<Exclude<MuscleLevel, 0>, string> = {
-  1: '#C7D2FE',
-  2: '#A5B4FC',
-  3: '#818CF8',
-  4: '#6366F1',
+/** Haftalık hacim ölçeği: seviye 1 (az) → 4 (en çok çalışılan kasa yakın); antrenman alan renginin tonları. */
+function balanceRamp(c: ColorScheme): Record<Exclude<MuscleLevel, 0>, string> {
+  return { 1: `${c.workout}40`, 2: `${c.workout}70`, 3: `${c.workout}B0`, 4: c.workout }
 }
 
 /** Seviye 0-1 iken uyarı, 2 iken nötr, 3-4 iken olumlu renk (liste çubukları). */
-function levelColor(level: MuscleLevel): string {
-  if (level <= 1) return palette.warning
-  if (level === 2) return palette.accent
-  return palette.success
+function levelColor(level: MuscleLevel, c: ColorScheme): string {
+  if (level <= 1) return c.warning
+  if (level === 2) return c.workout
+  return c.success
 }
 
-const FATIGUE_COLOR: Record<FatigueState, string> = {
-  ready: palette.success,
-  recovering: palette.warning,
-  fatigued: palette.danger,
+function fatigueColor(c: ColorScheme): Record<FatigueState, string> {
+  return { ready: c.success, recovering: c.warning, fatigued: c.danger }
 }
 
 /** retention.value 0.5..1 arası; düşüş riski yüzdesi. %5'in altı gürültü. */
@@ -61,10 +56,10 @@ function riskPctOf(r: MuscleRetention): number {
   return Math.round((1 - r.value) * 100)
 }
 
-function strengthColor(riskPct: number): string {
-  if (riskPct < 5) return palette.success
-  if (riskPct < 25) return palette.warning
-  return palette.danger
+function strengthColor(riskPct: number, c: ColorScheme): string {
+  if (riskPct < 5) return c.success
+  if (riskPct < 25) return c.warning
+  return c.danger
 }
 
 /** "12 gün önce", "Bugün", "Dün": relativeDateLabel'ın gün sayısı alan sürümü. */
@@ -89,7 +84,9 @@ function formatSets(value: number, lang: string): string {
  * (`muscleGroups`), sabit kodlanmış bir liste yok.
  */
 export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, loading, error, focusMuscleId = null }: Props) {
-  const { colors, isDark } = useTheme()
+  const { colors } = useTheme()
+  const BALANCE_RAMP = balanceRamp(colors)
+  const FATIGUE_COLOR = fatigueColor(colors)
   const { t, lang } = useLang()
   const [segment, setSegment] = useState<Segment>('balance')
   const [pickedId, setPickedId] = useState<number | null>(null)
@@ -105,7 +102,7 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
   const fatigue = useMemo(() => muscleFatigue(sets, new Date(), { bodyWeightKg }), [sets, bodyWeightKg])
   const retention = useMemo(() => muscleRetention(sets), [sets])
 
-  const baseFill = bodyBaseFill(isDark)
+  const baseFill = bodyBaseFill(colors)
   const segments: { key: Segment; label: string }[] = [
     { key: 'balance', label: t.muscle_seg_balance },
     { key: 'recovery', label: t.muscle_seg_recovery },
@@ -140,26 +137,26 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
       return {
         fills: out,
         legend: [
-          { color: palette.success, label: t.muscle_ready },
-          { color: palette.warning, label: t.muscle_recovering },
-          { color: palette.danger, label: t.muscle_fatigued },
+          { color: colors.success, label: t.muscle_ready },
+          { color: colors.warning, label: t.muscle_recovering },
+          { color: colors.danger, label: t.muscle_fatigued },
           { color: baseFill, label: t.muscle_legend_absent.replace('{n}', String(FATIGUE_WINDOW_DAYS)) },
         ],
       }
     }
     for (const [id, r] of Object.entries(retention)) {
-      if (r.lastTrainedAt != null) out[Number(id)] = strengthColor(riskPctOf(r))
+      if (r.lastTrainedAt != null) out[Number(id)] = strengthColor(riskPctOf(r), colors)
     }
     return {
       fills: out,
       legend: [
-        { color: palette.success, label: t.muscle_kept },
-        { color: palette.warning, label: t.muscle_declining },
-        { color: palette.danger, label: t.muscle_high_risk },
+        { color: colors.success, label: t.muscle_kept },
+        { color: colors.warning, label: t.muscle_declining },
+        { color: colors.danger, label: t.muscle_high_risk },
         { color: baseFill, label: t.muscle_legend_absent.replace('{n}', String(RETENTION_WINDOW_DAYS)) },
       ],
     }
-  }, [segment, balance, fatigue, retention, baseFill, t])
+  }, [segment, balance, fatigue, retention, baseFill, t, colors])
 
   const selectedGroup = selectedId !== null ? muscleGroups.find((g) => g.id === selectedId) ?? null : null
 
@@ -208,7 +205,7 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
       )}
 
       {!loading && error && (
-        <Text style={{ fontSize: fontSize.sm, color: palette.danger }}>{t.muscle_load_error}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.danger }}>{t.muscle_load_error}</Text>
       )}
 
       {!loading && !error && !hasData && (
@@ -242,7 +239,7 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
               </Text>
             )}
             {segment === 'balance' && balance.neglected.length > 0 && !selectedGroup && (
-              <Text style={{ fontSize: fontSize.xs, color: palette.warning, marginTop: spacing[1] }}>
+              <Text style={{ fontSize: fontSize.sm, color: colors.warning, marginTop: spacing[1] }}>
                 {t.muscle_neglected_list.replace('{names}', balance.neglected.map(nameOf).join(', '))}
               </Text>
             )}
@@ -254,10 +251,10 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
             accessibilityState={{ expanded: listOpen }}
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1], marginTop: spacing[1], minHeight: MIN_TOUCH }}
           >
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: palette.accent }}>
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.workout }}>
               {listOpen ? t.muscle_hide_list : t.muscle_all}
             </Text>
-            <Ionicons name={listOpen ? 'chevron-up' : 'chevron-down'} size={16} color={palette.accent} />
+            <Ionicons name={listOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.workout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
           </TouchableOpacity>
 
           {listOpen && (
@@ -266,13 +263,13 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
                 .sort((a, b) => b.effectiveSets - a.effectiveSets || byName(a.muscleGroup, b.muscleGroup))
                 .map((entry) => (
                   <View key={entry.muscleGroup.id} style={{ marginBottom: spacing[3] }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing[1] }}>
                       <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{nameOf(entry.muscleGroup)}</Text>
-                      <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>
+                      <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>
                         {t.muscle_sets.replace('{n}', formatSets(entry.effectiveSets, lang))}
                       </Text>
                     </View>
-                    <MuscleLevelBar fraction={entry.level / 4} color={levelColor(entry.level)} trackColor={colors.glassInner} />
+                    <MuscleLevelBar fraction={entry.level / 4} color={levelColor(entry.level, colors)} trackColor={colors.glassInner} />
                   </View>
                 ))}
 
@@ -284,8 +281,8 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
                   return (
                     <View key={group.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing[2], borderBottomWidth: 1, borderBottomColor: colors.border }}>
                       <Text style={{ fontSize: fontSize.sm, color: colors.textPrimary }}>{nameOf(group)}</Text>
-                      <View style={{ paddingHorizontal: spacing[3], paddingVertical: 4, borderRadius: radius.full, backgroundColor: `${FATIGUE_COLOR[state]}18` }}>
-                        <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: FATIGUE_COLOR[state] }}>{fatigueLabel[state]}</Text>
+                      <View style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: tintOf(colors, FATIGUE_COLOR[state]) }}>
+                        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: FATIGUE_COLOR[state] }}>{fatigueLabel[state]}</Text>
                       </View>
                     </View>
                   )
@@ -302,7 +299,7 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
                 .map(({ group, r }) => (
                   <View key={group.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing[2], borderBottomWidth: 1, borderBottomColor: colors.border }}>
                     <Text style={{ fontSize: fontSize.sm, color: colors.textPrimary }}>{nameOf(group)}</Text>
-                    <Text style={{ fontSize: fontSize.xs, color: r?.lastTrainedAt != null ? strengthColor(riskPctOf(r)) : colors.textSubtle }}>
+                    <Text style={{ fontSize: fontSize.sm, color: r?.lastTrainedAt != null ? strengthColor(riskPctOf(r), colors) : colors.textMuted }}>
                       {detailOf(group)}
                     </Text>
                   </View>

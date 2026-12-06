@@ -7,7 +7,7 @@ import { GlassCard } from '../ui/GlassCard'
 import { Input } from '../ui/Input'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH } from '../../theme/tokens'
 import { categoryLabel, exerciseName, missingLabel, muscleGroupName } from './labels'
 
 interface Props {
@@ -43,23 +43,23 @@ export function LibraryTab({
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: spacing[4] }}>
         <View style={{ flexDirection: 'row', gap: spacing[2] }}>
           {equipment !== null && (
-            <TouchableOpacity onPress={onToggleOnlyAvailable} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing[3], paddingVertical: 7, borderRadius: radius.full, backgroundColor: onlyAvailable ? palette.success : colors.glassInner, borderWidth: 1, borderColor: onlyAvailable ? palette.success : colors.border }}>
-              <Ionicons name="construct-outline" size={12} color={onlyAvailable ? '#fff' : colors.textMuted} />
-              <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: onlyAvailable ? '#fff' : colors.textMuted }}>{t.wk_fits_mine}</Text>
+            <TouchableOpacity onPress={onToggleOnlyAvailable} accessibilityRole="button" accessibilityState={{ selected: onlyAvailable }} style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing[1], paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: onlyAvailable ? tintOf(colors, colors.success) : colors.glassInner, borderWidth: 1, borderColor: onlyAvailable ? colors.success : colors.border }}>
+              <Ionicons name="construct-outline" size={12} color={onlyAvailable ? colors.success : colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: onlyAvailable ? colors.success : colors.textMuted }}>{t.wk_fits_mine}</Text>
             </TouchableOpacity>
           )}
-          <TouchableOpacity onPress={() => onChangeFilterGroup(null)} style={{ paddingHorizontal: spacing[3], paddingVertical: 7, borderRadius: radius.full, backgroundColor: !filterGroupId ? palette.accent : colors.glassInner, borderWidth: 1, borderColor: !filterGroupId ? palette.accent : colors.border }}>
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: !filterGroupId ? '#fff' : colors.textMuted }}>{t.wk_all_n.replace('{n}', String(totalCount))}</Text>
+          <TouchableOpacity onPress={() => onChangeFilterGroup(null)} accessibilityRole="button" accessibilityState={{ selected: !filterGroupId }} style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: !filterGroupId ? tintOf(colors, colors.workout) : colors.glassInner, borderWidth: 1, borderColor: !filterGroupId ? tintOf(colors, colors.workout) : colors.border }}>
+            <Text style={{ fontSize: fontSize.sm, fontWeight: !filterGroupId ? fontWeight.bold : fontWeight.medium, color: !filterGroupId ? colors.workout : colors.textMuted }}>{t.wk_all_n.replace('{n}', String(totalCount))}</Text>
           </TouchableOpacity>
           {muscleGroups.map((mg) => (
-            <TouchableOpacity key={mg.id} onPress={() => onChangeFilterGroup(filterGroupId === mg.id ? null : mg.id)} style={{ paddingHorizontal: spacing[3], paddingVertical: 7, borderRadius: radius.full, backgroundColor: filterGroupId === mg.id ? palette.workout : colors.glassInner, borderWidth: 1, borderColor: filterGroupId === mg.id ? palette.workout : colors.border }}>
-              <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: filterGroupId === mg.id ? '#fff' : colors.textMuted }}>{muscleGroupName(mg, lang)}</Text>
+            <TouchableOpacity key={mg.id} onPress={() => onChangeFilterGroup(filterGroupId === mg.id ? null : mg.id)} accessibilityRole="button" accessibilityState={{ selected: filterGroupId === mg.id }} style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: filterGroupId === mg.id ? tintOf(colors, colors.workout) : colors.glassInner, borderWidth: 1, borderColor: filterGroupId === mg.id ? tintOf(colors, colors.workout) : colors.border }}>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: filterGroupId === mg.id ? fontWeight.bold : fontWeight.medium, color: filterGroupId === mg.id ? colors.workout : colors.textMuted }}>{muscleGroupName(mg, lang)}</Text>
             </TouchableOpacity>
           ))}
         </View>
       </ScrollView>
 
-      <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, marginBottom: spacing[3] }}>
+      <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing[3] }}>
         {exercises.length === 1 ? t.wk_one_exercise : t.wk_n_exercises.replace('{n}', String(exercises.length))}{canAddSet ? t.wk_add_set_hint : ''}
       </Text>
 
@@ -77,12 +77,12 @@ export function LibraryTab({
             >
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{exerciseName(ex, lang, t)}</Text>
-                <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 }}>
+                <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>
                   {muscleGroupName(ex.muscle_group, lang)} · {categoryLabel(ex.category, t)}
                   {ex.is_bodyweight ? ` · ${t.wk_bodyweight}` : ''}
                 </Text>
                 {missingLabel(ex, equipment, lang, t) && (
-                  <Text style={{ fontSize: fontSize.xs, color: palette.warning, marginTop: 2 }}>{missingLabel(ex, equipment, lang, t)}</Text>
+                  <Text style={{ fontSize: fontSize.xs, color: colors.warning, marginTop: spacing[1] }}>{missingLabel(ex, equipment, lang, t)}</Text>
                 )}
               </View>
               {canAddSet && (
@@ -90,19 +90,18 @@ export function LibraryTab({
                   onPress={() => onAddSet(ex)}
                   accessibilityRole="button"
                   accessibilityLabel={t.wk_add_set}
-                  hitSlop={8}
-                  style={{ paddingHorizontal: spacing[3], paddingVertical: 7, borderRadius: radius.full, backgroundColor: `${palette.workout}18`, borderWidth: 1, borderColor: `${palette.workout}30` }}
+                  style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radius.full, backgroundColor: tintOf(colors, colors.workout), borderWidth: 1, borderColor: colors.border }}
                 >
-                  <Text style={{ fontSize: fontSize.xs, color: palette.workout, fontWeight: fontWeight.semibold }}>+ Set</Text>
+                  <Text style={{ fontSize: fontSize.sm, color: colors.workout, fontWeight: fontWeight.semibold }}>+ Set</Text>
                 </TouchableOpacity>
               )}
-              <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />
+              <Ionicons name="chevron-forward" size={16} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             </TouchableOpacity>
           </GlassCard>
         ))}
         {exercises.length === 0 && (
           <View style={{ paddingTop: spacing[8], alignItems: 'center' }}>
-            <Text style={{ color: colors.textSubtle }}>{t.work_no_results}</Text>
+            <Text style={{ fontSize: fontSize.base, color: colors.textMuted }}>{t.work_no_results}</Text>
           </View>
         )}
       </View>

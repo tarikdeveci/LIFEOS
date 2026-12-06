@@ -6,7 +6,7 @@ import { Segmented } from '../ui/Segmented'
 import { Celebration, celebrate } from '../Celebration'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf } from '../../theme/tokens'
 import type { FinishSummary, UnfinishedChoice } from '../../hooks/useWorkoutSession'
 import { exerciseName } from './labels'
 
@@ -58,9 +58,9 @@ export function FinishWorkoutView({ unfinishedCount, choice, onChoice, duration,
             </View>
           )}
           {error && (
-            <Text accessibilityRole="alert" style={{ fontSize: fontSize.sm, color: palette.danger }}>{error}</Text>
+            <Text accessibilityRole="alert" style={{ fontSize: fontSize.sm, color: colors.danger }}>{error}</Text>
           )}
-          <Button label={saving ? t.wk_saving : t.wk_finish} onPress={onSave} loading={saving} fullWidth />
+          <Button tone="workout" label={saving ? t.wk_saving : t.wk_finish} onPress={onSave} loading={saving} fullWidth />
         </>
       )}
     </View>
@@ -84,8 +84,8 @@ function SummaryBody({ summary, onDone }: { summary: FinishSummary; onDone: () =
       <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{t.wkf_summary_title}</Text>
       <View style={{ flexDirection: 'row', gap: spacing[3] }}>
         {stats.map((s) => (
-          <View key={s.label} style={{ flex: 1, gap: 4, padding: spacing[3], borderRadius: radius.md, backgroundColor: `${palette.workout}14`, borderWidth: 1, borderColor: `${palette.workout}28` }}>
-            <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{s.label}</Text>
+          <View key={s.label} style={{ flex: 1, gap: spacing[1], padding: spacing[3], borderRadius: radius.md, backgroundColor: tintOf(colors, colors.workout), borderWidth: 1, borderColor: colors.border }}>
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{s.label}</Text>
             <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{s.value}</Text>
           </View>
         ))}
@@ -104,7 +104,7 @@ function SummaryBody({ summary, onDone }: { summary: FinishSummary; onDone: () =
           })}
         </View>
       )}
-      <Button label={t.wkf_done} onPress={onDone} fullWidth />
+      <Button tone="workout" label={t.wkf_done} onPress={onDone} fullWidth />
     </View>
   )
 }

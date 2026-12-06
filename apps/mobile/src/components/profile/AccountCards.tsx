@@ -6,7 +6,7 @@ import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import type { AccountStage } from '@/src/auth/accountStage'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 
 interface AccountCardsProps {
   stage: AccountStage | null
@@ -24,7 +24,7 @@ export function AccountCards({ stage }: AccountCardsProps) {
     return (
       <GlassCard style={{ marginBottom: spacing[4] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginBottom: spacing[2] }}>
-          <Ionicons name="cloud-upload-outline" size={19} color={palette.accent} />
+          <Ionicons name="cloud-upload-outline" size={19} color={colors.accent} />
           <Text style={{ flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.backup_card_title}</Text>
         </View>
         <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing[4] }}>{t.backup_card_body}</Text>
@@ -42,7 +42,7 @@ export function AccountCards({ stage }: AccountCardsProps) {
           activeOpacity={0.75}
           style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], minHeight: 44 }}
         >
-          <Ionicons name={stage === 'pending_email' ? 'mail-outline' : 'key-outline'} size={19} color={palette.accent} />
+          <Ionicons name={stage === 'pending_email' ? 'mail-outline' : 'key-outline'} size={19} color={colors.accent} />
           <Text style={{ flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
             {stage === 'pending_email' ? t.upgrade_pending_card : t.setpw_card}
           </Text>

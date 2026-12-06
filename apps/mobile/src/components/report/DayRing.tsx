@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import Animated, { useAnimatedProps } from 'react-native-reanimated'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { palette } from '@/src/theme/tokens'
+
 import { clamp01, type Progress } from './motion'
 import type { RingTone } from '@lifeos/shared'
 
@@ -63,15 +63,15 @@ function Segment({ index, count, tone, sweep, center, radius, arc, circumference
  * soluk, gerisi iz olarak kalır. Yüzde göstermez; günün neresinin dolduğunu gösterir.
  */
 export function DayRing({ tones, size, sweep, accessibilityLabel, children }: Props) {
-  const { isDark } = useTheme()
+  const { colors } = useTheme()
   const center = size / 2
   const radius = (size - STROKE) / 2
   const circumference = 2 * Math.PI * radius
   const count = Math.max(tones.length, 1)
   const slot = circumference / count
   const arc = count > 1 ? slot - GAP : circumference
-  const color = isDark ? palette.accent2 : palette.accent
-  const track = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.10)'
+  const color = colors.accent
+  const track = `${colors.textPrimary}1F`
 
   return (
     <View

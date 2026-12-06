@@ -71,7 +71,7 @@ export function ReportError({ onBack, onRetry, retrying }: ErrorProps) {
         <BackButton onPress={onBack} />
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing[3], paddingBottom: spacing[12] }}>
-        <Ionicons name="cloud-offline-outline" size={36} color={colors.textSubtle} />
+        <Ionicons name="cloud-offline-outline" size={36} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
         <Text accessibilityRole="header" style={{ fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.textPrimary, textAlign: 'center' }}>
           {t.report_error_title}
         </Text>
@@ -93,7 +93,7 @@ export function ReportMissing({ onBack, onToday }: { onBack: () => void; onToday
         <BackButton onPress={onBack} />
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing[3], paddingBottom: spacing[12] }}>
-        <Ionicons name="calendar-clear-outline" size={36} color={colors.textSubtle} />
+        <Ionicons name="calendar-clear-outline" size={36} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
         <Text accessibilityRole="header" style={{ fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.textPrimary, textAlign: 'center' }}>
           {t.report_missing_title}
         </Text>
@@ -111,7 +111,7 @@ export function EmptyDay() {
   return (
     <GlassCard padding={spacing[5]}>
       <View style={{ gap: spacing[2] }}>
-        <Ionicons name="calendar-clear-outline" size={24} color={colors.textSubtle} />
+        <Ionicons name="calendar-clear-outline" size={24} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
         <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.report_empty_title}</Text>
         <Text style={{ fontSize: fontSize.base, lineHeight: 22, color: colors.textSecondary }}>{t.report_empty_body}</Text>
       </View>
