@@ -3,6 +3,7 @@
 import { Fragment, type ReactNode } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
+import { prevClock } from './dayTime'
 
 interface RevealProps {
   children: ReactNode
@@ -74,7 +75,9 @@ interface SectionHeadingProps {
 export function SectionHeading({ eyebrow, title, desc, align = 'left' }: SectionHeadingProps) {
   const [time, label] = splitEyebrow(eyebrow)
   const center = align === 'center'
-  const [hh, mm] = time?.split(':') ?? []
+  const hh = time?.slice(0, 2) ?? ''
+  const mm = time?.slice(3, 5) ?? ''
+  const from = time ? prevClock(time) : null
   return (
     <div className={center ? 'mx-auto max-w-4xl text-center' : 'max-w-4xl'}>
       {time && (
@@ -85,16 +88,14 @@ export function SectionHeading({ eyebrow, title, desc, align = 'left' }: Section
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.5 }}
-          className="text-primary overflow-hidden pb-[0.04em] text-[clamp(5.5rem,15vw,13.5rem)] leading-[0.82] font-semibold tracking-[-0.06em] tabular-nums"
+          className="text-primary font-display text-[clamp(6rem,16vw,15rem)] leading-none tracking-[-0.03em]"
         >
-          <motion.span
-            className="inline-block"
-            variants={{ hidden: { y: '100%' }, show: { y: 0, transition: { duration: 0.9, ease: RISE_EASE } } }}
-          >
-            {hh}
+          <span className="sr-only">{time}</span>
+          <span aria-hidden>
+            <Odometer from={from?.slice(0, 2) ?? hh} to={hh} delay={0} />
             <span className="landing-colon">:</span>
-            {mm}
-          </motion.span>
+            <Odometer from={from?.slice(3, 5) ?? mm} to={mm} delay={0.12} />
+          </span>
         </motion.p>
       )}
       <motion.p
@@ -129,6 +130,45 @@ export function SectionHeading({ eyebrow, title, desc, align = 'left' }: Section
         </motion.p>
       )}
     </div>
+  )
+}
+
+// Saat sayacı gibi: her hane bir önceki bölümün saatinden ileri doğru döner (17 -> 18 -> 19...).
+// Haneler farklı mesafe katettiği için aynı anda başlayıp ayrı yerlerde durur. Hareketi azalt
+// ayarında şerit atlamadan son haneye geçer; şerit sunucuda da aynı çizilir (hidrasyon).
+function Odometer({ from, to, delay }: { from: string; to: string; delay: number }) {
+  const reduce = useReducedMotion()
+  return (
+    <>
+      {Array.from(to, (digit, i) => {
+        const start = Number(from[i] ?? digit)
+        const end = Number(digit)
+        const steps = (end - start + 10) % 10
+        const strip = Array.from({ length: steps + 1 }, (_, k) => (start + k) % 10)
+        return (
+          // Genişliği son hane belirler (yazı orantılı rakamlı); geçen haneler ortalanıp kırpılır.
+          <span key={i} className="relative inline-block overflow-hidden align-top">
+            <span className="invisible">{digit}</span>
+            <motion.span
+              className="absolute inset-x-0 top-0 flex flex-col items-center"
+              variants={{
+                hidden: { y: 0 },
+                show: {
+                  y: `${-steps}em`,
+                  transition: reduce ? { duration: 0 } : { delay: delay + i * 0.06, duration: 1 + steps * 0.08, ease: RISE_EASE },
+                },
+              }}
+            >
+              {strip.map((d, k) => (
+                <span key={k} className="block h-[1em]">
+                  {d}
+                </span>
+              ))}
+            </motion.span>
+          </span>
+        )
+      })}
+    </>
   )
 }
 

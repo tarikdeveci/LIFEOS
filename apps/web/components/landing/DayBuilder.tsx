@@ -115,7 +115,7 @@ export function DayBuilder({ copy, tr }: { copy: LandingCopy; tr: boolean }) {
                 {Array.from({ length: SPAN + 1 }, (_, i) => (
                   <div
                     key={i}
-                    className="border-border absolute border-t"
+                    className="absolute border-t border-white/10"
                     style={{ top: `${y(START + i)}%`, left: `${CAL.left - 6}%`, right: 0 }}
                   >
                     <span className="text-muted absolute -top-2 left-0 font-mono text-xs">
@@ -129,13 +129,13 @@ export function DayBuilder({ copy, tr }: { copy: LandingCopy; tr: boolean }) {
 
                 <motion.div
                   style={{ opacity: lateOpacity, top: `${y(11.25)}%` }}
-                  className="bg-tint-warning text-warning shadow-card absolute right-2 z-10 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-bold"
+                  className="text-warning absolute right-2 z-10 -translate-y-1/2 rounded-full bg-[rgb(6_9_20)] px-2.5 py-1 font-mono text-xs font-semibold ring-1 ring-current/40"
                 >
                   {copy.build_late}
                 </motion.div>
                 <motion.div
                   style={{ opacity: shiftedOpacity }}
-                  className="bg-tint-nutrition text-success shadow-card absolute right-2 bottom-0 z-10 flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-bold"
+                  className="text-success absolute right-2 bottom-0 z-10 flex items-center gap-1.5 rounded-full bg-[rgb(6_9_20)] px-2.5 py-1 font-mono text-xs font-semibold ring-1 ring-current/40"
                 >
                   ✓ {copy.build_shifted}
                 </motion.div>

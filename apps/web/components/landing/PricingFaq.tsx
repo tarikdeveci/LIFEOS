@@ -1,9 +1,8 @@
 'use client'
 
 import { useId, useState } from 'react'
-import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
-import { Reveal, SectionHeading } from './primitives'
+import { CtaLink, Reveal, SectionHeading } from './primitives'
 
 export interface Plan {
   name: string
@@ -34,13 +33,13 @@ export function Pricing({ eyebrow, title, subtitle, note, plans }: PricingProps)
           <Reveal key={plan.name} delay={i * 0.12} y={32}>
             <div
               className={
-                'bg-surface flex h-full flex-col rounded-2xl border p-6 ' +
-                (plan.highlight ? 'border-primary' : 'border-border')
+                'flex h-full flex-col rounded-2xl p-6 ' +
+                (plan.highlight ? 'bg-white/[0.04] ring-1 ring-white/40' : 'ring-1 ring-white/10')
               }
             >
               <div className="mb-4 min-h-6">
                 {plan.badge && (
-                  <span className="bg-tint-neutral text-primary rounded-full px-3 py-1 text-xs font-semibold">
+                  <span className="text-primary rounded-full px-3 py-1 font-mono text-xs font-semibold ring-1 ring-white/20">
                     {plan.badge}
                   </span>
                 )}
@@ -60,17 +59,12 @@ export function Pricing({ eyebrow, title, subtitle, note, plans }: PricingProps)
                   </li>
                 ))}
               </ul>
-              <Link
+              <CtaLink
+                label={plan.cta}
                 href={plan.href}
-                className={
-                  'inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-center text-sm font-semibold ' +
-                  (plan.href === '/register'
-                    ? 'bg-ink text-on-ink hover:bg-ink/90'
-                    : 'border-border bg-tint-neutral text-primary border')
-                }
-              >
-                {plan.cta}
-              </Link>
+                tone={plan.href === '/register' ? 'solid' : 'ghost'}
+                className="w-full"
+              />
             </div>
           </Reveal>
         ))}
@@ -91,7 +85,7 @@ export function Faq({ eyebrow, title, items }: FaqProps) {
   return (
     <section className="mx-auto max-w-3xl px-6 py-24">
       <SectionHeading eyebrow={eyebrow} title={title} align="center" />
-      <div className="divide-border border-border mt-12 divide-y border-y">
+      <div className="mt-12 divide-y divide-white/10 border-y border-white/10">
         {items.map(({ q, a }, i) => (
           <div key={q}>
             <h3>

@@ -81,6 +81,9 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
   göğüdür (`DaySky`): hero'da gece, bloklar logoya kilitlenirken şafak, akşam bölümlerinde gün
   batımı, kapanışta yıldızlı gece. Saat bölüm başlıklarındaki `data-clock` işaretlerinden okunur.
   Yeni bölüm bu fikre bir saat olarak eklenir; fikirden bağımsız efekt eklenmez.
+- Saat rakamı sayaç gibi döner: her hane bir önceki bölümün saatinden ileri yuvarlanır (`Odometer`,
+  `prevClock`). Rakam yazısı Instrument Serif (`font-display`), sadece saat rakamlarında; başlık
+  ve gövde sistem yazısında kalır. Düğme tek biçim: `CtaLink` hapı (dolu veya kenarlı).
 - Gök sadece zemin rengini değiştirir; yazı ve yüzey tokenları sabit kalır, gök hiçbir saatte
   açık temaya dönmez (beyaz yazı her saatte okunur). Gökte güneş yok: içeriğin yanında süs gibi
   duruyordu; saati rakam ve renk taşır.

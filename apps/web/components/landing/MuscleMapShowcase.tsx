@@ -50,7 +50,7 @@ export function MuscleMapShowcase({ copy, tr }: { copy: LandingCopy; tr: boolean
           <SectionHeading eyebrow={copy.muscle_eyebrow} title={copy.muscle_title} desc={copy.muscle_desc} />
 
           <Reveal delay={0.2} className="mt-12">
-            <div role="tablist" className="border-border bg-surface inline-flex rounded-2xl border p-1">
+            <div role="tablist" className="inline-flex rounded-full p-1 ring-1 ring-white/10">
               {tabs.map((t, i) => (
                 <button
                   key={t.key}
@@ -60,12 +60,12 @@ export function MuscleMapShowcase({ copy, tr }: { copy: LandingCopy; tr: boolean
                     setIdx(i)
                     setAuto(false)
                   }}
-                  className={`relative overflow-hidden rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${i === idx ? 'text-primary' : 'text-secondary hover:text-primary'}`}
+                  className={`relative min-h-11 overflow-hidden rounded-full px-4 py-2 text-sm font-semibold transition-colors ${i === idx ? 'text-primary' : 'text-secondary hover:text-primary'}`}
                 >
                   {i === idx && (
                     <motion.span
                       layoutId={reduce ? undefined : 'muscle-tab'}
-                      className="bg-elevated ring-border absolute inset-0 rounded-xl ring-1"
+                      className="absolute inset-0 rounded-full bg-white/10"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
@@ -73,7 +73,7 @@ export function MuscleMapShowcase({ copy, tr }: { copy: LandingCopy; tr: boolean
                   {i === idx && auto && inView && !reduce && (
                     <motion.span
                       key={`bar-${idx}`}
-                      className="bg-success absolute bottom-0 left-0 h-0.5"
+                      className="absolute bottom-0 left-0 h-px bg-white/60"
                       initial={{ width: '0%' }}
                       animate={{ width: '100%' }}
                       transition={{ duration: CYCLE_MS / 1000, ease: 'linear' }}
@@ -96,11 +96,11 @@ export function MuscleMapShowcase({ copy, tr }: { copy: LandingCopy; tr: boolean
                 </motion.p>
               </AnimatePresence>
             </div>
-            <span className="border-border bg-tint-nutrition text-success mt-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold">
-              ✓ {copy.muscle_free}
+            <span className="text-secondary mt-4 inline-flex items-center gap-2 font-mono text-sm">
+              <span className="text-success">✓</span> {copy.muscle_free}
             </span>
           </Reveal>
-          <div className="border-border bg-surface mt-8 rounded-2xl border p-5">
+          <div className="mt-10 border-t border-white/10 pt-6">
             <h3 className="text-base font-semibold">{copy.nutrition_title}</h3>
             <TypedMeal text={copy.nutrition_input} />
             <p className="text-secondary mt-3 text-sm leading-relaxed">{copy.nutrition_desc}</p>
@@ -112,7 +112,7 @@ export function MuscleMapShowcase({ copy, tr }: { copy: LandingCopy; tr: boolean
             <div className="[perspective:1400px]" onPointerMove={onMove} onPointerLeave={onLeave}>
               <motion.div
                 style={reduce ? undefined : { rotateX: rx, rotateY: ry }}
-                className="bg-surface shadow-card border-border relative mx-auto max-w-[520px] overflow-hidden rounded-[28px] border p-3 md:p-5"
+                className="relative mx-auto max-w-[520px] overflow-hidden rounded-[28px] bg-[rgb(6_9_20/0.6)] p-3 ring-1 ring-white/10 md:p-5"
               >
                 <div className="relative aspect-[684/789]">
                   <AnimatePresence initial={false}>
@@ -168,7 +168,7 @@ function TypedMeal({ text }: { text: string }) {
   const done = n >= text.length
   return (
     <div ref={ref}>
-      <p className="bg-tint-nutrition text-success mt-3 min-h-[3.25rem] rounded-xl p-4 text-sm">
+      <p className="text-primary mt-3 min-h-[3.25rem] rounded-xl p-4 font-mono text-sm ring-1 ring-white/10">
         <span className="sr-only">{text}</span>
         <span aria-hidden>
           {text.slice(0, n)}
@@ -182,7 +182,7 @@ function TypedMeal({ text }: { text: string }) {
             initial={false}
             animate={done ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 8, scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 400, damping: 22, delay: done ? 0.15 + i * 0.12 : 0 }}
-            className="border-border bg-surface text-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
+            className="text-primary inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-white/10"
           >
             <span className="text-success">✓</span>
             {item}

@@ -27,7 +27,7 @@ export function MobileShowcase({ copy, t }: MobileShowcaseProps) {
             href={APP_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-border bg-tint-neutral text-primary inline-flex min-h-11 items-center rounded-xl border px-4 py-3 text-sm font-semibold"
+            className="text-primary inline-flex min-h-11 items-center rounded-full px-5 py-3 text-sm font-semibold ring-1 ring-white/15 transition-colors hover:bg-white/5"
           >
             {t.mobile_appstore}
           </a>
@@ -35,7 +35,7 @@ export function MobileShowcase({ copy, t }: MobileShowcaseProps) {
             href={GOOGLE_PLAY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="border-border bg-tint-neutral text-primary inline-flex min-h-11 items-center rounded-xl border px-4 py-3 text-sm font-semibold"
+            className="text-primary inline-flex min-h-11 items-center rounded-full px-5 py-3 text-sm font-semibold ring-1 ring-white/15 transition-colors hover:bg-white/5"
           >
             {t.mobile_googleplay}
           </a>
@@ -83,7 +83,7 @@ function Phone({ index, progress, still, children }: PhoneProps) {
   return (
     <motion.div
       style={still ? undefined : { x, rotate, y, zIndex: index === 1 ? 2 : 1 }}
-      className="border-border bg-background shadow-card relative overflow-hidden rounded-2xl border"
+      className="relative overflow-hidden rounded-2xl bg-[rgb(6_9_20)] ring-1 ring-white/10"
     >
       {children}
     </motion.div>

@@ -1,3 +1,5 @@
+import { getLandingCopy } from './copy'
+
 // Sayfa tek bir gün: bölüm başlıklarındaki saatler (data-clock) kaydırmanın saatidir.
 // Menüdeki saat (DayClock) ve zemindeki gök (DaySky) aynı hesabı buradan okur.
 
@@ -11,6 +13,17 @@ export const toMin = (hhmm: string) => {
 
 export const fmt = (min: number) =>
   `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}`
+
+// Bölüm saatleri metindeki "07:30 · ..." üst satırlarından okunur (iki dilde aynı saatler).
+const MARKS = Object.entries(getLandingCopy('tr'))
+  .filter(([key]) => key.endsWith('_eyebrow'))
+  .map(([, value]) => (typeof value === 'string' ? /^(\d{2}:\d{2})/.exec(value)?.[1] : undefined))
+  .filter((t): t is string => Boolean(t))
+  .map(toMin)
+  .sort((a, b) => a - b)
+
+// Bir önceki bölümün saati; ilk bölüm gün doğmadan önceden başlar. Saat rakamı buradan yuvarlanır.
+export const prevClock = (time: string) => fmt(MARKS.filter((m) => m < toMin(time)).at(-1) ?? NIGHT_START)
 
 export interface DayReading {
   minutes: number

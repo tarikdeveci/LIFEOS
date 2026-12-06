@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Instrument_Serif } from 'next/font/google'
 import { APP_STORE_ID } from '@/components/landing/copy'
 import { LandingPage } from '@/components/landing/LandingPage'
 
@@ -9,6 +10,13 @@ export const metadata: Metadata = {
   itunes: { appId: APP_STORE_ID },
 }
 
+// Sadece tanıtım sayfasının saat rakamları için (DESIGN.md, Tanıtım sayfası); uygulama ekranları yüklemez.
+const display = Instrument_Serif({ subsets: ['latin'], weight: '400', variable: '--font-display', display: 'swap' })
+
 export default function HomePage() {
-  return <LandingPage />
+  return (
+    <div className={display.variable}>
+      <LandingPage />
+    </div>
+  )
 }

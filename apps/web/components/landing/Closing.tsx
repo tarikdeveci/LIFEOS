@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { motion, useInView, useReducedMotion } from 'motion/react'
 import type { LandingCopy } from './copy'
 import { Figure } from './Figure'
-import { LOGO_PARTS, SectionHeading } from './primitives'
+import { CtaLink, LOGO_PARTS, SectionHeading } from './primitives'
 
 interface ClosingProps {
   copy: LandingCopy
@@ -85,15 +85,10 @@ export function Closing({ t, copy }: ClosingProps) {
             </p>
           </Figure>
         </div>
-        <Link
-          href="/register"
-          className="bg-ink text-on-ink hover:bg-ink/90 mt-8 inline-flex min-h-11 items-center justify-center rounded-xl px-6 py-3 text-base font-semibold transition-transform hover:-translate-y-0.5"
-        >
-          {t.hero_cta_primary}
-        </Link>
+        <CtaLink label={t.hero_cta_primary} className="mt-8" />
         <p className="text-muted mt-4 text-sm">{t.hero_note}</p>
       </section>
-      <footer className="border-border border-t py-10">
+      <footer className="border-t border-white/10 py-10">
         <div className="mx-auto max-w-7xl px-6">
           <div className="flex flex-wrap items-center justify-between gap-5">
             <Link href="/" className="flex min-h-11 items-center gap-2">
@@ -121,7 +116,7 @@ export function Closing({ t, copy }: ClosingProps) {
               © {new Date().getFullYear()} LifeOS. {t.footer_rights}
             </p>
           </div>
-          <div className="border-border text-secondary mt-6 flex flex-wrap justify-center gap-x-5 border-t pt-5 text-sm">
+          <div className="text-secondary mt-6 flex border-white/10 flex-wrap justify-center gap-x-5 border-t pt-5 text-sm">
             {LEGAL_PATHS.map((href, i) => (
               <Link key={href} href={href} className="inline-flex min-h-11 items-center">
                 {copy.legal_links[i]}
