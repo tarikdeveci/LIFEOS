@@ -216,6 +216,9 @@ export const light = {
   // Zemin duz; gradyan anlam tasimiyordu
   gradientColors: ['#F3F3F5', '#F3F3F5'] as string[],
 
+  /** Yilbasi kari (Snowfall): acik zeminde gorunur soluk mavi gri, koyuda beyaza yakin. Sus, metin tasimaz. */
+  snow: '#9FB4CC',
+
   ...semantic(DOMAIN_LIGHT, TINT_LIGHT, { danger: '#D3224A', warning: '#966200', muted: '#66666F', soft: '#41414A', ink: '#17171C', onInk: '#FFFFFF' }),
 }
 
@@ -264,6 +267,8 @@ export const dark: typeof light = {
   shadowCard:  { shadowColor: '#000000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.30, shadowRadius: 12, elevation: 3 },
 
   gradientColors: ['#111114', '#111114'] as string[],
+
+  snow: '#EEF1F7',
 
   ...semantic(DOMAIN_DARK, TINT_DARK, { danger: '#F58F96', warning: '#E3A84A', muted: '#9A9AA4', soft: '#C8C8D0', ink: '#F2F2F5', onInk: '#111114' }),
 }

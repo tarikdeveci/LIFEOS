@@ -1,0 +1,50 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  /* Panel kökü isolate: -1 panel zemininin üstünde, içeriğin arkasında kalır. */
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Her kar tanesi panel yüksekliğinde bir sütun; nokta sütunun tepesinde durur,
+   sütunun yüzde ile kayması noktayı panelin tepesinden dibine indirir. */
+.snow {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  height: 100%;
+  width: var(--s);
+  will-change: transform;
+  animation: fall var(--t) linear var(--delay) infinite;
+}
+
+.snow::before {
+  content: '';
+  display: block;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: rgb(var(--color-subtle) / 0.6);
+  opacity: var(--o);
+}
+
+@keyframes fall {
+  0% { transform: translate3d(0, -5%, 0); }
+  50% { transform: translate3d(var(--sway), 50%, 0); }
+  100% { transform: translate3d(0, 100%, 0); }
+}
+
+.row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 4px;
+  margin-top: 12px;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+}
