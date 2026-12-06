@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { BODY_LIMITS, caloriesFromMacros, parseBodyMetrics } from '@lifeos/shared'
-import type { BodyMetricField, BodyMetrics } from '@lifeos/shared'
+import type { BodyMetricField, BodyMetrics, FitnessGoal, Gender } from '@lifeos/shared'
 import { Input } from '@/src/components/ui/Input'
 import { Button } from '@/src/components/ui/Button'
 import { BottomSheet } from '@/src/components/ui/BottomSheet'
@@ -17,8 +17,9 @@ import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH, hitSlopFor } 
 export interface ProfileState {
   displayName: string; email: string
   height: string; weight: string; age: string
-  gender: 'male' | 'female'
-  fitnessGoal: string; activityLevel: string
+  /** null: kullanıcı seçmedi; kayda yazılmaz, ekranda "Seçilmedi" görünür. */
+  gender: Gender | null
+  fitnessGoal: FitnessGoal | null; activityLevel: string
 }
 
 export interface NutritionState {
@@ -38,7 +39,7 @@ interface PhysicalInfoSheetProps {
   visible: boolean
   onClose: () => void
   profile: ProfileState
-  goals: { key: string; label: string; icon: string }[]
+  goals: { key: FitnessGoal; label: string; icon: string }[]
   levels: { key: string; label: string; sub: string }[]
   saving: boolean
   /** Başarılıysa true döner; false dönerse sheet açık kalır ve kayıt hatası gösterilir. */

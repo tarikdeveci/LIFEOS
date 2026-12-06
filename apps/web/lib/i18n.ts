@@ -169,6 +169,8 @@ const translations = {
     settings_activity: 'Weekly Activity Level',
     settings_fitness_goal: 'Fitness Goal',
     settings_goal_general: 'General Fitness',
+    settings_goal_endurance: 'Endurance',
+    settings_tdee_needs_body: 'Set your height and gender to see the TDEE estimate.',
     settings_goal_muscle: 'Muscle Gain',
     settings_goal_fat: 'Fat Loss',
     settings_tdee: 'Estimated TDEE',
@@ -492,6 +494,8 @@ const translations = {
 
     // Nutrition macro labels
     nutr_remaining_label: 'Remaining',
+    nutr_no_target: 'No daily target yet. Set one to see your progress.',
+    nutr_set_target: 'Set target',
     nutr_calories: 'Calories',
     nutr_protein: 'Protein',
     nutr_carbs: 'Carbs',
@@ -936,6 +940,8 @@ const translations = {
     settings_activity: 'Haftalık Aktivite Seviyesi',
     settings_fitness_goal: 'Fitness Hedefiniz',
     settings_goal_general: 'Genel Fitness',
+    settings_goal_endurance: 'Dayanıklılık',
+    settings_tdee_needs_body: 'TDEE tahmini için boyunu ve cinsiyetini seç.',
     settings_goal_muscle: 'Kas Kütlesi',
     settings_goal_fat: 'Yağ Yakma',
     settings_tdee: 'Hesaplanan TDEE',
@@ -1277,6 +1283,8 @@ const translations = {
     auth_or: 'veya',
 
     nutr_remaining_label: 'Kalan',
+    nutr_no_target: 'Henüz günlük hedef yok. İlerlemeni görmek için bir hedef belirle.',
+    nutr_set_target: 'Hedef belirle',
     nutr_calories: 'Kalori',
     nutr_protein: 'Protein',
     nutr_carbs: 'Karbonhidrat',
