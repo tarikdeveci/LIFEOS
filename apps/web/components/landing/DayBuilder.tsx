@@ -66,8 +66,8 @@ export function DayBuilder({ copy, tr }: { copy: LandingCopy; tr: boolean }) {
 
   return (
     <section ref={ref} className={`relative ${reduce ? '' : 'h-[320vh]'}`}>
-      <div className={`${reduce ? 'py-24' : 'sticky top-0 h-screen'} flex items-center overflow-hidden`}>
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+      <div className={`${reduce ? 'py-24' : 'sticky top-0 h-svh pt-[74px]'} flex items-center overflow-hidden`}>
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-6 lg:grid-cols-2 lg:gap-14">
           <div>
             <SectionHeading eyebrow={copy.build_eyebrow} title={copy.build_title} desc={copy.build_desc} />
             <ol className="mt-6 space-y-2 lg:space-y-5">

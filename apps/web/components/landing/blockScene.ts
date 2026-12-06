@@ -54,6 +54,8 @@ interface Block {
   logoColor: THREE.Color
   push: THREE.Vector3
   label: HTMLElement | null
+  // Şeritteki etiket sırası; dar ekranda yalnız her şeridin ilk etiketi görünür.
+  labelRank: number
 }
 
 // Her yüklemede aynı dağılım.
@@ -133,6 +135,7 @@ function buildBlocks(labels: readonly (readonly string[])[]): Block[] {
         logoColor,
         push: new THREE.Vector3(),
         label,
+        labelRank: k,
       })
     }
   })
@@ -158,6 +161,9 @@ export function mountBlockScene(host: HTMLElement, labels: readonly (readonly st
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
+  // Canvas'ın CSS boyutu host'a eşit olmalı; yoksa ekran ölçeği (DPR) kadar büyük çizilir,
+  // sahne sağa ve aşağı kayar, HTML etiketleri bloklardan kopar.
+  renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'
   host.appendChild(renderer.domElement)
 
   const labelLayer = document.createElement('div')
@@ -271,16 +277,16 @@ export function mountBlockScene(host: HTMLElement, labels: readonly (readonly st
     const visH = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2))
     const visW = visH * camera.aspect
     const narrow = camera.aspect < 0.95
-    const chaos = narrow ? { x: 0, y: -visH * 0.22, s: Math.min(0.6, visW / 16) } : { x: visW * 0.18, y: -0.2, s: 1 }
+    const chaos = narrow ? { x: 0, y: -visH * 0.3, s: Math.min(0.6, visW / 16) } : { x: visW * 0.18, y: -0.2, s: 1 }
     const day = { x: 0, y: 0.5, s: Math.min(0.9, (visW * 0.84) / LANE_SPAN) }
     // L ekranın üst yarısında durur; alttaki kilit başlığına yer kalır.
-    const logo = { x: 0, y: visH * 0.2, s: Math.min((visH * 0.42) / LOGO_H, (visW * 0.55) / (66 * UNIT)) }
+    const logo = { x: 0, y: visH * 0.14, s: Math.min((visH * 0.42) / LOGO_H, (visW * 0.55) / (66 * UNIT)) }
     const gA = smooth(0.05, 0.3, progress)
     const gL = smooth(0.5, 0.7, progress)
     const mix = (k: 'x' | 'y' | 's') => THREE.MathUtils.lerp(THREE.MathUtils.lerp(chaos[k], day[k], gA), logo[k], gL)
     group.position.set(mix('x'), mix('y'), 0)
     group.scale.setScalar(mix('s') * (1 + 0.09 * impact))
-    return { visW, visH }
+    return { visW, visH, narrow }
   }
 
   function frame() {
@@ -296,7 +302,7 @@ export function mountBlockScene(host: HTMLElement, labels: readonly (readonly st
       locked = false
     }
 
-    const { visW, visH } = layout()
+    const { visW, visH, narrow } = layout()
     tiltX += (pointerY * 0.18 - tiltX) * 0.06
     tiltY += (pointerX * 0.3 - tiltY) * 0.06
     const dayTilt = smooth(0.1, 0.35, progress) * (1 - smooth(0.5, 0.72, progress))
@@ -348,7 +354,7 @@ export function mountBlockScene(host: HTMLElement, labels: readonly (readonly st
         const x = ((world.x + 1) / 2) * width
         const y = ((1 - world.y) / 2) * height
         const op = expoOut(clamp01((t - 0.6 - b.introDelay) / 0.6)) * (1 - smooth(0, 0.45, aRaw))
-        b.label.style.opacity = world.z < 1 ? op.toFixed(3) : '0'
+        b.label.style.opacity = world.z < 1 && !(narrow && b.labelRank > 0) ? op.toFixed(3) : '0'
         b.label.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-180%)`
       }
     })

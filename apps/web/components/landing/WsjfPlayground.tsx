@@ -63,10 +63,10 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
   }
 
   return (
-    <section id="features" className="relative mx-auto max-w-7xl scroll-mt-24 px-6 py-28">
+    <section id="features" className="relative mx-auto max-w-7xl scroll-mt-24 px-6 py-24">
       <SectionHeading eyebrow={copy.wsjf_eyebrow} title={copy.wsjf_title} desc={copy.wsjf_desc} />
 
-      <div className="mt-10">
+      <div className="mt-12">
         <Figure label="Fig. 2" caption={copy.wsjf_caption}>
           <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
             <Reveal>

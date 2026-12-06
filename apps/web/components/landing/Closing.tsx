@@ -45,7 +45,7 @@ export function Closing({ t, copy }: ClosingProps) {
 
   return (
     <>
-      <section className="mx-auto max-w-4xl px-6 pt-28 pb-20 text-center">
+      <section className="mx-auto max-w-4xl px-6 py-24 text-center">
         <div ref={ref}>
           <LogoDrop seen={seen} title={copy.hero_scene_alt} />
         </div>

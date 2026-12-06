@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react'
 import type { LandingCopy } from './copy'
 import type { BlockScene } from './blockScene'
 import { LogoMark, Words } from './primitives'
@@ -83,7 +89,10 @@ export function Hero({ cta, note, copy }: HeroProps) {
     if (mode !== 'scene') return
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return
-      sceneRef.current?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1)
+      sceneRef.current?.setPointer(
+        (e.clientX / window.innerWidth) * 2 - 1,
+        (e.clientY / window.innerHeight) * 2 - 1,
+      )
     }
     window.addEventListener('pointermove', onMove, { passive: true })
     return () => window.removeEventListener('pointermove', onMove)
@@ -98,18 +107,23 @@ export function Hero({ cta, note, copy }: HeroProps) {
         <div
           ref={hostRef}
           aria-hidden
-          className={`absolute inset-0 transition-opacity duration-500 ${mode === 'scene' ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute inset-x-0 top-[74px] bottom-0 transition-opacity duration-500 ${mode === 'scene' ? 'opacity-100' : 'opacity-0'}`}
         />
 
         {still && (
           <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center lg:inset-y-0 lg:right-[8%] lg:left-auto lg:items-center">
-            <LogoMark title={copy.hero_scene_alt} className="h-48 w-48 sm:h-64 sm:w-64 lg:h-[26rem] lg:w-[26rem]" />
+            <LogoMark
+              title={copy.hero_scene_alt}
+              className="h-48 w-48 sm:h-64 sm:w-64 lg:h-[26rem] lg:w-[26rem]"
+            />
           </div>
         )}
 
         <motion.div
-          style={still ? undefined : { opacity: introOpacity, y: introY, pointerEvents: introEvents }}
-          className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 pt-28 lg:justify-center lg:pt-0"
+          style={
+            still ? undefined : { opacity: introOpacity, y: introY, pointerEvents: introEvents }
+          }
+          className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 pt-28 lg:justify-center lg:pt-0"
         >
           <div className="max-w-xl">
             <motion.p
@@ -154,40 +168,51 @@ export function Hero({ cta, note, copy }: HeroProps) {
             </motion.p>
 
             <motion.div
-              style={{ opacity: lockOpacity, y: lockY, scale: lockScale, pointerEvents: lockEvents }}
-              className="absolute inset-x-0 bottom-[9%] flex flex-col items-center gap-5 px-6 text-center"
+              style={{
+                opacity: lockOpacity,
+                y: lockY,
+                scale: lockScale,
+                pointerEvents: lockEvents,
+              }}
+              className="absolute inset-x-0 bottom-24 flex flex-col items-center gap-5 px-6 text-center"
             >
               <p className="text-primary max-w-3xl text-3xl leading-tight font-bold tracking-tight text-balance md:text-5xl">
                 {copy.hero_lock_title}
               </p>
               <CtaLink label={cta} />
             </motion.div>
-
-            <ol className="pointer-events-none absolute bottom-6 left-6 hidden gap-6 font-mono text-xs sm:flex">
-              {copy.hero_stages.map((label, i) => (
-                <li
-                  key={label}
-                  aria-current={stage === i ? 'step' : undefined}
-                  className={`flex items-center gap-2 transition-colors duration-300 ${
-                    stage === i ? 'text-primary' : 'text-muted'
-                  }`}
-                >
-                  <span
-                    className={`h-px transition-all duration-500 ${stage === i ? 'bg-primary w-8' : 'bg-border w-4'}`}
-                  />
-                  {String(i + 1).padStart(2, '0')} {label}
-                </li>
-              ))}
-            </ol>
           </>
         )}
 
-        <a
-          href="#features"
-          className="text-secondary hover:text-primary absolute right-6 bottom-6 hidden min-h-11 items-center gap-3 text-sm lg:flex"
-        >
-          {copy.hero_scroll} <span aria-hidden>↓</span>
-        </a>
+        {/* Alt satır hero metniyle aynı kapta: sol kenar başlığa, sağ kenar menüye hizalı. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-6">
+          <div className="mx-auto flex min-h-11 max-w-7xl items-center justify-between px-6">
+            {scrolling && (
+              <ol className="hidden gap-6 font-mono text-xs sm:flex">
+                {copy.hero_stages.map((label, i) => (
+                  <li
+                    key={label}
+                    aria-current={stage === i ? 'step' : undefined}
+                    className={`flex items-center gap-2 transition-colors duration-300 ${
+                      stage === i ? 'text-primary' : 'text-muted'
+                    }`}
+                  >
+                    <span
+                      className={`h-px transition-all duration-500 ${stage === i ? 'bg-primary w-8' : 'bg-border w-4'}`}
+                    />
+                    {String(i + 1).padStart(2, '0')} {label}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <a
+              href="#features"
+              className="text-secondary hover:text-primary pointer-events-auto ml-auto hidden min-h-11 items-center gap-3 text-sm lg:flex"
+            >
+              {copy.hero_scroll} <span aria-hidden>↓</span>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   )

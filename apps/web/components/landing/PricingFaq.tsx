@@ -26,7 +26,7 @@ interface PricingProps {
 
 export function Pricing({ eyebrow, title, subtitle, note, plans }: PricingProps) {
   return (
-    <section id="pricing" className="mx-auto max-w-5xl scroll-mt-24 px-6 py-20">
+    <section id="pricing" className="mx-auto max-w-5xl scroll-mt-24 px-6 py-24">
       <SectionHeading eyebrow={eyebrow} title={title} desc={subtitle} align="center" />
       <p className="text-secondary mx-auto mt-5 max-w-2xl text-center text-sm leading-relaxed">{note}</p>
       <div className="mt-12 grid gap-5 md:grid-cols-3">
@@ -89,9 +89,9 @@ export function Faq({ eyebrow, title, items }: FaqProps) {
   const [open, setOpen] = useState<number | null>(null)
   const id = useId()
   return (
-    <section className="mx-auto max-w-3xl px-6 py-20">
+    <section className="mx-auto max-w-3xl px-6 py-24">
       <SectionHeading eyebrow={eyebrow} title={title} align="center" />
-      <div className="divide-border border-border mt-10 divide-y border-y">
+      <div className="divide-border border-border mt-12 divide-y border-y">
         {items.map(({ q, a }, i) => (
           <div key={q}>
             <h3>

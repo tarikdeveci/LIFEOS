@@ -44,12 +44,12 @@ export function MuscleMapShowcase({ copy, tr }: { copy: LandingCopy; tr: boolean
   if (!tab) return null
 
   return (
-    <section className="relative overflow-hidden py-28">
+    <section className="relative overflow-hidden py-24">
       <div ref={ref} className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-2">
         <div>
           <SectionHeading eyebrow={copy.muscle_eyebrow} title={copy.muscle_title} desc={copy.muscle_desc} />
 
-          <Reveal delay={0.2} className="mt-10">
+          <Reveal delay={0.2} className="mt-12">
             <div role="tablist" className="border-border bg-surface inline-flex rounded-2xl border p-1">
               {tabs.map((t, i) => (
                 <button

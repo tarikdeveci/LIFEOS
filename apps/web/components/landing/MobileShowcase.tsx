@@ -18,7 +18,7 @@ export function MobileShowcase({ copy, t }: MobileShowcaseProps) {
   // Üç ekran ortada üst üste başlar, bölüm ekranın ortasına gelirken yelpaze gibi açılır.
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] })
   return (
-    <section ref={ref} id="mobile" className="mx-auto grid max-w-6xl scroll-mt-24 items-center gap-12 px-6 py-20 lg:grid-cols-2">
+    <section ref={ref} id="mobile" className="mx-auto grid max-w-7xl scroll-mt-24 items-center gap-14 px-6 py-24 lg:grid-cols-2">
       <div>
         <SectionHeading eyebrow={copy.mobile_eyebrow} title={copy.mobile_title} desc={copy.mobile_desc} />
         <p className="text-secondary mt-6 text-sm leading-relaxed">{copy.mobile_sync}</p>
