@@ -37,6 +37,7 @@ import { IntegrationsSection } from './IntegrationsSection'
 import { DeleteAccountSection } from './DeleteAccountSection'
 import { NotificationSettings } from './NotificationSettings'
 import { TimezoneSelect } from './TimezoneSelect'
+import { PlanningRulesSection } from './PlanningRulesSection'
 
 interface UserProfile {
   display_name: string
@@ -623,6 +624,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
           </div>
         </div>
       )}
+      {activeSection === 'profile' && <PlanningRulesSection userId={userId} />}
 
       {/* Beslenme Hedefleri */}
       {activeSection === 'nutrition' && (
