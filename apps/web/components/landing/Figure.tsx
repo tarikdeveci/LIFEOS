@@ -6,14 +6,15 @@ interface FigureProps {
   children: ReactNode
 }
 
+// Kutu yok: içerik sahnede durur, altında müze etiketi gibi tek satır açıklama.
 export function Figure({ label, caption, children }: FigureProps) {
   return (
-    <figure className="border-border bg-surface min-w-0 overflow-hidden rounded-2xl border">
-      <figcaption className="border-border flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b px-5 py-4">
-        <span className="text-muted shrink-0 font-mono text-xs">{label}</span>
-        <span className="text-secondary text-sm">{caption}</span>
+    <figure className="min-w-0">
+      {children}
+      <figcaption className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-white/[0.06] pt-4">
+        <span className="text-subtle shrink-0 font-mono text-xs">{label}</span>
+        <span className="text-muted text-sm">{caption}</span>
       </figcaption>
-      <div className="p-5 md:p-6">{children}</div>
     </figure>
   )
 }

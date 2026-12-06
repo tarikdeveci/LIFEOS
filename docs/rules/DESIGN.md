@@ -71,6 +71,22 @@ Sebep: silme butonları çok küçük (#39).
 bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `textSecondary` /
 `textMuted`; `textSubtle` sadece pasif ipucu için, okunması gereken metinde kullanılmaz.
 
+### Tanıtım sayfası (web landing)
+
+Ürün ekranı değil, vitrin; bu bölüm sadece `apps/web/components/landing` için geçerlidir.
+- Tek tema: koyu (`.landing`, `globals.css`). Açık/koyu seçimi yok (kullanıcı kararı 2026-12-06:
+  "landingde kim niye uğraşsın").
+- Alan renkleri hero'daki 3B blokların ışığı olarak bölüm arkasında yumuşak leke (`.landing-glow`)
+  ve blok biçiminde kullanılabilir; ürün ekranının "renk sadece veride" kuralı burada gevşer.
+  Mor gradyan perdesi, renkli kart dolgusu ve neon kenar yok.
+- Zemin lacivert tonlu koyu ve canlı: sayfanın arkasında dört logo renginin yavaş akan ışık alanı
+  (`.landing-field`). Cam bunun üstünde anlam kazanır; hareketi azalt açıksa alan durur.
+- Yüzey malzemesi cam (`.landing-glass`): bulanık ve doygun arka plan, üst kenarda ışık, imleci
+  izleyen parıltı; Chromium'da kenarı sıvı gibi büken SVG kırılması, diğer tarayıcıda düz bulanık.
+  Kullanıcı kararı 2026-12-06: "glass morphism, fluid glass, ruhumuz vardı". Cam sadece sabit
+  yüzeylerde (menü, panel, fiyat, kapanış); kaydırmayla hareket eden bloklarda bulanıklık yok.
+- Kırmızı ve sarı yine sadece anlam taşıyan yerde (öncelik seviyesi gibi veri).
+
 ## 5. Ortak bileşenler
 
 Hepsi `apps/mobile/src/components/ui/` altında. Aynı işi yapan yeni bileşen yazılmaz; eksik

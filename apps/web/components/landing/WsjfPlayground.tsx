@@ -5,7 +5,7 @@ import { motion, useInView, useSpring, useTransform, useReducedMotion } from 'mo
 import { calculateWsjf, wsjfToPriorityLabel, type WsjfScores } from '@lifeos/shared'
 import type { LandingCopy } from './copy'
 import { Figure } from './Figure'
-import { Reveal, SectionHeading } from './primitives'
+import { GLOW, Glow, Reveal, SectionHeading } from './primitives'
 
 // Başlangıç puanları dört öncelik seviyesini birer kez gösterecek şekilde seçildi;
 // sıra, gün kurma sahnesindeki havuzla aynı: vergi, doktor, sunum, dolap.
@@ -16,11 +16,12 @@ const INITIAL: WsjfScores[] = [
   { value_score: 2, urgency_score: 1, risk_score: 1, effort_score: 3, friction_score: 3 },
 ]
 
-const LEVEL_STYLE = {
-  critical: 'bg-tint-danger text-danger ring-border',
-  high: 'bg-tint-warning text-warning ring-border',
-  medium: 'bg-tint-tasks text-accent ring-border',
-  low: 'bg-tint-neutral text-muted ring-border',
+// Seviye veri: renkli nokta ve yanında etiket (renk tek başına bilgi taşımaz).
+const LEVEL_DOT = {
+  critical: 'bg-danger',
+  high: 'bg-warning',
+  medium: 'bg-accent',
+  low: 'bg-muted',
 } as const
 
 type ScoreKey = keyof WsjfScores
@@ -63,12 +64,13 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
   }
 
   return (
-    <section id="features" className="relative mx-auto max-w-7xl scroll-mt-24 px-6 py-24">
+    <section id="features" className="relative mx-auto max-w-7xl scroll-mt-24 px-6 py-28 md:py-36">
+      <Glow rgb={GLOW.tasks} className="top-1/3 -right-[10%] h-[60vh] w-[45vw]" />
       <SectionHeading eyebrow={copy.wsjf_eyebrow} title={copy.wsjf_title} desc={copy.wsjf_desc} />
 
-      <div className="mt-12">
+      <div className="mt-16">
         <Figure label="Fig. 2" caption={copy.wsjf_caption}>
-          <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+          <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
             <Reveal>
               <ul ref={listRef} className="space-y-2.5" aria-live="polite">
                 {ranked.map(({ i, score }, rank) => {
@@ -91,18 +93,21 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
                         type="button"
                         onClick={() => setSelected(i)}
                         aria-pressed={isSel}
-                        className={`group flex w-full flex-wrap items-center gap-3 rounded-2xl border p-4 text-left transition-colors ${
-                          isSel ? 'border-accent bg-tint-tasks' : 'border-border bg-surface hover:border-accent'
+                        className={`group flex min-h-16 w-full flex-wrap items-center gap-3 rounded-2xl px-5 py-4 text-left transition-[background,box-shadow] duration-300 ${
+                          isSel
+                            ? 'landing-glass'
+                            : 'hover:bg-white/[0.04] landing-lift'
                         }`}
                       >
-                        <span className="text-muted w-6 font-mono text-sm font-bold">{sorted ? rank + 1 : '?'}</span>
-                        <span className="text-primary flex-1 text-sm font-semibold md:text-base">
+                        <span className="text-subtle w-6 font-mono text-sm">{sorted ? String(rank + 1).padStart(2, '0') : '··'}</span>
+                        <span className="text-primary flex-1 text-base font-medium md:text-lg">
                           {copy.wsjf_tasks[i]}
                         </span>
-                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${LEVEL_STYLE[level]}`}>
+                        <span className="text-muted inline-flex items-center gap-2 text-xs">
+                          <span className={`h-1.5 w-1.5 rounded-full ${LEVEL_DOT[level]}`} />
                           {copy.wsjf_levels[level]}
                         </span>
-                        <span className="text-primary w-12 text-right font-mono text-sm font-bold tabular-nums">
+                        <span className="text-secondary w-12 text-right font-mono text-sm tabular-nums">
                           {score.toFixed(2)}
                         </span>
                       </button>
@@ -114,7 +119,7 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
             </Reveal>
 
             <Reveal delay={0.1}>
-              <div className="border-border bg-surface shadow-card relative overflow-hidden rounded-3xl border p-6 md:p-8">
+              <div className="landing-glass landing-glass-liquid overflow-hidden rounded-3xl p-6 md:p-8">
                 <motion.p
                   key={selected}
                   initial={reduce ? false : { opacity: 0, x: -8 }}
@@ -134,7 +139,7 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
                       tone="up"
                     />
                   ))}
-                  <div className="bg-elevated h-px" />
+                  <div className="h-px bg-white/[0.06]" />
                   {bottom.map((f) => (
                     <ScoreSlider
                       key={f.key}
@@ -146,7 +151,7 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
                   ))}
                 </div>
 
-                <div className="border-border relative mt-8 flex items-end justify-between gap-4 border-t pt-6">
+                <div className="relative mt-8 flex items-end justify-between gap-4 border-t border-white/[0.06] pt-6">
                   <div className="text-muted font-mono text-sm leading-relaxed">
                     ({cur.value_score} + {cur.urgency_score} + {cur.risk_score})
                     <br />÷ ({cur.effort_score} + {cur.friction_score})
@@ -165,6 +170,7 @@ export function WsjfPlayground({ copy }: { copy: LandingCopy }) {
   )
 }
 
+// Kaydırıcı yerine beş blok: puan, gün planındaki bloklar gibi üst üste dizilir.
 function ScoreSlider({
   label,
   value,
@@ -177,27 +183,32 @@ function ScoreSlider({
   tone: 'up' | 'down'
 }) {
   const reduce = useReducedMotion()
+  const fill = tone === 'up' ? 'bg-accent' : 'bg-workout'
   return (
-    <label className="flex items-center gap-4">
-      <span className="text-secondary w-20 text-sm">{label}</span>
-      <input
-        type="range"
-        min={1}
-        max={5}
-        step={1}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className={`min-h-11 min-w-0 flex-1 cursor-pointer ${tone === 'up' ? 'accent-accent' : 'accent-warning'}`}
-      />
-      <motion.span
-        key={value}
-        initial={reduce ? false : { scale: 1.5, opacity: 0.4 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="text-primary w-4 text-right font-mono text-sm font-bold"
-      >
-        {value}
-      </motion.span>
-    </label>
+    <div className="flex items-center gap-4" role="radiogroup" aria-label={label}>
+      <span className="text-secondary w-20 shrink-0 text-sm">{label}</span>
+      <div className="flex flex-1 gap-1.5">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={value === n}
+            aria-label={`${label} ${n}`}
+            onClick={() => onChange(n)}
+            className="group flex min-h-11 flex-1 items-center"
+          >
+            <motion.span
+              initial={false}
+              animate={{ opacity: n <= value ? 1 : 0.14, scaleY: n === value && !reduce ? [1, 1.35, 1] : 1 }}
+              transition={{ duration: 0.3 }}
+              className={`block h-3 w-full rounded-[4px] ${n <= value ? fill : 'bg-white group-hover:opacity-40'}`}
+            />
+          </button>
+        ))}
+      </div>
+      <span className="text-primary w-4 text-right font-mono text-sm tabular-nums">{value}</span>
+    </div>
   )
 }
 
@@ -209,7 +220,7 @@ function AnimatedScore({ value }: { value: number }) {
     spring.set(value)
   }, [spring, value])
   return (
-    <motion.span className="text-primary block font-mono text-5xl font-black tabular-nums">
+    <motion.span className="text-primary block text-7xl leading-none font-semibold tracking-[-0.05em] tabular-nums md:text-8xl">
       {reduce ? value.toFixed(2) : text}
     </motion.span>
   )

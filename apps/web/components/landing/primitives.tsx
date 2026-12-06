@@ -1,6 +1,7 @@
 'use client'
 
 import { Fragment, type ReactNode } from 'react'
+import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
 
 interface RevealProps {
@@ -73,7 +74,7 @@ export function SectionHeading({ eyebrow, title, desc, align = 'left' }: Section
   const [time, label] = splitEyebrow(eyebrow)
   const center = align === 'center'
   return (
-    <div className={center ? 'mx-auto max-w-2xl text-center' : 'max-w-xl'}>
+    <div className={center ? 'mx-auto max-w-3xl text-center' : 'max-w-2xl'}>
       <motion.p
         initial={{ opacity: 0, x: center ? 0 : -12 }}
         whileInView={{ opacity: 1, x: 0 }}
@@ -98,7 +99,7 @@ export function SectionHeading({ eyebrow, title, desc, align = 'left' }: Section
         )}
         <span className="text-muted">{label}</span>
       </motion.p>
-      <h2 className="text-primary text-3xl leading-tight font-bold tracking-tight text-balance md:text-5xl">
+      <h2 className="text-primary text-4xl leading-[0.98] font-semibold tracking-[-0.035em] text-balance md:text-6xl lg:text-7xl">
         <Words text={title} inView start={0.1} />
       </h2>
       {desc && (
@@ -107,7 +108,7 @@ export function SectionHeading({ eyebrow, title, desc, align = 'left' }: Section
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.6 }}
           transition={{ delay: 0.35, duration: 0.6 }}
-          className="text-secondary mt-5 text-base leading-relaxed text-pretty md:text-lg"
+          className={`text-secondary mt-6 max-w-xl text-base leading-relaxed text-pretty md:text-lg ${center ? 'mx-auto' : ''}`}
         >
           {desc}
         </motion.p>
@@ -115,6 +116,51 @@ export function SectionHeading({ eyebrow, title, desc, align = 'left' }: Section
     </div>
   )
 }
+
+interface CtaLinkProps {
+  label: string
+  href?: string
+  tone?: 'solid' | 'ghost'
+  className?: string
+}
+
+// Sayfanın tek düğme biçimi: hap, ok işareti üzerine gelince ilerler.
+export function CtaLink({ label, href = '/register', tone = 'solid', className = '' }: CtaLinkProps) {
+  const look =
+    tone === 'solid'
+      ? 'bg-ink text-on-ink shadow-[0_0_0_1px_rgb(255_255_255/0.1),0_10px_40px_-10px_rgb(255_255_255/0.35)] hover:bg-white'
+      : 'text-primary bg-white/[0.04] ring-1 ring-white/10 hover:bg-white/[0.08]'
+  return (
+    <Link
+      href={href}
+      className={`group inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors ${look} ${className}`}
+    >
+      {label}
+      <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1">
+        <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
+  )
+}
+
+// Bölüm arkasındaki ışık. rgb: "155 165 253" gibi üçlü (logo blok renkleri).
+export function Glow({ rgb, className }: { rgb: string; className: string }) {
+  return (
+    <div
+      aria-hidden
+      className={`landing-glow pointer-events-none absolute -z-10 rounded-full ${className}`}
+      style={{ ['--glow' as string]: rgb }}
+    />
+  )
+}
+
+// Hero bloklarıyla aynı dört renk; bölümler ışığını buradan alır.
+export const GLOW = {
+  tasks: '155 165 253',
+  plan: '27 190 244',
+  nutrition: '28 207 109',
+  workout: '253 139 75',
+} as const
 
 const TIME_RE = /^(\d{2}:\d{2})\s*·\s*(.+)$/
 

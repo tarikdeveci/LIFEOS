@@ -94,7 +94,7 @@ export function DayClock() {
         initial={false}
         animate={{ opacity: state.visible ? 1 : 0 }}
         transition={{ duration: 0.3 }}
-        className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5"
+        className="pointer-events-none absolute inset-x-8 -bottom-px h-0.5"
       >
         <div className="bg-primary absolute inset-y-0 left-0" style={{ width: `${pct(state.minutes)}%` }} />
         {ticks.map((t) => (

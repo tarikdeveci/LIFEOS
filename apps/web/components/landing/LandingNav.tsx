@@ -14,8 +14,9 @@ interface LandingNavProps {
 
 export function LandingNav({ lang, onLang, languageLabel, labels }: LandingNavProps) {
   return (
-    <nav className="border-border bg-background fixed inset-x-0 top-0 z-50 border-b">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 md:px-6">
+    // Yüzen sıvı cam kapsül: sayfa altından akarken kenarı kırılır (DESIGN.md, Tanıtım sayfası).
+    <nav className="fixed inset-x-0 top-3 z-50 px-3 md:top-4">
+      <div className="landing-glass landing-glass-liquid mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-[28px] bg-[rgb(6_9_20/0.35)] py-1.5 pr-1.5 pl-4">
         <div className="flex items-center gap-4">
           <Link href="/" className="flex min-h-11 items-center gap-2">
             <Image src="/logo.png" alt="" width={32} height={32} className="rounded-lg" priority />
@@ -32,14 +33,14 @@ export function LandingNav({ lang, onLang, languageLabel, labels }: LandingNavPr
             <a
               key={href}
               href={href}
-              className="text-secondary hover:bg-tint-neutral inline-flex min-h-11 items-center rounded-lg px-3 text-sm"
+              className="text-secondary hover:text-primary inline-flex min-h-11 items-center rounded-full px-3 text-sm transition-colors"
             >
               {label}
             </a>
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <div className="border-border flex rounded-xl border p-0.5" role="group" aria-label={languageLabel}>
+          <div className="flex rounded-full p-0.5 ring-1 ring-white/10" role="group" aria-label={languageLabel}>
             {(['en', 'tr'] as const).map((l) => (
               <button
                 key={l}
@@ -47,8 +48,8 @@ export function LandingNav({ lang, onLang, languageLabel, labels }: LandingNavPr
                 onClick={() => onLang(l)}
                 aria-pressed={lang === l}
                 className={
-                  'min-h-11 min-w-11 rounded-lg text-sm font-semibold ' +
-                  (lang === l ? 'bg-tint-neutral text-primary' : 'text-muted hover:text-primary')
+                  'min-h-11 min-w-11 rounded-full text-xs font-semibold tracking-wide ' +
+                  (lang === l ? 'bg-white/10 text-primary' : 'text-muted hover:text-primary')
                 }
               >
                 {l.toUpperCase()}
@@ -60,7 +61,7 @@ export function LandingNav({ lang, onLang, languageLabel, labels }: LandingNavPr
           </Link>
           <Link
             href="/register"
-            className="bg-ink text-on-ink hover:bg-ink/90 inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold"
+            className="bg-ink text-on-ink inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors hover:bg-white"
           >
             {labels.signup}
           </Link>
