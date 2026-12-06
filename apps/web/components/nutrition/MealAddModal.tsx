@@ -334,7 +334,7 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
         <div className="flex flex-wrap gap-2">
           {(Object.keys(MEAL_TYPE_LABELS) as MealType[]).map((type) => (
             <button key={type} onClick={() => setMealType(type)}
-              className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition-all ${mealType === type ? 'bg-accent text-white shadow-sm' : 'bg-gray-100 text-muted hover:bg-gray-200'}`}>
+              className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition-all ${mealType === type ? 'bg-tint-nutrition text-success shadow-sm' : 'bg-tint-neutral text-muted hover:bg-border'}`}>
               <span>{MEAL_TYPE_ICONS[type]}</span>{MEAL_TYPE_LABELS[type]}
             </button>
           ))}
@@ -345,14 +345,14 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
             {/* Ekleme yolu: serbest metin (çözümleme hattı) ya da listeden seçim.
                 Listeden seçim model çağırmaz, ücretsiz planda da çalışır. */}
             {!isEdit && (
-              <div className="flex gap-1 rounded-xl bg-gray-100 p-1">
+              <div className="flex gap-1 rounded-xl bg-tint-neutral p-1">
                 {([
                   { key: 'text' as const, label: 'Yazarak' },
                   { key: 'search' as const, label: 'Listeden seç' },
                 ]).map(({ key, label }) => (
                   <button key={key} onClick={() => setAddMode(key)}
                     className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                      addMode === key ? 'bg-white text-primary shadow-sm' : 'text-muted hover:text-primary'
+                      addMode === key ? 'bg-elevated text-primary shadow-sm' : 'text-muted hover:text-primary'
                     }`}>
                     {label}
                   </button>
@@ -386,17 +386,17 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
                   value={foodQuery}
                   onChange={(e) => setFoodQuery(e.target.value)}
                   placeholder="Yumurta, ekmek, peynir..."
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-primary outline-none focus:border-accent"
+                  className="w-full rounded-xl border border-border bg-elevated px-3 py-2 text-sm text-primary outline-none focus:border-accent"
                 />
 
                 {pendingChoice ? (
-                  <div className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                  <div className="space-y-3 rounded-xl border border-border bg-tint-neutral p-3">
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold text-primary">{pendingChoice.label}</p>
                       <button onClick={() => { setPendingChoice(null); setPendingGrams('') }}
-                        className="shrink-0 rounded-lg p-1 text-muted hover:bg-gray-200">✕</button>
+                        className="shrink-0 rounded-lg p-1 text-muted hover:bg-border">✕</button>
                     </div>
-                    <p className="text-[11px] text-muted">
+                    <p className="text-xs text-muted">
                       {pendingChoice.kcal_per_100g} kcal / 100 g
                       {pendingChoice.source === 'corpus' ? ' · USDA' : ''}
                     </p>
@@ -407,7 +407,7 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
                         value={pendingGrams}
                         onChange={(e) => setPendingGrams(e.target.value)}
                         placeholder={String(pendingChoice.default_grams)}
-                        className="w-24 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-center text-sm text-primary outline-none focus:border-accent"
+                        className="w-24 rounded-lg border border-border bg-elevated px-2 py-1.5 text-center text-sm text-primary outline-none focus:border-accent"
                       />
                       <span className="text-xs text-muted">gram</span>
                       <Button size="sm" onClick={() => void handleAddChoice()} loading={addingChoice}>
@@ -421,14 +421,14 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
                       <button
                         key={`${food.source}-${food.id}`}
                         onClick={() => { setPendingChoice(food); setPendingGrams(String(food.default_grams)) }}
-                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-gray-100 bg-gray-50/80 px-3 py-2 text-left transition hover:border-accent hover:bg-white"
+                        className="flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-tint-neutral/80 px-3 py-2 text-left transition hover:border-accent hover:bg-elevated"
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-xs font-medium text-primary">{food.label}</span>
                           <span className="mt-0.5 flex items-center gap-1.5">
-                            <span className="text-[10px] text-muted">{food.kcal_per_100g} kcal / 100 g</span>
+                            <span className="text-xs text-muted">{food.kcal_per_100g} kcal / 100 g</span>
                             {food.source === 'corpus' && (
-                              <span className="rounded-full bg-amber-100 px-1.5 py-px text-[9px] font-bold text-amber-700">USDA</span>
+                              <span className="rounded-full bg-tint-neutral px-1.5 py-px text-xs font-bold text-secondary">USDA</span>
                             )}
                           </span>
                         </span>
@@ -437,7 +437,7 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
                     ))}
                   </div>
                 ) : (
-                  <p className="py-2 text-center text-[11px] text-muted">
+                  <p className="py-2 text-center text-xs text-muted">
                     Aramak için en az iki harf yaz.
                   </p>
                 )}
@@ -458,7 +458,7 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
         {step === 'review' && (
           <>
             {aiDegraded && (
-              <p className="rounded-xl bg-amber-50 px-3 py-2 text-[11px] text-amber-700">
+              <p className="rounded-xl bg-tint-warning px-3 py-2 text-xs text-warning">
                 {aiDegraded === 'budget'
                   ? "Bu ayki AI öğün çözümleme sınırına ulaştın, ayın 1'inde yenilenir. "
                   : 'AI katmanı şu anda kullanılamıyor. '}
@@ -470,12 +470,12 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
             {/* Yiyecek listesi — düzenlenebilir */}
             <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
               {parsedItems.map((item, idx) => (
-                <div key={idx} className="rounded-xl border border-gray-100 bg-gray-50/80 px-3 py-2">
+                <div key={idx} className="rounded-xl border border-border bg-tint-neutral/80 px-3 py-2">
                   <div className="flex items-center gap-2">
                     <input
                       value={item.name}
                       onChange={(e) => handleNameChange(idx, e.target.value)}
-                      className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-xs font-medium text-primary outline-none hover:border-gray-200 focus:border-accent focus:bg-white"
+                      className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-xs font-medium text-primary outline-none hover:border-border focus:border-accent focus:bg-elevated"
                     />
                     <input
                       type="text"
@@ -487,13 +487,13 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
                         delete next[idx]
                         return next
                       })}
-                      className="w-16 rounded-lg border border-gray-200 bg-white px-2 py-1 text-center text-xs text-primary outline-none focus:border-accent"
+                      className="w-16 rounded-lg border border-border bg-elevated px-2 py-1 text-center text-xs text-primary outline-none focus:border-accent"
                     />
-                    <span className="shrink-0 text-[10px] text-muted">{item.unit}</span>
+                    <span className="shrink-0 text-xs text-muted">{item.unit}</span>
                     <span className="shrink-0 w-14 text-right text-xs font-semibold text-accent">{item.calories} kcal</span>
                     <button
                       onClick={() => handleRemoveItem(idx)}
-                      className="shrink-0 rounded-lg p-1 text-muted hover:bg-danger/10 hover:text-danger"
+                      className="shrink-0 rounded-lg p-1 text-muted hover:bg-tint-danger hover:text-danger"
                     >
                       ✕
                     </button>
@@ -501,30 +501,30 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
 
                   {/* Bu sayı nereden geldi: aralık + hangi basamak cevapladı */}
                   {item.calories_min !== undefined && item.calories_max !== undefined && (
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5 pl-1 text-[10px] text-muted">
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 pl-1 text-xs text-muted">
                       <span className="font-medium">{item.calories_min}–{item.calories_max} kcal</span>
                       {item.resolve_rung && (
-                        <span className="rounded bg-gray-200/70 px-1.5 py-0.5">{RESOLVE_RUNG_LABELS[item.resolve_rung]}</span>
+                        <span className="rounded bg-border/70 px-1.5 py-0.5">{RESOLVE_RUNG_LABELS[item.resolve_rung]}</span>
                       )}
                       {item.portion_rung && (
-                        <span className="rounded bg-gray-200/70 px-1.5 py-0.5">
+                        <span className="rounded bg-border/70 px-1.5 py-0.5">
                           {PORTION_RUNG_LABELS[item.portion_rung]}
                           {item.portion_tolerance ? ` ±%${Math.round(item.portion_tolerance * 100)}` : ''}
                         </span>
                       )}
                       {item.source === 'corpus' && (
-                        <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-700">USDA — kontrol et</span>
+                        <span className="rounded bg-tint-warning px-1.5 py-0.5 text-warning">USDA, kontrol et</span>
                       )}
                       {item.disposition === 'confirm' && !itemApprovals[idx] && (
                         <button
                           onClick={() => setItemApprovals((approvals) => approvals.map((approved, i) => i === idx ? true : approved))}
-                          className="rounded bg-amber-600 px-2 py-0.5 font-semibold text-white hover:bg-amber-700"
+                          className="rounded bg-ink px-2 py-0.5 font-semibold text-on-ink hover:bg-ink/90"
                         >
                           Bu eşleşmeyi onayla
                         </button>
                       )}
                       {item.disposition === 'confirm' && itemApprovals[idx] && (
-                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-700">onaylandı</span>
+                        <span className="rounded bg-tint-nutrition px-1.5 py-0.5 text-success">onaylandı</span>
                       )}
                     </div>
                   )}
@@ -535,13 +535,13 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
             {/* Çözülemeyenler: uydurma yerine soru */}
             {questions.length > 0 && (
               <div className="space-y-2">
-                <p className="text-[11px] font-semibold text-muted">
+                <p className="text-xs font-semibold text-muted">
                   Emin olamadıklarım ({questions.length}) — tahmin yürütmedim
                 </p>
                 {questions.map((question, qIdx) => (
                   <div
                     key={`${question.kind}:${question.phrase}:${question.raw}`}
-                    className="rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2"
+                    className="rounded-xl border border-warning/30 bg-tint-warning/60 px-3 py-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-xs font-medium text-primary">
@@ -551,7 +551,7 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
                       </p>
                       <button
                         onClick={() => dismissQuestion(qIdx, `${question.kind}:${question.phrase}:${question.raw}`)}
-                        className="shrink-0 rounded-lg px-1.5 text-[10px] text-muted hover:text-danger"
+                        className="shrink-0 rounded-lg px-1.5 text-xs text-muted hover:text-danger"
                       >
                         atla
                       </button>
@@ -563,14 +563,14 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
                           <button
                             key={`${choice.source}:${choice.id}`}
                             onClick={() => void handleChoice(qIdx, question, choice)}
-                            className="rounded-lg border border-gray-200 bg-white px-2 py-1 text-[11px] text-primary hover:border-accent hover:text-accent"
+                            className="rounded-lg border border-border bg-elevated px-2 py-1 text-xs text-primary hover:border-accent hover:text-accent"
                           >
                             {choice.label}
                             <span className="ml-1 text-muted">{choice.kcal_per_100g} kcal/100g</span>
                           </button>
                         ))}
                         {question.choices.length === 0 && (
-                          <span className="text-[11px] text-muted">
+                          <span className="text-xs text-muted">
                             Bu yiyecek veritabanında yok. Elle ekleyebilirsin.
                           </span>
                         )}
@@ -587,7 +587,7 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
                             [`${question.kind}:${question.phrase}:${question.raw}`]: e.target.value,
                           }))}
                           placeholder="gram"
-                          className="w-24 rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs outline-none focus:border-accent"
+                          className="w-24 rounded-lg border border-border bg-elevated px-2 py-1 text-xs outline-none focus:border-accent"
                           min={0}
                         />
                         <Button size="sm" variant="ghost" onClick={() => void handleAmountAnswer(qIdx, question)}>
@@ -602,24 +602,24 @@ export function MealAddModal({ open, onClose, userId, onSubmit, onParseMeal, edi
 
             <button
               onClick={handleAddItem}
-              className="w-full rounded-xl border border-dashed border-gray-200 py-2 text-xs font-medium text-muted hover:border-accent hover:text-accent"
+              className="w-full rounded-xl border border-dashed border-border py-2 text-xs font-medium text-muted hover:border-accent hover:text-accent"
             >
               + Yiyecek Ekle
             </button>
 
             {/* Toplam */}
-            <div className="rounded-xl bg-accent/5 px-4 py-2.5">
+            <div className="rounded-xl bg-tint-tasks px-4 py-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-primary">{totalCalories} kcal</span>
-                <div className="flex gap-3 text-[11px]">
-                  <span className="font-semibold text-blue-500">P {Math.round(totalProtein)}g</span>
-                  <span className="font-semibold text-amber-500">K {Math.round(totalCarbs)}g</span>
-                  <span className="font-semibold text-red-500">Y {Math.round(totalFat)}g</span>
-                  <span className="font-semibold text-green-500">L {Math.round(parsedItems.reduce((s,i) => s + i.fiber, 0))}g</span>
+                <div className="flex gap-3 text-xs">
+                  <span className="font-semibold text-plan">P {Math.round(totalProtein)}g</span>
+                  <span className="font-semibold text-success">K {Math.round(totalCarbs)}g</span>
+                  <span className="font-semibold text-success">Y {Math.round(totalFat)}g</span>
+                  <span className="font-semibold text-success">L {Math.round(parsedItems.reduce((s,i) => s + i.fiber, 0))}g</span>
                 </div>
               </div>
               {range.hasRange && range.max > range.min && (
-                <p className="mt-0.5 text-[10px] text-muted">
+                <p className="mt-0.5 text-xs text-muted">
                   aralık {range.min}–{range.max} kcal · gramajı düzeltirsen daralır
                 </p>
               )}

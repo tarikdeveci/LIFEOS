@@ -116,7 +116,7 @@ export function CalendarFeedSection() {
       ) : (
         <>
           {newUrl && links && (
-            <div className="space-y-3 rounded-xl border border-warning/40 bg-warning/5 p-4">
+            <div className="space-y-3 rounded-xl border border-warning/40 bg-tint-warning p-4">
               <p className="text-xs font-semibold text-warning">{t.cal_copy_now}</p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 break-all rounded-lg bg-background px-3 py-2 font-mono text-xs text-primary">{newUrl}</code>

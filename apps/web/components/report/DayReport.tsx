@@ -72,7 +72,7 @@ function Hero({ date, report, summary, stale }: HeroProps) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold tracking-wider text-subtle">{t.report_kicker.toLocaleUpperCase(lang)}</span>
           {narrative?.source === 'ai' && (
-            <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-semibold text-accent">{t.report_ai_tag}</span>
+            <span className="rounded-full bg-tint-tasks px-2 py-0.5 text-xs font-semibold text-accent">{t.report_ai_tag}</span>
           )}
         </div>
         {narrative?.headline && <p className="text-sm text-muted">{dateLabel}</p>}
@@ -121,7 +121,7 @@ function Insight({ day, isAi, isPro, checking, upsell }: InsightProps) {
       <div className="flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-accent" />
         <h2 className="flex-1 text-base font-semibold text-primary">{t.report_ai_title}</h2>
-        {!isPro && !checking && <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent">{t.report_ai_pro}</span>}
+        {!isPro && !checking && <span className="rounded-full bg-tint-tasks px-2 py-0.5 text-xs font-bold text-accent">{t.report_ai_pro}</span>}
       </div>
       <p className="text-sm text-muted">{t.report_ai_hint}</p>
       <Button className="w-full" onClick={() => void day.askInsight()} loading={day.insightLoading} disabled={checking}>
@@ -129,7 +129,7 @@ function Insight({ day, isAi, isPro, checking, upsell }: InsightProps) {
       </Button>
       {upsell && (
         <Link href="/billing?source=daily_report"
-          className="inline-block rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90">
+          className="inline-block rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink hover:bg-ink/90">
           {t.plan_ai_go_pro}
         </Link>
       )}
@@ -194,7 +194,7 @@ export function DayReport({ rawDate }: DayReportProps) {
           <SectionTitle label={t.report_sec_well} />
           {view.lines.map((line, index) => (
             <p key={`${index}-${line}`} className="flex items-start gap-3 text-sm text-primary">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-tint-nutrition text-success">
                 <Check className="h-3 w-3" />
               </span>
               {line}

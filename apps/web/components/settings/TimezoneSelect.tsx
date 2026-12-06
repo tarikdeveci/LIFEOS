@@ -19,7 +19,7 @@ export function TimezoneSelect({ label, value, onChange }: TimezoneSelectProps) 
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-primary outline-none focus:border-accent dark:bg-surface"
+        className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-primary outline-none focus:border-accent"
       >
         {zones.map((zone) => (
           <option key={zone} value={zone}>{zone}</option>

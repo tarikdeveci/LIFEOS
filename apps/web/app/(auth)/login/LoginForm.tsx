@@ -10,7 +10,7 @@ import { ConfirmEmailPending } from './ConfirmEmailPending'
 type Tab = 'login' | 'register'
 
 const inputCls =
-  'w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20'
+  'w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20'
 
 /** /auth/callback kodu oturuma çeviremezse buraya ?error= ile döner. */
 function callbackError(): string | null {
@@ -145,7 +145,7 @@ export default function AuthForm({ defaultTab = 'login' }: { defaultTab?: Tab })
   if (mfaStep) {
     return (
       <div className="space-y-4">
-        <div className="rounded-xl bg-accent/5 border border-accent/20 p-4 text-center">
+        <div className="rounded-xl bg-tint-tasks border border-accent/20 p-4 text-center">
           <div className="mb-1 text-2xl">🔐</div>
           <p className="text-sm font-semibold text-primary">İki Faktörlü Doğrulama</p>
           <p className="mt-1 text-xs text-muted">Kimlik doğrulama uygulamanızdaki 6 haneli kodu girin</p>
@@ -162,11 +162,11 @@ export default function AuthForm({ defaultTab = 'login' }: { defaultTab?: Tab })
             className={`${inputCls} text-center text-xl tracking-widest`}
             autoFocus
           />
-          {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-danger">{error}</p>}
+          {error && <p className="rounded-lg bg-tint-danger px-4 py-2 text-sm text-danger">{error}</p>}
           <button
             type="submit"
             disabled={mfaLoading || mfaCode.length !== 6}
-            className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent/90 disabled:opacity-60"
+            className="w-full rounded-lg min-h-11 bg-ink px-4 py-2.5 text-sm font-semibold text-on-ink transition hover:bg-ink/90 disabled:opacity-60"
           >
             {mfaLoading ? 'Doğrulanıyor...' : 'Doğrula ve Giriş Yap'}
           </button>
@@ -193,13 +193,13 @@ export default function AuthForm({ defaultTab = 'login' }: { defaultTab?: Tab })
   return (
     <div>
       {/* Tab toggle */}
-      <div className="mb-6 flex rounded-xl bg-gray-100 p-1">
+      <div className="mb-6 flex rounded-xl bg-tint-neutral p-1">
         <button type="button" onClick={() => switchTab('login')}
-          className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${tab === 'login' ? 'bg-white text-primary shadow-sm' : 'text-muted hover:text-primary'}`}>
+          className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${tab === 'login' ? 'bg-surface text-primary shadow-sm' : 'text-muted hover:text-primary'}`}>
           Giriş Yap
         </button>
         <button type="button" onClick={() => switchTab('register')}
-          className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${tab === 'register' ? 'bg-white text-primary shadow-sm' : 'text-muted hover:text-primary'}`}>
+          className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${tab === 'register' ? 'bg-surface text-primary shadow-sm' : 'text-muted hover:text-primary'}`}>
           Kayıt Ol
         </button>
       </div>
@@ -209,7 +209,7 @@ export default function AuthForm({ defaultTab = 'login' }: { defaultTab?: Tab })
         type="button"
         onClick={() => void handleGoogleLogin()}
         disabled={loading}
-        className="mb-4 flex w-full items-center justify-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+        className="mb-4 flex w-full items-center justify-center gap-3 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-secondary transition hover:bg-tint-neutral disabled:opacity-60"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -221,9 +221,9 @@ export default function AuthForm({ defaultTab = 'login' }: { defaultTab?: Tab })
       </button>
 
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex-1 h-px bg-gray-200" />
+        <div className="flex-1 h-px bg-border" />
         <span className="text-xs text-muted">{t.auth_or}</span>
-        <div className="flex-1 h-px bg-gray-200" />
+        <div className="flex-1 h-px bg-border" />
       </div>
 
       {tab === 'login' ? (
@@ -244,9 +244,9 @@ export default function AuthForm({ defaultTab = 'login' }: { defaultTab?: Tab })
             <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)}
               required className={inputCls} placeholder="••••••••" />
           </div>
-          {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-danger">{error}</p>}
+          {error && <p className="rounded-lg bg-tint-danger px-4 py-2 text-sm text-danger">{error}</p>}
           <button type="submit" disabled={loading}
-            className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent/90 disabled:opacity-60">
+            className="w-full rounded-lg min-h-11 bg-ink px-4 py-2.5 text-sm font-semibold text-on-ink transition hover:bg-ink/90 disabled:opacity-60">
             {loading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
           </button>
         </form>
@@ -267,9 +267,9 @@ export default function AuthForm({ defaultTab = 'login' }: { defaultTab?: Tab })
             <input id="regPassword" type="password" value={regPassword} onChange={(e) => setRegPassword(e.target.value)}
               required minLength={8} className={inputCls} placeholder="En az 8 karakter" />
           </div>
-          {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-danger">{error}</p>}
+          {error && <p className="rounded-lg bg-tint-danger px-4 py-2 text-sm text-danger">{error}</p>}
           <button type="submit" disabled={loading}
-            className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent/90 disabled:opacity-60">
+            className="w-full rounded-lg min-h-11 bg-ink px-4 py-2.5 text-sm font-semibold text-on-ink transition hover:bg-ink/90 disabled:opacity-60">
             {loading ? 'Hesap oluşturuluyor...' : 'Kayıt Ol'}
           </button>
         </form>

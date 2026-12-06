@@ -11,25 +11,25 @@ interface WsjfSlidersProps {
 
 const SLIDER_CONFIG = [
   { key: 'value_score' as const, label: 'Değer', color: 'accent' },
-  { key: 'urgency_score' as const, label: 'Aciliyet', color: 'warning' },
-  { key: 'risk_score' as const, label: 'Risk', color: 'danger' },
-  { key: 'effort_score' as const, label: 'Efor', color: 'purple-500' },
-  { key: 'friction_score' as const, label: 'Sürtünme', color: 'gray-500' },
+  { key: 'urgency_score' as const, label: 'Aciliyet', color: 'accent' },
+  { key: 'risk_score' as const, label: 'Risk', color: 'accent' },
+  { key: 'effort_score' as const, label: 'Efor', color: 'accent' },
+  { key: 'friction_score' as const, label: 'Sürtünme', color: 'muted' },
 ] as const
 
 // Skor → renk (1-5 bar gösterimi)
 function scoreToColor(index: number, value: number, maxIndex: number): string {
-  if (index >= value) return 'bg-gray-200'
+  if (index >= value) return 'bg-border'
   if (maxIndex <= 2) return 'bg-accent' // value, urgency, risk → üst grup
-  return 'bg-purple-400' // effort, friction → alt grup
+  return 'bg-accent' // effort, friction → alt grup
 }
 
 export function WsjfSliders({ scores, onChange, readonly = false }: WsjfSlidersProps) {
   const priorityScore = calculateWsjf(scores)
 
   function getPriorityColor(score: number): string {
-    if (score >= 2.0) return 'text-danger'
-    if (score >= 1.5) return 'text-warning'
+    if (score >= 2.0) return 'text-accent'
+    if (score >= 1.5) return 'text-accent'
     if (score >= 1.0) return 'text-accent'
     return 'text-muted'
   }
@@ -37,7 +37,7 @@ export function WsjfSliders({ scores, onChange, readonly = false }: WsjfSlidersP
   return (
     <div className="space-y-3">
       {/* Hesaplanan skor */}
-      <div className="flex items-center justify-between rounded-xl bg-gray-50 px-4 py-3">
+      <div className="flex items-center justify-between rounded-xl bg-tint-neutral px-4 py-3">
         <span className="text-sm font-medium text-primary">Öncelik Skoru</span>
         <span className={`text-2xl font-bold ${getPriorityColor(priorityScore)}`}>
           {priorityScore.toFixed(2)}
@@ -56,7 +56,7 @@ export function WsjfSliders({ scores, onChange, readonly = false }: WsjfSlidersP
         return (
           <div key={config.key}>
             {groupIdx === 3 && (
-              <div className="mb-1 mt-3 border-t border-gray-100 pt-2">
+              <div className="mb-1 mt-3 border-t border-border pt-2">
                 <p className="text-xs font-medium text-muted">Maliyet Faktörleri ↓</p>
               </div>
             )}
@@ -75,8 +75,8 @@ export function WsjfSliders({ scores, onChange, readonly = false }: WsjfSlidersP
                       level <= value
                         ? isUpperGroup
                           ? 'bg-accent hover:bg-accent/80'
-                          : 'bg-purple-400 hover:bg-purple-400/80'
-                        : 'bg-gray-100 hover:bg-gray-200'
+                          : 'bg-accent hover:bg-accent/80'
+                        : 'bg-tint-neutral hover:bg-border'
                     } ${readonly ? 'cursor-default' : 'cursor-pointer'}`}
                     title={WSJF_SCORE_LABELS[level]}
                   />

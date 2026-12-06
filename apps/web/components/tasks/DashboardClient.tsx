@@ -123,9 +123,9 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
   const caloriePercent = Math.round((calorieNet / calorieTarget) * 100)
   const calorieBarWidth = `${Math.min(100, Math.max(0, caloriePercent))}%`
   const calorieBarColor =
-    caloriePercent > 120 ? '#EF4444' :
-    caloriePercent > 100 ? '#F59E0B' :
-    caloriePercent > 80  ? '#34A853' : '#4A90D9'
+    caloriePercent > 120 ? 'rgb(var(--color-warning))' :
+    caloriePercent > 100 ? 'rgb(var(--color-warning))' :
+    caloriePercent > 80  ? 'rgb(var(--color-success))' : 'rgb(var(--color-plan))'
 
   const handleCreate = useCallback(
     async (input: CreateTaskInput) =>
@@ -169,7 +169,7 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-semibold text-primary">
               <CheckSquare size={15} className="text-accent" /> {t.dash_todays_tasks}
-              <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">
+              <span className="rounded-full bg-tint-tasks px-2 py-0.5 text-xs font-medium text-accent">
                 {todayTasks.length}
               </span>
             </h2>
@@ -278,11 +278,11 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
                   className="inline-block rounded-full px-2 py-0.5 text-xs font-medium"
                   style={{
                     backgroundColor:
-                      todayWorkout.status === 'completed' ? '#34A85320' :
-                      todayWorkout.status === 'in_progress' ? '#F59E0B20' : '#6B728020',
+                      todayWorkout.status === 'completed' ? 'color-mix(in srgb, rgb(var(--color-success)) 13%, transparent)' :
+                      todayWorkout.status === 'in_progress' ? 'color-mix(in srgb, rgb(var(--color-workout)) 13%, transparent)' : 'color-mix(in srgb, rgb(var(--color-muted)) 13%, transparent)',
                     color:
-                      todayWorkout.status === 'completed' ? '#34A853' :
-                      todayWorkout.status === 'in_progress' ? '#F59E0B' : '#6B7280',
+                      todayWorkout.status === 'completed' ? 'rgb(var(--color-success))' :
+                      todayWorkout.status === 'in_progress' ? 'rgb(var(--color-workout))' : 'rgb(var(--color-muted))',
                   }}
                 >
                   {WORKOUT_STATUS_LABELS[todayWorkout.status]}
@@ -323,22 +323,22 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
                 </div>
                 <div className="mt-1 flex items-center justify-between">
                   {calorieBurned > 0 && (
-                    <p className="text-[10px] text-success">
+                    <p className="text-xs text-success">
                       -{Math.round(calorieBurned)} kcal antrenman
                     </p>
                   )}
                   {caloriePercent > 120 && (
-                    <p className="ml-auto text-[10px]" style={{ color: '#EF4444' }}>
+                    <p className="ml-auto text-xs" style={{ color: 'rgb(var(--color-warning))' }}>
                       Hedef %{caloriePercent - 100} aşıldı
                     </p>
                   )}
                   {caloriePercent > 100 && caloriePercent <= 120 && (
-                    <p className="ml-auto text-[10px]" style={{ color: '#F59E0B' }}>
+                    <p className="ml-auto text-xs" style={{ color: 'rgb(var(--color-warning))' }}>
                       Hedef biraz aşıldı
                     </p>
                   )}
                   {caloriePercent > 0 && caloriePercent < 80 && (
-                    <p className="ml-auto text-[10px]" style={{ color: '#4A90D9' }}>
+                    <p className="ml-auto text-xs" style={{ color: 'rgb(var(--color-plan))' }}>
                       %{100 - caloriePercent} açık
                     </p>
                   )}
@@ -347,9 +347,9 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
               {dailySummary && (
                 <div className="grid grid-cols-3 gap-1 text-center">
                   {[
-                    { label: 'P', value: dailySummary.protein, color: '#3B82F6' },
-                    { label: 'K', value: dailySummary.carbs, color: '#F59E0B' },
-                    { label: 'Y', value: dailySummary.fat, color: '#EF4444' },
+                    { label: 'P', value: dailySummary.protein, color: 'rgb(var(--color-plan))' },
+                    { label: 'K', value: dailySummary.carbs, color: 'rgb(var(--color-success))' },
+                    { label: 'Y', value: dailySummary.fat, color: 'rgb(var(--color-success))' },
                   ].map((m) => (
                     <div key={m.label}>
                       <p
@@ -358,7 +358,7 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
                       >
                         {Math.round(m.value)}g
                       </p>
-                      <p className="text-[10px] text-muted">{m.label}</p>
+                      <p className="text-xs text-muted">{m.label}</p>
                     </div>
                   ))}
                 </div>
@@ -378,9 +378,9 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
       <div className="glass rounded-2xl p-4">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="flex items-center gap-2 font-semibold text-primary"><TrendingUp size={15} /> {t.dash_this_week}</h3>
-          <div className="flex items-center gap-3 text-[10px] text-muted">
+          <div className="flex items-center gap-3 text-xs text-muted">
             <span className="flex items-center gap-1">
-              <span className="inline-block h-2 w-2 rounded-sm bg-green-400" />
+              <span className="inline-block h-2 w-2 rounded-sm bg-success" />
               Görev %
             </span>
             <span className="flex items-center gap-1">

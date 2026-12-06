@@ -36,7 +36,7 @@ export function AddBlockModal({ editor }: AddBlockModalProps) {
           <div className="flex flex-wrap gap-2">
             {(Object.keys(BLOCK_COLORS) as BlockType[]).map((type) => (
               <button key={type} onClick={() => setNewBlockType(type)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${newBlockType === type ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
+                className={`min-h-9 coarse:min-h-11 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${newBlockType === type ? 'bg-tint-plan text-plan' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
                 {t[`review_type_${type}`]}
               </button>
             ))}

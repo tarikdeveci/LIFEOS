@@ -11,7 +11,7 @@ interface MealCardProps {
 
 export function MealCard({ meal, onEdit, onDelete }: MealCardProps) {
   return (
-    <div className="group rounded-xl border border-gray-100 bg-white p-4 transition-all hover:border-gray-200 hover:shadow-sm">
+    <div className="group rounded-xl border border-border bg-surface p-4 transition-all hover:border-border hover:shadow-sm">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-lg">{MEAL_TYPE_ICONS[meal.meal_type]}</span>
@@ -22,7 +22,7 @@ export function MealCard({ meal, onEdit, onDelete }: MealCardProps) {
           {onEdit && (
             <button
               onClick={() => onEdit(meal)}
-              className="rounded-lg px-2 py-1 text-[11px] font-medium text-muted opacity-0 transition-all group-hover:opacity-100 hover:bg-accent/10 hover:text-accent"
+              className="rounded-lg px-2 py-1 text-xs font-medium text-muted opacity-0 transition-all group-hover:opacity-100 hover:bg-tint-tasks hover:text-accent"
             >
               Düzenle
             </button>
@@ -30,7 +30,7 @@ export function MealCard({ meal, onEdit, onDelete }: MealCardProps) {
           {onDelete && (
             <button
               onClick={(e) => { e.stopPropagation(); onDelete(meal.id) }}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-lg font-bold text-muted/40 transition-all hover:bg-red-50 hover:text-danger group-hover:text-muted"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-lg font-bold text-muted/40 transition-all hover:bg-tint-danger hover:text-danger group-hover:text-muted"
               title="Öğünü sil"
             >
               ×
@@ -53,7 +53,7 @@ export function MealCard({ meal, onEdit, onDelete }: MealCardProps) {
         </div>
       )}
 
-      <div className="mt-3 flex gap-3 text-[10px]">
+      <div className="mt-3 flex gap-3 text-xs">
         <span className="text-muted">P: <b className="text-primary">{Math.round(meal.total_protein)}g</b></span>
         <span className="text-muted">K: <b className="text-primary">{Math.round(meal.total_carbs)}g</b></span>
         <span className="text-muted">Y: <b className="text-primary">{Math.round(meal.total_fat)}g</b></span>

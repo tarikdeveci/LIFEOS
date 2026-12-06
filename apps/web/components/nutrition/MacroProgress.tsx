@@ -14,7 +14,7 @@ interface MacroProgressProps {
 const STATUS_COLORS = {
   low: { bar: 'bg-warning', text: 'text-warning' },
   ok: { bar: 'bg-success', text: 'text-success' },
-  over: { bar: 'bg-danger', text: 'text-danger' },
+  over: { bar: 'bg-warning', text: 'text-warning' },
 }
 
 export function MacroProgress({ label, emoji, unit, progress }: MacroProgressProps) {
@@ -38,7 +38,7 @@ export function MacroProgress({ label, emoji, unit, progress }: MacroProgressPro
         />
       </div>
       <div className="text-right">
-        <span className={`text-[10px] font-medium ${colors.text}`}>
+        <span className={`text-xs font-medium ${colors.text}`}>
           {progress.percentage}%
         </span>
       </div>
@@ -60,7 +60,7 @@ export function MacroDashboard({ calories, protein, carbs, fat, fiber }: MacroDa
   return (
     <div className="space-y-4">
       {/* Kalori — büyük gösterim */}
-      <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-accent/5 to-accent/10 p-5">
+      <div className="rounded-2xl border border-border/60 bg-surface p-5">
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm font-medium text-primary">🔥 {t.nutr_calories}</span>
           <span className={`text-xs font-medium ${STATUS_COLORS[calories.status].text}`}>
@@ -121,7 +121,7 @@ export function MacroNoTarget({ calories, protein, carbs, fat, fiber }: MacroNoT
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-border/60 bg-gradient-to-br from-accent/5 to-accent/10 p-5">
+      <div className="rounded-2xl border border-border/60 bg-surface p-5">
         <span className="text-sm font-medium text-primary">🔥 {t.nutr_calories}</span>
         <div className="mt-3 flex items-end gap-2">
           <span className="text-3xl font-bold text-primary">{Math.round(calories)}</span>

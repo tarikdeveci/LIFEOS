@@ -172,7 +172,7 @@ export function PlanningView({ userId }: PlanningViewProps) {
                 <button onClick={() => handleDateChange(1)} className="rounded-lg p-1.5 text-muted hover:bg-border/40">→</button>
                 {!isToday && (
                   <button onClick={() => void fetchDayData(supabase, userId, todayStr)}
-                    className="rounded-lg bg-accent/10 px-3 py-1 text-xs font-medium text-accent">{t.plan_today_btn}</button>
+                    className="rounded-lg bg-tint-tasks px-3 py-1 text-xs font-medium text-accent">{t.plan_today_btn}</button>
                 )}
               </>
             ) : (
@@ -217,7 +217,7 @@ export function PlanningView({ userId }: PlanningViewProps) {
               </div>
             ) : (
               <div className="glass rounded-2xl p-4 pt-2">
-                <DayTimeline busy={busy} programDays={programDays} timeBlocks={timeBlocks.map((b) => (b.completed_at ? { ...b, color: '#34A853' } : b))} onSlotClick={handleSlotClick} onBlockClick={openBlockDetail}
+                <DayTimeline busy={busy} programDays={programDays} timeBlocks={timeBlocks.map((b) => (b.completed_at ? { ...b, color: 'rgb(var(--color-success))' } : b))} onSlotClick={handleSlotClick} onBlockClick={openBlockDetail}
                   onBlockDrop={(blockId, newStart, newEnd) => {
                     // Sürüklenen yüzen blok (084) yeni saatine sabitlenir.
                     updateTimeBlock(supabase, blockId, { start_time: newStart, end_time: newEnd, day_part: null })
@@ -252,7 +252,7 @@ export function PlanningView({ userId }: PlanningViewProps) {
                 className="flex-1 rounded-xl border border-dashed border-border bg-background px-3 py-1.5 text-xs text-primary outline-none focus:border-accent focus:bg-surface"
                 disabled={quickAddLoading} />
               <button onClick={() => void handleQuickAddTask()} disabled={quickAddLoading || !quickAddTask.trim()}
-                className="rounded-xl bg-accent/10 px-2.5 py-1.5 text-xs font-bold text-accent hover:bg-accent/20 disabled:opacity-40">
+                className="rounded-xl bg-tint-tasks px-2.5 py-1.5 text-xs font-bold text-accent hover:bg-tint-tasks disabled:opacity-40">
                 {quickAddLoading ? '…' : '+'}
               </button>
             </div>

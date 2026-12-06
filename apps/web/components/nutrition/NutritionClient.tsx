@@ -63,10 +63,10 @@ function CoachActionButton({ action, onRun }: { action: CoachAction; onRun: (a: 
     <button
       onClick={() => void handleClick()}
       disabled={busy || done}
-      className={`rounded-full border px-3 py-1 text-[11px] font-medium transition ${
+      className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
         done
-          ? 'border-gray-200 bg-gray-50 text-gray-400'
-          : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+          ? 'border-border bg-tint-neutral text-muted'
+          : 'border-success/30 bg-tint-nutrition text-success hover:bg-tint-nutrition'
       }`}
     >
       {done
@@ -271,7 +271,7 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
           <button onClick={() => handleDateChange(1)} className="rounded-lg p-1.5 text-muted hover:bg-border/40">→</button>
           {!isToday && (
             <button onClick={() => void fetchDayNutrition(supabase, userId, today)}
-              className="rounded-lg bg-accent/10 px-3 py-1 text-xs font-medium text-accent">{t.nutr_today_btn}</button>
+              className="rounded-lg bg-tint-tasks px-3 py-1 text-xs font-medium text-accent">{t.nutr_today_btn}</button>
           )}
         </div>
         <Button onClick={() => setShowAddMeal(true)}>{t.nutr_add_meal}</Button>
@@ -284,17 +284,17 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
       ) : (
         <>
           {todayWorkout?.total_calories_burned && isToday && (
-            <div className="flex items-center justify-between rounded-2xl border border-pink-100 bg-pink-50 px-4 py-3">
+            <div className="flex items-center justify-between rounded-2xl border border-workout/30 bg-tint-workout px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="text-lg">💪</span>
                 <div>
-                  <p className="text-sm font-medium text-pink-800">{todayWorkout.name ?? 'Antrenman'} tamamlandı</p>
-                  <p className="text-xs text-pink-600">{todayWorkout.total_calories_burned} kcal {t.nutr_burned}</p>
+                  <p className="text-sm font-medium text-workout">{todayWorkout.name ?? 'Antrenman'} tamamlandı</p>
+                  <p className="text-xs text-workout">{todayWorkout.total_calories_burned} kcal {t.nutr_burned}</p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-sm font-bold text-pink-800">{t.nutr_net}: {Math.round((dailySummary?.calories ?? 0) - todayWorkout.total_calories_burned)} kcal</p>
-                <Link href="/workout" className="text-xs text-pink-600 hover:underline">Antrenman →</Link>
+                <p className="text-sm font-bold text-workout">{t.nutr_net}: {Math.round((dailySummary?.calories ?? 0) - todayWorkout.total_calories_burned)} kcal</p>
+                <Link href="/workout" className="text-xs text-workout hover:underline">Antrenman →</Link>
               </div>
             </div>
           )}
@@ -329,17 +329,17 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
                               {lang === 'en' && food.name_en ? food.name_en : food.name}
                             </p>
                             {(lang === 'en' ? food.name : food.name_en) && (
-                              <p className="text-[10px] text-muted/70">
+                              <p className="text-xs text-muted/70">
                                 {lang === 'en' ? food.name : food.name_en}
                               </p>
                             )}
-                            <p className="text-[10px] text-muted">{food.serving_size}{food.serving_unit} · P:{Math.round(food.protein)}g K:{Math.round(food.carbs)}g Y:{Math.round(food.fat)}g</p>
+                            <p className="text-xs text-muted">{food.serving_size}{food.serving_unit} · P:{Math.round(food.protein)}g K:{Math.round(food.carbs)}g Y:{Math.round(food.fat)}g</p>
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-semibold text-accent">{Math.round(food.calories)} kcal</span>
                             <button
                               onClick={() => setQuickAdd(quickAdd?.food.name === food.name ? null : { food, qty: food.serving_size, mealType: 'lunch' })}
-                              className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent hover:bg-accent/20"
+                              className="rounded-full bg-tint-tasks px-2 py-0.5 text-xs font-bold text-accent hover:bg-tint-tasks"
                             >
                               {quickAdd?.food.name === food.name ? '✕' : '+'}
                             </button>
@@ -347,12 +347,12 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
                         </div>
 
                         {quickAdd?.food.name === food.name && (
-                          <div className="mx-2 mb-2 rounded-xl border border-accent/20 bg-accent/5 p-3">
+                          <div className="mx-2 mb-2 rounded-xl border border-accent/20 bg-tint-tasks p-3">
                             <div className="mb-2 flex flex-wrap gap-1">
                               {(Object.keys(MEAL_TYPE_LABELS) as MealType[]).map((type) => (
                                 <button key={type}
                                   onClick={() => setQuickAdd((q) => q ? { ...q, mealType: type } : q)}
-                                  className={`rounded-lg px-2 py-1 text-[10px] font-medium transition-colors ${quickAdd.mealType === type ? 'bg-accent text-white' : 'bg-surface text-muted hover:bg-border/40'}`}>
+                                  className={`rounded-lg px-2 py-1 text-xs font-medium transition-colors ${quickAdd.mealType === type ? 'bg-tint-nutrition text-success' : 'bg-surface text-muted hover:bg-border/40'}`}>
                                   {MEAL_TYPE_ICONS[type]} {MEAL_TYPE_LABELS[type]}
                                 </button>
                               ))}
@@ -366,7 +366,7 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
                                 ≈{Math.round(food.calories * quickAdd.qty / food.serving_size)} kcal
                               </span>
                               <button onClick={() => void handleQuickAdd()} disabled={quickAdding}
-                                className="rounded-lg bg-accent px-3 py-1 text-xs font-medium text-white hover:bg-accent/90 disabled:opacity-60">
+                                className="rounded-lg bg-ink px-3 py-1 text-xs font-medium text-on-ink hover:bg-ink/90 disabled:opacity-60">
                                 {quickAdding ? '…' : 'Ekle'}
                               </button>
                             </div>
@@ -424,24 +424,24 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
       {/* Nutrition AI Chat — floating panel */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
         {chatOpen && (
-          <div className="flex w-96 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl shadow-indigo-900/20 ring-1 ring-black/5">
+          <div className="flex w-96 flex-col overflow-hidden rounded-2xl bg-surface shadow-soft ring-1 ring-border">
 
             {/* Header */}
-            <div className="flex items-center justify-between bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-3">
+            <div className="flex items-center justify-between bg-tint-nutrition px-4 py-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-lg backdrop-blur-sm">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface/20 text-lg backdrop-blur-sm">
                   🥗
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white">{t.nutr_coach_title}</p>
+                  <p className="text-sm font-semibold text-success">{t.nutr_coach_title}</p>
                   <div className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_4px_rgba(110,231,183,0.8)]" />
-                    <span className="text-[10px] text-white/80">{t.nutr_ai_online}</span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-success" />
+                    <span className="text-xs text-success">{t.nutr_ai_online}</span>
                   </div>
                 </div>
               </div>
               <button onClick={() => setChatOpen(false)}
-                className="rounded-lg p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white">
+                className="rounded-lg p-1.5 text-success transition hover:bg-surface/10 hover:text-success">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -450,16 +450,16 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
 
             {/* Kalan makro şeridi */}
             {dailySummary && target && isPro && (
-              <div className="flex items-center justify-between border-b border-gray-100 bg-emerald-50/50 px-4 py-2">
+              <div className="flex items-center justify-between border-b border-border bg-tint-nutrition/50 px-4 py-2">
                 {[
                   { label: 'Kalori', cur: dailySummary.calories, tgt: target.calories, unit: 'kcal' },
                   { label: 'Protein', cur: dailySummary.protein, tgt: target.protein, unit: 'g' },
                   { label: 'Karb', cur: dailySummary.carbs, tgt: target.carbs, unit: 'g' },
                 ].map(({ label, cur, tgt, unit }) => (
                   <div key={label} className="text-center">
-                    <p className="text-[10px] font-medium text-gray-500">{label}</p>
-                    <p className="text-xs font-bold text-emerald-700">
-                      {Math.max(0, Math.round(tgt - cur))}<span className="font-normal text-gray-400">{unit} kaldı</span>
+                    <p className="text-xs font-medium text-muted">{label}</p>
+                    <p className="text-xs font-bold text-success">
+                      {Math.max(0, Math.round(tgt - cur))}<span className="font-normal text-muted">{unit} kaldı</span>
                     </p>
                   </div>
                 ))}
@@ -469,11 +469,11 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
             {/* Pro paywall */}
             {!subLoading && !isPro && (
               <div className="flex flex-col items-center px-6 py-8 text-center">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-2xl">✨</div>
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-tint-tasks text-2xl">✨</div>
                 <p className="mb-1 text-sm font-semibold text-primary">{t.nutr_pro_feature}</p>
                 <p className="mb-4 text-xs text-muted">{t.nutr_pro_msg}</p>
                 <Link href="/billing"
-                  className="rounded-xl bg-accent px-5 py-2 text-xs font-semibold text-white hover:bg-accent/90 transition-colors">
+                  className="rounded-xl bg-ink px-5 py-2 text-xs font-semibold text-on-ink hover:bg-ink/90 transition-colors">
                   {t.nutr_go_pro}
                 </Link>
               </div>
@@ -484,11 +484,11 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
               <div className="flex max-h-80 min-h-[200px] flex-col gap-3 overflow-y-auto p-4">
                 {/* Karşılama balonu — her zaman görünür */}
                 <div className="flex items-end gap-2">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 text-sm">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint-nutrition text-sm">
                     🥗
                   </div>
                   <div className="max-w-[85%] space-y-2">
-                    <div className="rounded-2xl rounded-bl-sm bg-gray-100 px-3.5 py-2.5 text-xs text-gray-800">
+                    <div className="rounded-2xl rounded-bl-sm bg-tint-neutral px-3.5 py-2.5 text-xs text-primary">
                       {t.nutr_ai_welcome}
                     </div>
                     {chatMessages.length === 0 && (
@@ -496,7 +496,7 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
                         {[t.nutr_q1, t.nutr_q2, t.nutr_q3].map((q) => (
                           <button key={q}
                             onClick={() => void handleSendChat(q)}
-                            className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-medium text-emerald-700 transition hover:bg-emerald-100">
+                            className="rounded-full border border-success/30 bg-tint-nutrition px-3 py-1 text-xs font-medium text-success transition hover:bg-tint-nutrition">
                             {q}
                           </button>
                         ))}
@@ -509,15 +509,15 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
                 {chatMessages.map((msg, i) => (
                   <div key={i} className={`flex items-end gap-2 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
                     {msg.role === 'assistant' && (
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 text-sm">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint-nutrition text-sm">
                         🥗
                       </div>
                     )}
                     <div className="flex max-w-[80%] flex-col gap-1.5">
                       <div className={`whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                         msg.role === 'user'
-                          ? 'self-end rounded-br-sm bg-accent text-white'
-                          : 'rounded-bl-sm bg-gray-100 text-gray-800'
+                          ? 'self-end rounded-br-sm bg-tint-nutrition text-success'
+                          : 'rounded-bl-sm bg-tint-neutral text-primary'
                       }`}>
                         {msg.text}
                       </div>
@@ -531,13 +531,13 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
                 {/* Yazıyor animasyonu */}
                 {chatLoading && (
                   <div className="flex items-end gap-2">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 text-sm">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tint-nutrition text-sm">
                       🥗
                     </div>
-                    <div className="rounded-2xl rounded-bl-sm bg-gray-100 px-4 py-3">
+                    <div className="rounded-2xl rounded-bl-sm bg-tint-neutral px-4 py-3">
                       <div className="flex items-center gap-1">
                         {[0, 150, 300].map((delay) => (
-                          <span key={delay} className="h-1.5 w-1.5 rounded-full bg-gray-400 animate-bounce"
+                          <span key={delay} className="h-1.5 w-1.5 rounded-full bg-border animate-bounce"
                             style={{ animationDelay: `${delay}ms` }} />
                         ))}
                       </div>
@@ -550,19 +550,19 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
 
             {/* Input */}
             {isPro && (
-              <div className="border-t border-gray-100 p-3">
-                <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 focus-within:border-emerald-400 focus-within:bg-white transition-colors">
+              <div className="border-t border-border p-3">
+                <div className="flex items-center gap-2 rounded-xl border border-border bg-tint-neutral px-3 py-2 focus-within:border-success focus-within:bg-surface transition-colors">
                   <input
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void handleSendChat() } }}
                     placeholder={t.nutr_placeholder}
-                    className="flex-1 bg-transparent text-xs text-gray-800 outline-none placeholder:text-gray-400"
+                    className="flex-1 bg-transparent text-xs text-primary outline-none placeholder:text-muted"
                     disabled={chatLoading}
                   />
                   <button onClick={() => void handleSendChat()}
                     disabled={chatLoading || !chatInput.trim()}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500 text-white transition hover:bg-emerald-600 disabled:opacity-40">
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg coarse:h-11 coarse:w-11 bg-ink text-on-ink transition hover:bg-ink/90 disabled:opacity-40">
                     <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                     </svg>
@@ -576,14 +576,14 @@ export default function NutritionClient({ userId }: NutritionClientProps) {
         {/* Floating button */}
         <div className="relative">
           {!chatOpen && (
-            <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400 opacity-30" />
+            <span className="absolute inset-0 animate-ping rounded-full bg-success opacity-30" />
           )}
           <button
             onClick={() => setChatOpen((o) => !o)}
-            className={`relative flex h-14 w-14 items-center justify-center rounded-full text-xl shadow-lg transition-all duration-200 ${
+            className={`relative flex h-14 w-14 items-center justify-center rounded-full text-xl shadow-soft transition-all duration-200 ${
               chatOpen
-                ? 'bg-gray-200 text-gray-600 shadow-md'
-                : 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-500/40 hover:shadow-emerald-500/60 hover:scale-105'
+                ? 'bg-border text-secondary shadow-md'
+                : 'bg-tint-nutrition text-success hover:scale-105'
             }`}
           >
             {chatOpen ? (

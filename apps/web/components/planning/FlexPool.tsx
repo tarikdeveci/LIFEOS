@@ -22,13 +22,13 @@ export function FlexPool({
   const { t } = useLang()
   const totalEffort = tasks.reduce((s, task) => s + task.effort_score, 0)
   const effortPct = Math.min((totalEffort / dailyEffortLimit) * 100, 100)
-  const effortColor = effortPct > 100 ? 'bg-danger' : effortPct > 80 ? 'bg-warning' : 'bg-accent'
+  const effortColor = effortPct > 100 ? 'bg-warning' : effortPct > 80 ? 'bg-warning' : 'bg-accent'
 
   const statusColor: Record<TaskStatus, string> = {
     backlog: 'text-muted',
     planned: 'text-accent',
-    in_progress: 'text-warning',
-    blocked: 'text-danger',
+    in_progress: 'text-plan',
+    blocked: 'text-warning',
     done: 'text-success',
     deferred: 'text-muted',
   }
@@ -69,19 +69,19 @@ export function FlexPool({
                 </button>
 
                 {task.tags.length > 0 && (
-                  <span className="shrink-0 rounded-md bg-accent/8 px-1.5 py-0.5 text-[10px] text-accent">
+                  <span className="shrink-0 rounded-md bg-tint-tasks px-1.5 py-0.5 text-xs text-accent">
                     #{task.tags[0]}
                   </span>
                 )}
 
-                <span className="shrink-0 rounded-md bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium text-accent">
+                <span className="shrink-0 rounded-md bg-tint-tasks px-1.5 py-0.5 text-xs font-medium text-accent">
                   {task.effort_score}h
                 </span>
 
                 {onMarkDone && task.status !== 'done' && (
                   <button
                     onClick={(e) => { e.stopPropagation(); onMarkDone(task.id) }}
-                    className="shrink-0 rounded-lg p-1 text-muted opacity-0 transition-all hover:bg-success/10 hover:text-success group-hover:opacity-100"
+                    className="shrink-0 rounded-lg p-1 text-muted opacity-0 transition-all hover:bg-tint-nutrition hover:text-success group-hover:opacity-100"
                     title={t.plan_mark_done}
                   >
                     <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -90,13 +90,13 @@ export function FlexPool({
                   </button>
                 )}
                 {task.status === 'done' && (
-                  <span className="shrink-0 text-[10px] font-bold text-success">✓</span>
+                  <span className="shrink-0 text-xs font-bold text-success">✓</span>
                 )}
 
                 {onAssignToTimeline && task.status !== 'done' && (
                   <button
                     onClick={(e) => { e.stopPropagation(); onAssignToTimeline(task) }}
-                    className="shrink-0 rounded-lg p-1 text-muted opacity-0 transition-all hover:bg-accent/10 hover:text-accent group-hover:opacity-100"
+                    className="shrink-0 rounded-lg p-1 text-muted opacity-0 transition-all hover:bg-tint-tasks hover:text-accent group-hover:opacity-100"
                     title={t.plan_add_block}
                   >
                     <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

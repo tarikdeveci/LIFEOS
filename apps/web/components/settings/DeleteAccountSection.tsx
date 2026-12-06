@@ -43,7 +43,7 @@ export function DeleteAccountSection() {
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-danger/30 bg-danger/5 p-4">
+    <div className="space-y-3 rounded-xl border border-danger/30 bg-tint-danger p-4">
       <h2 className="text-lg font-semibold text-danger">{tr ? 'Hesabı kalıcı olarak sil' : 'Delete account permanently'}</h2>
       <p className="text-sm text-muted">
         {tr

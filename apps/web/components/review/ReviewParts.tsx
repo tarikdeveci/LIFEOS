@@ -14,14 +14,14 @@ interface MetricCardProps {
 }
 
 export function MetricCard({ label, value, detail, delta, deltaLabel }: MetricCardProps) {
-  const tone = delta == null || delta === 0 ? 'text-muted' : delta > 0 ? 'text-emerald-600' : 'text-rose-500'
+  const tone = delta == null || delta === 0 ? 'text-muted' : delta > 0 ? 'text-success' : 'text-muted'
   const arrow = delta == null || delta === 0 ? '' : delta > 0 ? '▲ ' : '▼ '
   return (
     <div className="glass rounded-2xl p-4">
       <p className="text-xs font-medium text-muted">{label}</p>
       <p className="mt-1 text-2xl font-bold text-primary">{value}</p>
       {detail && <p className="text-xs text-muted">{detail}</p>}
-      <p className={`mt-2 text-[11px] font-medium ${tone}`}>{arrow}{deltaLabel}</p>
+      <p className={`mt-2 text-xs font-medium ${tone}`}>{arrow}{deltaLabel}</p>
     </div>
   )
 }
@@ -47,12 +47,12 @@ export function DayBars({ days, dayName, plannedLabel, completedLabel, tasksLabe
               <div className="absolute bottom-0 w-full rounded-t-md bg-border/60" style={{ height: `${(day.plannedMinutes / max) * 100}%` }} />
               <div className="absolute bottom-0 w-full rounded-t-md bg-accent" style={{ height: `${(day.completedMinutes / max) * 100}%` }} />
             </div>
-            <span className="text-[11px] font-medium text-muted">{dayName(day.date)}</span>
-            <span className="text-[10px] text-muted">{day.tasksCompleted} {tasksLabel}</span>
+            <span className="text-xs font-medium text-muted">{dayName(day.date)}</span>
+            <span className="text-xs text-muted">{day.tasksCompleted} {tasksLabel}</span>
           </div>
         ))}
       </div>
-      <div className="flex gap-4 text-[11px] text-muted">
+      <div className="flex gap-4 text-xs text-muted">
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-border/60" />{plannedLabel}</span>
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-accent" />{completedLabel}</span>
       </div>

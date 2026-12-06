@@ -134,7 +134,7 @@ function toInput(f: FormState, isNew: boolean): CreateRoutineInput | FormError {
 }
 
 const toggle = (on: boolean) =>
-  `min-h-[36px] rounded-lg px-3 text-xs font-medium ${on ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`
+  `min-h-[36px] rounded-lg px-3 text-xs font-medium ${on ? 'bg-tint-plan text-plan' : 'bg-border/40 text-muted hover:bg-border/60'}`
 
 export function RoutineFormModal({ userId, open, routine, onClose, onSave, onDelete, defaultKind = 'block' }: RoutineFormModalProps) {
   const { t } = useLang()
@@ -265,12 +265,12 @@ export function RoutineFormModal({ userId, open, routine, onClose, onSave, onDel
                 <Input label={t.plan_end} type="time" value={form.end} onChange={(e) => patch({ end: e.target.value })} />
               </div>
             )}
-            {form.kind === 'task' && <p className="-mt-2 text-[10px] text-muted">{t.routines_time_optional}</p>}
+            {form.kind === 'task' && <p className="-mt-2 text-xs text-muted">{t.routines_time_optional}</p>}
             {form.kind === 'block' && !form.programId && (
               <div className="flex flex-wrap gap-1.5">
                 {(Object.keys(BLOCK_COLORS) as BlockType[]).filter((b) => b !== 'task').map((b) => (
                   <button key={b} type="button" onClick={() => patch({ blockType: b })}
-                    className={`rounded-lg px-3 py-1 text-xs font-medium ${form.blockType === b ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
+                    className={`rounded-lg px-3 py-1 text-xs font-medium ${form.blockType === b ? 'bg-tint-plan text-plan' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
                     {t[`review_type_${b}`]}
                   </button>
                 ))}

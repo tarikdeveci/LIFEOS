@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase/client'
 
 const inputCls =
-  'w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20'
+  'w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20'
 
 type Status =
   | { kind: 'idle' }
@@ -73,12 +73,12 @@ export function ResetPasswordForm() {
   if (status.kind === 'done') {
     return (
       <div className="space-y-4">
-        <div className="rounded-xl border border-accent/20 bg-accent/5 p-4">
+        <div className="rounded-xl border border-accent/20 bg-tint-tasks p-4">
           <p className="text-sm font-semibold text-primary">Şifren güncellendi</p>
           <p className="mt-1 text-xs text-muted">Bundan sonra yeni şifrenle giriş yapabilirsin.</p>
         </div>
         <Link href="/dashboard"
-          className="block w-full rounded-lg bg-accent px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-accent/90">
+          className="block w-full rounded-lg min-h-11 bg-ink px-4 py-2.5 text-center text-sm font-semibold text-on-ink transition hover:bg-ink/90">
           Panele git
         </Link>
       </div>
@@ -108,9 +108,9 @@ export function ResetPasswordForm() {
           <p className="mt-1 text-xs text-muted">Hesabında iki faktörlü doğrulama açık; uygulamandaki 6 haneli kodu gir.</p>
         </div>
       )}
-      {status.kind === 'error' && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-danger">{status.message}</p>}
+      {status.kind === 'error' && <p className="rounded-lg bg-tint-danger px-4 py-2 text-sm text-danger">{status.message}</p>}
       <button type="submit" disabled={status.kind === 'saving'}
-        className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-accent/90 disabled:opacity-60">
+        className="w-full rounded-lg min-h-11 bg-ink px-4 py-2.5 text-sm font-semibold text-on-ink transition hover:bg-ink/90 disabled:opacity-60">
         {status.kind === 'saving' ? 'Kaydediliyor...' : 'Şifremi güncelle'}
       </button>
     </form>

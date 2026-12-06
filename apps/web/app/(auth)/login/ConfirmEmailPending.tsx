@@ -53,18 +53,18 @@ export function ConfirmEmailPending({ email, onBack }: ConfirmEmailPendingProps)
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-accent/20 bg-accent/5 p-4">
+      <div className="rounded-xl border border-accent/20 bg-tint-tasks p-4">
         <p className="text-sm font-semibold text-primary">E-postana gelen bağlantıyla hesabını onayla</p>
         <p className="mt-1 text-xs text-muted">
           {email} adresine bir onay bağlantısı gönderdik. Bağlantıyı bu tarayıcıda açınca panele geçersin.
         </p>
       </div>
-      {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-danger">{error}</p>}
+      {error && <p className="rounded-lg bg-tint-danger px-4 py-2 text-sm text-danger">{error}</p>}
       <button
         type="button"
         onClick={() => void handleResend()}
         disabled={sending || cooldown > 0}
-        className="w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-gray-50 disabled:opacity-60"
+        className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-tint-neutral disabled:opacity-60"
       >
         {cooldown > 0 ? `Tekrar gönder (${cooldown} sn)` : sending ? 'Gönderiliyor...' : 'Tekrar gönder'}
       </button>

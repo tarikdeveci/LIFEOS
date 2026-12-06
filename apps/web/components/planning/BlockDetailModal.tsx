@@ -45,7 +45,7 @@ export function BlockDetailModal({ userId, editor }: BlockDetailModalProps) {
                 <div className="flex flex-wrap gap-2">
                   {(Object.keys(BLOCK_COLORS) as BlockType[]).map((type) => (
                     <button key={type} onClick={() => setEditBlockType(type)}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-medium ${editBlockType === type ? 'bg-accent text-white' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
+                      className={`rounded-lg px-3 py-1.5 text-xs font-medium ${editBlockType === type ? 'bg-tint-plan text-plan' : 'bg-border/40 text-muted hover:bg-border/60'}`}>
                       {t[`review_type_${type}`]}
                     </button>
                   ))}
@@ -79,23 +79,23 @@ export function BlockDetailModal({ userId, editor }: BlockDetailModalProps) {
                 )}
               </div>
               {selectedBlock.block_type === 'workout' && (
-                <Link href="/workout" className="flex items-center gap-2 rounded-xl border border-pink-200 bg-pink-50 px-3 py-2 text-sm font-medium text-pink-700 hover:bg-pink-100">
+                <Link href="/workout" className="flex items-center gap-2 rounded-xl border border-workout/30 bg-tint-workout px-3 py-2 text-sm font-medium text-workout hover:bg-tint-workout">
                   <span>{t.plan_go_workout}</span>
                 </Link>
               )}
               {selectedBlock.block_type === 'meal' && (
-                <Link href="/nutrition" className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
+                <Link href="/nutrition" className="flex items-center gap-2 rounded-xl border border-success/30 bg-tint-nutrition px-3 py-2 text-sm font-medium text-success hover:bg-tint-nutrition">
                   <span>{t.plan_go_nutrition}</span>
                 </Link>
               )}
               <FocusBlockAction block={selectedBlock} userId={userId} onStarted={() => setSelectedBlock(null)} />
               {/* Tamamlama sunucuya yazılıyor: bağlı görev varsa store onu da kapatır. */}
               {selectedBlock.completed_at ? (
-                <div className="flex items-center justify-center gap-2 rounded-xl bg-success/10 py-2.5">
+                <div className="flex items-center justify-center gap-2 rounded-xl bg-tint-nutrition py-2.5">
                   <span className="text-sm font-semibold text-success">{t.plan_done}</span>
                   <button
                     onClick={() => void handleToggleBlockDone(selectedBlock.id, false)}
-                    className="text-[10px] text-muted hover:text-primary"
+                    className="text-xs text-muted hover:text-primary"
                   >{t.plan_undo}</button>
                 </div>
               ) : (
@@ -104,7 +104,7 @@ export function BlockDetailModal({ userId, editor }: BlockDetailModalProps) {
                     void handleToggleBlockDone(selectedBlock.id, true)
                     setSelectedBlock(null)
                   }}
-                  className="w-full rounded-xl bg-success/10 py-2.5 text-sm font-medium text-success hover:bg-success/20"
+                  className="w-full rounded-xl bg-tint-nutrition py-2.5 text-sm font-medium text-success hover:bg-tint-nutrition"
                 >
                   {t.plan_mark_done}
                 </button>

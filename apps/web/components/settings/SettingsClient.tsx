@@ -495,7 +495,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
       <h1 className="text-2xl font-bold text-primary">{t.settings_title}</h1>
 
       {/* Section tabs */}
-      <div className="flex gap-2 rounded-xl bg-border/50 p-1 dark:bg-border/30">
+      <div className="flex gap-2 rounded-xl bg-border/50 p-1">
         {sections.map((s) => (
           <button
             key={s.key}
@@ -534,7 +534,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                   onClick={() => handleLangChange(l)}
                   className={`px-5 py-2 text-sm font-semibold transition-colors ${
                     lang === l
-                      ? 'bg-accent text-white'
+                      ? 'bg-tint-tasks text-accent'
                       : 'bg-surface text-muted hover:bg-background'
                   }`}
                 >
@@ -560,7 +560,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                   onClick={() => setTheme(value)}
                   className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-all ${
                     theme === value
-                      ? 'border-accent bg-accent/10 text-accent shadow-sm'
+                      ? 'border-accent/30 bg-tint-tasks text-accent shadow-sm'
                       : 'border-border bg-surface text-muted hover:bg-background'
                   }`}
                 >
@@ -604,7 +604,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                     preferences: { ...profile.preferences, week_start: e.target.value },
                   })
                 }
-                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-primary outline-none focus:border-accent dark:bg-surface"
+                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-primary outline-none focus:border-accent"
               >
                 <option value="monday">{t.settings_week_mon}</option>
                 <option value="sunday">{t.settings_week_sun}</option>
@@ -612,7 +612,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-accent/20 bg-accent/5 p-4">
+          <div className="rounded-lg border border-accent/20 bg-tint-tasks p-4">
             <h3 className="mb-2 text-sm font-semibold text-accent">{t.settings_calendar}</h3>
             <p className="text-sm text-muted">{t.settings_calendar_note}</p>
           </div>
@@ -694,7 +694,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
             </div>
           </div>
 
-          <p className="text-[11px] leading-relaxed text-muted">
+          <p className="text-xs leading-relaxed text-muted">
             {lang === 'tr'
               ? 'Kalori ve makro hedefleri Harris-Benedict (BMR) denklemi ve Atwater faktörlerine göre tahmin edilir; yalnızca bilgilendirme amaçlıdır, tıbbi tavsiye değildir. '
               : 'Calorie and macro targets are estimated using the Harris-Benedict (BMR) equation and Atwater factors; for informational purposes only, not medical advice. '}
@@ -732,7 +732,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                   onClick={() => setBodyForm({ ...bodyForm, gender: val })}
                   className={`flex-1 rounded-lg border px-4 py-2 text-sm font-medium transition-all ${
                     bodyForm.gender === val
-                      ? 'border-accent bg-accent/10 text-accent'
+                      ? 'border-accent/30 bg-tint-tasks text-accent'
                       : 'border-border text-muted hover:border-border'
                   }`}
                 >
@@ -791,7 +791,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                   onClick={() => setBodyForm({ ...bodyForm, activity_level: val })}
                   className={`flex w-full items-center gap-3 rounded-lg border px-4 py-2.5 text-sm transition-all ${
                     bodyForm.activity_level === val
-                      ? 'border-accent bg-accent/10 text-accent font-medium'
+                      ? 'border-accent/30 bg-tint-tasks text-accent font-medium'
                       : 'border-border text-primary hover:border-border'
                   }`}
                 >
@@ -812,7 +812,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                   onClick={() => setBodyForm({ ...bodyForm, fitness_goal: val })}
                   className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
                     bodyForm.fitness_goal === val
-                      ? 'border-accent bg-accent/10 text-accent'
+                      ? 'border-accent/30 bg-tint-tasks text-accent'
                       : 'border-border text-muted hover:border-border'
                   }`}
                 >
@@ -828,7 +828,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
           ) : (() => {
             const suggested = suggestMacrosFromTDEE(tdee, bodyForm.fitness_goal ?? 'general')
             return (
-              <div className="rounded-xl bg-accent/5 border border-accent/20 p-4">
+              <div className="rounded-xl bg-tint-tasks border border-accent/20 p-4">
                 <p className="text-sm font-semibold text-accent">{t.settings_tdee}</p>
                 <p className="mt-1 text-2xl font-bold text-accent">{tdee} kcal</p>
                 <p className="mt-0.5 text-xs text-muted">Harris-Benedict — {suggested.calories} kcal</p>
@@ -839,11 +839,11 @@ export default function SettingsClient({ userId }: { userId: string }) {
                 </div>
                 <button
                   onClick={handleApplyTDEE}
-                  className="mt-3 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90"
+                  className="mt-3 rounded-lg min-h-11 bg-ink px-4 py-2 text-sm font-semibold text-on-ink hover:bg-ink/90"
                 >
                   {t.settings_apply_nutrition}
                 </button>
-                <p className="mt-3 text-[11px] leading-relaxed text-muted">
+                <p className="mt-3 text-xs leading-relaxed text-muted">
                   {lang === 'tr'
                     ? 'Kalori ve makro değerleri Harris-Benedict (BMR) denklemi ve Atwater faktörlerine göre tahmin edilir; yalnızca bilgilendirme amaçlıdır, tıbbi tavsiye değildir. '
                     : 'Calorie and macro values are estimated using the Harris-Benedict (BMR) equation and Atwater factors; for informational purposes only, not medical advice. '}
@@ -885,19 +885,19 @@ export default function SettingsClient({ userId }: { userId: string }) {
 
             {/* Adım 1 — Mevcut e-posta */}
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">Mevcut E-posta</p>
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Mevcut E-posta</p>
               <div className="flex items-center gap-2.5 rounded-xl border border-border bg-border/20 px-3.5 py-2.5">
                 <svg className="h-4 w-4 shrink-0 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
                 <span className="flex-1 text-sm text-primary">{currentEmail || '—'}</span>
-                <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">✓ Doğrulandı</span>
+                <span className="rounded-full bg-tint-nutrition px-2 py-0.5 text-xs font-semibold text-success">✓ Doğrulandı</span>
               </div>
             </div>
 
             {/* Onay bekliyor banner */}
             {pendingEmail && (
-              <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/5 px-4 py-3">
+              <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-tint-warning px-4 py-3">
                 <span className="mt-0.5 text-base">⏳</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-warning">Onay Bekleniyor</p>
@@ -911,7 +911,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
 
             {/* Adım 2 — Yeni e-posta */}
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">Yeni E-posta</p>
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Yeni E-posta</p>
               <input
                 type="email"
                 value={newEmail}
@@ -922,7 +922,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
             </div>
 
             <p className="text-xs text-muted">{t.settings_sec_email_hint}</p>
-            {secError && <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-danger">{secError}</p>}
+            {secError && <p className="rounded-xl bg-tint-danger px-4 py-2.5 text-sm text-danger">{secError}</p>}
             <Button size="sm" onClick={() => void handleEmailChange()} loading={secSaving} disabled={!newEmail.trim()}>
               {t.settings_sec_email_btn}
             </Button>
@@ -951,7 +951,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                 placeholder="••••••••"
               />
             </div>
-            {secError && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-danger">{secError}</p>}
+            {secError && <p className="rounded-lg bg-tint-danger px-4 py-2 text-sm text-danger">{secError}</p>}
             <Button size="sm" onClick={() => void handlePasswordChange()} loading={secSaving} disabled={!newPassword}>
               {t.settings_sec_pw_btn}
             </Button>
@@ -964,7 +964,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                 <h2 className="text-lg font-semibold text-primary">{t.settings_sec_2fa_title}</h2>
                 <p className="mt-0.5 text-xs text-muted">{t.settings_sec_2fa_desc}</p>
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${twoFaEnabled ? 'bg-success/10 text-success' : 'bg-border/40 text-muted'}`}>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${twoFaEnabled ? 'bg-tint-nutrition text-success' : 'bg-border/40 text-muted'}`}>
                 {twoFaEnabled ? t.settings_sec_2fa_enabled : t.settings_sec_2fa_disabled}
               </span>
             </div>
@@ -973,12 +973,12 @@ export default function SettingsClient({ userId }: { userId: string }) {
               /* QR code enrollment flow */
               <div className="space-y-4">
                 <p className="text-xs text-muted">{t.settings_sec_2fa_scan}</p>
-                <div className="flex justify-center rounded-xl border border-border bg-white p-4">
+                <div className="flex justify-center rounded-xl border border-border bg-surface p-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={enrollData.qrCode} alt="2FA QR Code" className="h-40 w-40" />
                 </div>
                 <div className="rounded-lg bg-border/20 px-3 py-2">
-                  <p className="text-[10px] text-muted">{t.settings_sec_2fa_backup}</p>
+                  <p className="text-xs text-muted">{t.settings_sec_2fa_backup}</p>
                   <p className="mt-0.5 font-mono text-xs text-primary break-all">{enrollData.secret}</p>
                 </div>
                 <div>
@@ -994,7 +994,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                     placeholder="123456"
                   />
                 </div>
-                {secError && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-danger">{secError}</p>}
+                {secError && <p className="rounded-lg bg-tint-danger px-4 py-2 text-sm text-danger">{secError}</p>}
                 <div className="flex gap-2">
                   <Button size="sm" onClick={() => void handleVerify2FA()} loading={twoFaLoading} disabled={totpCode.length !== 6}>
                     {t.settings_sec_2fa_verify}
@@ -1043,7 +1043,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
             </div>
             <Link
               href="/billing"
-              className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90"
+              className="rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink hover:bg-ink/90"
             >
               {t.settings_sub_upgrade}
             </Link>
@@ -1051,7 +1051,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
         ) : subscription?.cancel_at_period_end ? (
           /* İptal edilmiş, dönem sonuna kadar aktif */
           <div className="space-y-3">
-            <div className="rounded-xl border border-warning/30 bg-warning/5 px-4 py-3">
+            <div className="rounded-xl border border-warning/30 bg-tint-warning px-4 py-3">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-sm font-medium text-warning">
@@ -1066,7 +1066,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                     </p>
                   )}
                 </div>
-                <span className="shrink-0 rounded-full bg-warning/20 px-2 py-0.5 text-[10px] font-semibold text-warning">
+                <span className="shrink-0 rounded-full bg-tint-warning px-2 py-0.5 text-xs font-semibold text-warning">
                   İptal Edildi
                 </span>
               </div>
@@ -1083,7 +1083,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
         ) : (
           /* Aktif Pro */
           <div className="space-y-3">
-            <div className="rounded-xl border border-accent/30 bg-accent/5 px-4 py-3">
+            <div className="rounded-xl border border-accent/30 bg-tint-tasks px-4 py-3">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-sm font-medium text-accent">
@@ -1098,7 +1098,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                     </p>
                   )}
                 </div>
-                <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent">
+                <span className="shrink-0 rounded-full bg-tint-tasks px-2 py-0.5 text-xs font-semibold text-accent">
                   Pro ✨
                 </span>
               </div>
@@ -1112,7 +1112,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                 {t.settings_sub_cancel}
               </button>
             ) : (
-              <div className="rounded-xl border border-danger/20 bg-danger/5 p-4 space-y-3">
+              <div className="rounded-xl border border-danger/20 bg-tint-danger p-4 space-y-3">
                 <p className="text-sm font-medium text-primary">Aboneliği iptal etmek istediğinize emin misiniz?</p>
                 <p className="text-xs text-muted">{t.settings_sub_cancel_hint}</p>
                 <div className="flex gap-2">
