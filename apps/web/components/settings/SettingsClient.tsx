@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/Button'
@@ -8,16 +8,22 @@ import { Input } from '@/components/ui/Input'
 import { useToast } from '@/components/ui/Toast'
 import {
   APP_DEFAULTS,
+  BODY_LIMITS,
+  ageFromBirthYear,
+  birthYearFromPreferences,
+  birthYearLimits,
   calculateTDEE,
   caloriesFromMacros,
   normalizeFitnessGoal,
   normalizeGender,
+  parseBodyMetrics,
   suggestMacrosFromTDEE,
+  todayDate,
   type ActivityLevel,
   type FitnessGoal,
   type Gender,
 } from '@lifeos/shared'
-import { patchProfilePreferences } from '@lifeos/shared/supabase'
+import { getLatestWeightKg, patchProfilePreferences, upsertWeightLog } from '@lifeos/shared/supabase'
 import { useLang } from '@/lib/contexts/LangContext'
 import { useTheme } from '@/lib/contexts/ThemeContext'
 import { useSubscription } from '@/lib/hooks/useSubscription'
@@ -40,11 +46,11 @@ interface UserProfile {
   }
 }
 
-/** Boy, cinsiyet ve hedef boş olabilir (null): kullanıcı seçmeden kayda yazılmaz. */
+/** Boy, kilo ve doğum yılı metin; cinsiyet ve hedef boş olabilir (null). Bilinmeyen değer boş kalır, sahte varsayılan yazılmaz. */
 interface BodyForm {
-  weight_kg: number
-  height_cm: number | null
-  age: number
+  weight: string
+  height: string
+  birthYear: string
   gender: Gender | null
   activity_level: ActivityLevel
   fitness_goal: FitnessGoal | null
@@ -103,9 +109,9 @@ export default function SettingsClient({ userId }: { userId: string }) {
 
   // Body / fitness state
   const [bodyForm, setBodyForm] = useState<BodyForm>({
-    weight_kg: 75,
-    height_cm: null,
-    age: 25,
+    weight: '',
+    height: '',
+    birthYear: '',
     gender: null,
     activity_level: 'moderately_active',
     fitness_goal: null,
@@ -153,9 +159,11 @@ export default function SettingsClient({ userId }: { userId: string }) {
         const newEmailPending = (user as unknown as Record<string, unknown>)['new_email'] as string | undefined
         if (newEmailPending) setPendingEmail(newEmailPending)
 
-        const [profileRes, targetRes] = await Promise.all([
+        const [profileRes, targetRes, latestKg] = await Promise.all([
           supabase.from('user_profiles').select('*').eq('id', userId).single(),
           supabase.from('nutrition_targets').select('*').eq('user_id', userId).eq('is_active', true).maybeSingle(),
+          // Güncel kilo son tartıdır; profildeki kopya yalnız hiç tartı yokken kullanılır.
+          getLatestWeightKg(supabase, userId).catch(() => null),
         ])
 
         if (profileRes.error) throw profileRes.error
@@ -170,11 +178,10 @@ export default function SettingsClient({ userId }: { userId: string }) {
             daily_effort_limit: prefs['daily_effort_limit'] as number ?? APP_DEFAULTS.DAILY_EFFORT_LIMIT,
             week_start: prefs['week_start'] as string ?? APP_DEFAULTS.WEEK_START,
           }
-          const height = prefs['height_cm']
           const loadedBody: BodyForm = {
-            weight_kg: (prefs['body_weight_kg'] as number) ?? 75,
-            height_cm: typeof height === 'number' && height > 0 ? height : null,
-            age: (prefs['age'] as number) ?? 25,
+            weight: String(latestKg ?? prefs['body_weight_kg'] ?? ''),
+            height: String(prefs['height_cm'] ?? ''),
+            birthYear: String(birthYearFromPreferences(prefs) ?? ''),
             gender: normalizeGender(prefs['gender']),
             activity_level: (prefs['activity_level'] as ActivityLevel) ?? 'moderately_active',
             fitness_goal: normalizeFitnessGoal(prefs['fitness_goal']),
@@ -394,16 +401,42 @@ export default function SettingsClient({ userId }: { userId: string }) {
     }
   }, [userId, showToast, router])
 
+  const bodyMetrics = parseBodyMetrics({ height: bodyForm.height, weight: bodyForm.weight, birthYear: bodyForm.birthYear })
+  const bodyError = (field: 'height' | 'weight' | 'birthYear', limits: { min: number; max: number }) =>
+    bodyMetrics.invalid.includes(field)
+      ? t.settings_range_error.replace('{min}', String(limits.min)).replace('{max}', String(limits.max))
+      : undefined
+  const { height_cm, body_weight_kg, birth_year } = bodyMetrics.values
+  const tdee = height_cm !== null && body_weight_kg !== null && birth_year !== null && bodyForm.gender !== null
+    ? calculateTDEE({ weight_kg: body_weight_kg, height_cm, age: ageFromBirthYear(birth_year), gender: bodyForm.gender, activity_level: bodyForm.activity_level })
+    : null
+
   const handleSaveFitness = useCallback(async () => {
+    const { values, invalid } = parseBodyMetrics({ height: bodyForm.height, weight: bodyForm.weight, birthYear: bodyForm.birthYear })
+    if (invalid.length > 0) {
+      showToast('Fitness ayarları güncellenemedi', 'error')
+      return
+    }
     setSaving(true)
     try {
-      // Yalnız kullanıcının değiştirdiği alanlar yazılır; dokunulmayan varsayılanlar ve boş alanlar kayda girmez.
+      // Yalnız kullanıcının değiştirdiği alanlar yazılır; dokunulmayan ve boş alanlar kayda girmez.
       const saved = savedRef.current.body
       const changed = saved ? changedKeys(bodyForm, saved) : bodyForm
       const patch: Record<string, unknown> = {}
-      if ('weight_kg' in changed) patch['body_weight_kg'] = changed.weight_kg
-      if ('height_cm' in changed && changed.height_cm !== null) patch['height_cm'] = changed.height_cm
-      if ('age' in changed) patch['age'] = changed.age
+      if ('weight' in changed) {
+        // Kilo son tartıdır: değiştiyse bugüne elle tartı yazılır, boş bırakılan kilo tartı üretmez.
+        const latestKg = await getLatestWeightKg(supabase, userId)
+        if (values.body_weight_kg !== null && values.body_weight_kg !== latestKg) {
+          await upsertWeightLog(supabase, userId, { date: todayDate(), weight_kg: values.body_weight_kg, source: 'manual' })
+        }
+        patch['body_weight_kg'] = values.body_weight_kg ?? latestKg
+        patch['weight_kg'] = null // eski anahtar: kalırsa silinen kilo geri döner
+      }
+      if ('height' in changed) patch['height_cm'] = values.height_cm
+      if ('birthYear' in changed) {
+        patch['birth_year'] = values.birth_year
+        patch['age'] = null // eski sabit yaş; yerini birth_year aldı
+      }
       if ('gender' in changed && changed.gender !== null) patch['gender'] = changed.gender
       if ('activity_level' in changed) patch['activity_level'] = changed.activity_level
       if ('fitness_goal' in changed && changed.fitness_goal !== null) patch['fitness_goal'] = changed.fitness_goal
@@ -419,19 +452,12 @@ export default function SettingsClient({ userId }: { userId: string }) {
     }
   }, [bodyForm, showToast, userId])
 
-  // Hesap için boy ve cinsiyet şart; hedef seçilmediyse 'general' sayılır (mobil ve TDEE ile aynı varsayım).
-  const tdeeInputs = useMemo(() => (
-    bodyForm.height_cm !== null && bodyForm.gender !== null
-      ? { weight_kg: bodyForm.weight_kg, height_cm: bodyForm.height_cm, age: bodyForm.age, gender: bodyForm.gender, activity_level: bodyForm.activity_level }
-      : null
-  ), [bodyForm.weight_kg, bodyForm.height_cm, bodyForm.age, bodyForm.gender, bodyForm.activity_level])
-
+  // Hedef seçilmediyse 'general' sayılır (mobil ve TDEE ile aynı varsayım).
   const handleApplyTDEE = useCallback(() => {
-    if (!tdeeInputs) return
-    const suggested = suggestMacrosFromTDEE(calculateTDEE(tdeeInputs), bodyForm.fitness_goal ?? 'general')
-    setNutritionTarget(suggested)
+    if (tdee === null) return
+    setNutritionTarget(suggestMacrosFromTDEE(tdee, bodyForm.fitness_goal ?? 'general'))
     setActiveSection('nutrition')
-  }, [tdeeInputs, bodyForm.fitness_goal])
+  }, [tdee, bodyForm.fitness_goal])
 
   if (loading) {
     return (
@@ -713,28 +739,31 @@ export default function SettingsClient({ userId }: { userId: string }) {
             <Input
               label={t.settings_weight}
               type="number"
-              value={bodyForm.weight_kg}
-              onChange={(e) => setBodyForm({ ...bodyForm, weight_kg: parseInt(e.target.value) || 75 })}
-              min={30}
-              max={200}
-              step={1}
+              value={bodyForm.weight}
+              onChange={(e) => setBodyForm({ ...bodyForm, weight: e.target.value })}
+              error={bodyError('weight', BODY_LIMITS.weightKg)}
+              min={BODY_LIMITS.weightKg.min}
+              max={BODY_LIMITS.weightKg.max}
+              step={0.1}
             />
             <Input
               label={t.settings_height}
               type="number"
-              value={bodyForm.height_cm ?? ''}
-              onChange={(e) => setBodyForm({ ...bodyForm, height_cm: parseInt(e.target.value) || null })}
-              min={100}
-              max={250}
+              value={bodyForm.height}
+              onChange={(e) => setBodyForm({ ...bodyForm, height: e.target.value })}
+              error={bodyError('height', BODY_LIMITS.heightCm)}
+              min={BODY_LIMITS.heightCm.min}
+              max={BODY_LIMITS.heightCm.max}
               step={1}
             />
             <Input
-              label={t.settings_age}
+              label={t.settings_birth_year}
               type="number"
-              value={bodyForm.age}
-              onChange={(e) => setBodyForm({ ...bodyForm, age: parseInt(e.target.value) || 25 })}
-              min={10}
-              max={100}
+              value={bodyForm.birthYear}
+              onChange={(e) => setBodyForm({ ...bodyForm, birthYear: e.target.value })}
+              error={bodyError('birthYear', birthYearLimits())}
+              min={birthYearLimits().min}
+              max={birthYearLimits().max}
               step={1}
             />
           </div>
@@ -787,11 +816,9 @@ export default function SettingsClient({ userId }: { userId: string }) {
           </div>
 
           {/* TDEE Hesaplama */}
-          {!tdeeInputs && (
+          {tdee === null ? (
             <p className="rounded-xl border border-border p-4 text-sm text-muted">{t.settings_tdee_needs_body}</p>
-          )}
-          {tdeeInputs && (() => {
-            const tdee = calculateTDEE(tdeeInputs)
+          ) : (() => {
             const suggested = suggestMacrosFromTDEE(tdee, bodyForm.fitness_goal ?? 'general')
             return (
               <div className="rounded-xl bg-accent/5 border border-accent/20 p-4">

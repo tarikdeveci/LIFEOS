@@ -2,10 +2,9 @@ import { useEffect, useState, useCallback } from 'react'
 import { View, Text, ScrollView, TouchableOpacity, Alert, Linking } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { router } from 'expo-router'
-import { calculateTDEE, formatWeightKg, parseDecimal, suggestMacrosFromTDEE, todayDate, useNutritionStore } from '@lifeos/shared'
-import { normalizeFitnessGoal, normalizeGender } from '@lifeos/shared'
+import { ageFromBirthYear, birthYearFromPreferences, calculateTDEE, formatWeightKg, normalizeFitnessGoal, normalizeGender, parseDecimal, suggestMacrosFromTDEE, todayDate, useNutritionStore } from '@lifeos/shared'
 import type { BodyMetrics, FitnessGoal } from '@lifeos/shared'
-import { patchProfilePreferences, upsertWeightLog } from '@lifeos/shared/supabase'
+import { getLatestWeightKg, patchProfilePreferences, upsertWeightLog } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
 import { useKeyboardScrollIntoView } from '@/src/hooks/useKeyboardScrollIntoView'
@@ -51,7 +50,7 @@ export default function ProfileScreen() {
   ]
 
   const [profile, setProfile] = useState<ProfileState>({
-    displayName: '', email: '', height: '', weight: '', age: '',
+    displayName: '', email: '', height: '', weight: '', birthYear: '',
     gender: null,
     fitnessGoal: null, activityLevel: 'moderately_active',
   })
@@ -83,19 +82,26 @@ export default function ProfileScreen() {
     }))
 
     // maybeSingle() returns null instead of error when no row found
-    const { data: profileData } = await supabase
-      .from('user_profiles')
-      .select('preferences')
-      .eq('id', user.id)
-      .maybeSingle()
+    const [{ data: profileData }, latestKg] = await Promise.all([
+      supabase.from('user_profiles').select('preferences').eq('id', user.id).maybeSingle(),
+      // Güncel kilo son tartıdır; profildeki kopya yalnız hiç tartı yokken kullanılır.
+      getLatestWeightKg(supabase, user.id).catch(() => null),
+    ])
 
     if (profileData?.preferences) {
       const p = profileData.preferences as Record<string, unknown>
+      const savedKg = p['body_weight_kg'] ?? p['weight_kg']
+      const weight = latestKg ?? (savedKg != null ? Number(savedKg) : null)
+      const birthYear = birthYearFromPreferences(p)
+      // Eski kayıt: sabit yaş bir kez doğum yılına çevrilir, sonra her yıl kendiliğinden artar.
+      if (p['birth_year'] == null && birthYear !== null) {
+        void patchProfilePreferences(supabase, user.id, { birth_year: birthYear, age: null }).catch(() => undefined)
+      }
       setProfile((prev) => ({
         ...prev,
         height:        p['height_cm']      != null ? String(p['height_cm'])      : '',
-        weight:        p['body_weight_kg'] != null ? String(p['body_weight_kg']) : (p['weight_kg'] != null ? String(p['weight_kg']) : ''),
-        age:           p['age']            != null ? String(p['age'])            : '',
+        weight:        weight !== null && Number.isFinite(weight) ? String(weight) : '',
+        birthYear:     birthYear !== null ? String(birthYear) : '',
         gender:        normalizeGender(p['gender']),
         fitnessGoal:   normalizeFitnessGoal(p['fitness_goal']),
         activityLevel: p['activity_level'] != null ? String(p['activity_level']) : 'moderately_active',
@@ -136,6 +142,7 @@ export default function ProfileScreen() {
       await patchProfilePreferences(supabase, userId, {
         ...metrics,
         weight_kg: null, // eski anahtar: kalırsa silinen kilo geri döner
+        age: null, // eski sabit yaş; yerini birth_year aldı
         // Seçilmemiş cinsiyet ve hedef kayda yazılmaz; eski anahtarlar kanonik anahtarla değişir.
         ...(draft.gender ? { gender: draft.gender } : {}),
         ...(draft.fitnessGoal ? { fitness_goal: draft.fitnessGoal } : {}),
@@ -150,7 +157,7 @@ export default function ProfileScreen() {
         ...p,
         height: metrics.height_cm === null ? '' : String(metrics.height_cm),
         weight: weightKg === null ? '' : String(weightKg),
-        age: metrics.age === null ? '' : String(metrics.age),
+        birthYear: metrics.birth_year === null ? '' : String(metrics.birth_year),
         gender: draft.gender,
         fitnessGoal: draft.fitnessGoal,
         activityLevel: draft.activityLevel,
@@ -214,7 +221,8 @@ export default function ProfileScreen() {
   function calculateNutritionTargets(): NutritionState | null {
     const height = parseFloat(profile.height)
     const weight = parseFloat(profile.weight)
-    const age = parseInt(profile.age, 10)
+    const birthYear = parseInt(profile.birthYear, 10)
+    const age = Number.isFinite(birthYear) ? ageFromBirthYear(birthYear) : NaN
 
     if (!profile.gender || !Number.isFinite(height) || !Number.isFinite(weight) || !Number.isFinite(age) || height <= 0 || weight <= 0 || age <= 0) {
       showError(t.acc_fill_info_for_calc)
@@ -358,7 +366,7 @@ export default function ProfileScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
             <InfoChip label={t.acc_height_label} value={profile.height ? `${profile.height} cm` : '-'} />
             <InfoChip label={t.acc_weight_label} value={profile.weight ? `${formatWeightKg(Number(profile.weight))} kg` : '-'} />
-            <InfoChip label={t.acc_age_label} value={profile.age || '-'} />
+            <InfoChip label={t.acc_age_label} value={profile.birthYear ? String(ageFromBirthYear(Number(profile.birthYear))) : '-'} />
             <InfoChip label={t.acc_gender_label} value={profile.gender === 'female' ? t.profile_gender_female : profile.gender === 'male' ? t.profile_gender_male : t.acc_not_set} />
             <InfoChip label={t.acc_goal_label} value={FITNESS_GOALS.find((g) => g.key === profile.fitnessGoal)?.label ?? t.acc_not_set} />
             <InfoChip label={t.acc_activity_label} value={ACTIVITY_LEVELS.find((a) => a.key === profile.activityLevel)?.label ?? '-'} />

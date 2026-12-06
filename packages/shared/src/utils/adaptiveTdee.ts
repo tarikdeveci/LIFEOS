@@ -18,6 +18,7 @@
  * Fikir MIT lisanslı cramnivek/adaptive-macro projesinden; kod bağımsız yazıldı.
  */
 
+import { ageFromPreferences } from './bodyMetrics'
 import { shiftIsoDate } from './date'
 import {
   calculateTDEE,
@@ -465,7 +466,7 @@ export function profileFromPreferences(preferences: unknown): TdeeProfile {
   return {
     weight_kg: positiveNumber(p['body_weight_kg']) ?? positiveNumber(p['weight_kg']),
     height_cm: positiveNumber(p['height_cm']),
-    age: positiveNumber(p['age']),
+    age: ageFromPreferences(p),
     gender: normalizeGender(p['gender']),
     activity_level: ACTIVITY_KEYS.includes(activity as ActivityLevel) ? (activity as ActivityLevel) : null,
     goal,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { BODY_LIMITS, caloriesFromMacros, parseBodyMetrics } from '@lifeos/shared'
+import { BODY_LIMITS, birthYearLimits, caloriesFromMacros, parseBodyMetrics } from '@lifeos/shared'
 import type { BodyMetricField, BodyMetrics, FitnessGoal, Gender } from '@lifeos/shared'
 import { Input } from '@/src/components/ui/Input'
 import { Button } from '@/src/components/ui/Button'
@@ -16,7 +16,7 @@ import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH, hitSlopFor } 
 
 export interface ProfileState {
   displayName: string; email: string
-  height: string; weight: string; age: string
+  height: string; weight: string; birthYear: string
   /** null: kullanıcı seçmedi; kayda yazılmaz, ekranda "Seçilmedi" görünür. */
   gender: Gender | null
   fitnessGoal: FitnessGoal | null; activityLevel: string
@@ -90,7 +90,7 @@ export function PhysicalInfoSheet({ visible, onClose, profile, goals, levels, sa
           <Input label={t.acc_height_cm} value={draft.height} onChangeText={(v) => editMetric('height', v)} error={metricError('height', t.profile_err_height, BODY_LIMITS.heightCm)} keyboardType="decimal-pad" placeholder="175" containerStyle={{ flex: 1 }} returnKeyType="next" />
           <Input label={t.acc_weight_kg} value={draft.weight} onChangeText={(v) => editMetric('weight', v)} error={metricError('weight', t.profile_err_weight, BODY_LIMITS.weightKg)} keyboardType="decimal-pad" placeholder="75" containerStyle={{ flex: 1 }} returnKeyType="next" />
         </View>
-        <Input label={t.acc_age_label} value={draft.age} onChangeText={(v) => editMetric('age', v)} error={metricError('age', t.profile_err_age, BODY_LIMITS.age)} keyboardType="number-pad" placeholder="22" returnKeyType="done" />
+        <Input label={t.acc_birth_year_label} value={draft.birthYear} onChangeText={(v) => editMetric('birthYear', v)} error={metricError('birthYear', t.profile_err_birth_year, birthYearLimits())} keyboardType="number-pad" placeholder="1995" maxLength={4} returnKeyType="done" />
 
         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textSecondary, marginTop: spacing[2] }}>{t.acc_gender_label}</Text>
         <View style={{ flexDirection: 'row', gap: spacing[2] }}>
