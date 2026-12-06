@@ -108,8 +108,3 @@ Veri bekleyen her ekran ve kartta yükleniyor, boş ve hata durumu tasarlanır. 
 
 Sebep: kaydetmeyen ama hata da vermeyen ekranlar (#20, #24) ve sessizce çalışmayan butonlar (#13, #15).
 
-## Bilinen sapmalar (kopyalama, Faz 3'te düzelir)
-
-Kodu doğrularken bulundu (2026-10-28); yeni kodda örnek alınmaz:
-- `Button` `size="sm"` 44'ün altında, `hitSlop` prop'u yok.
-- `fontSize: 10` literal'i: `app/(tabs)/nutrition.tsx`, `app/(tabs)/planning.tsx`, `app/onboarding.tsx`.

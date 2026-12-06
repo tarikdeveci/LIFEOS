@@ -18,7 +18,7 @@ import { MuscleBodyMap, bodyBaseFill, type BodyMapLegendItem } from './MuscleBod
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import type { Translations } from '../../i18n'
-import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, type ColorScheme } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf, type ColorScheme } from '../../theme/tokens'
 
 interface Props {
   sets: LoggedSet[]
@@ -239,7 +239,7 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
               </Text>
             )}
             {segment === 'balance' && balance.neglected.length > 0 && !selectedGroup && (
-              <Text style={{ fontSize: fontSize.xs, color: colors.warning, marginTop: spacing[1] }}>
+              <Text style={{ fontSize: fontSize.sm, color: colors.warning, marginTop: spacing[1] }}>
                 {t.muscle_neglected_list.replace('{names}', balance.neglected.map(nameOf).join(', '))}
               </Text>
             )}
@@ -254,7 +254,7 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
             <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.workout }}>
               {listOpen ? t.muscle_hide_list : t.muscle_all}
             </Text>
-            <Ionicons name={listOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.workout} />
+            <Ionicons name={listOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.workout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
           </TouchableOpacity>
 
           {listOpen && (
@@ -263,9 +263,9 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
                 .sort((a, b) => b.effectiveSets - a.effectiveSets || byName(a.muscleGroup, b.muscleGroup))
                 .map((entry) => (
                   <View key={entry.muscleGroup.id} style={{ marginBottom: spacing[3] }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing[1] }}>
                       <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{nameOf(entry.muscleGroup)}</Text>
-                      <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>
+                      <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>
                         {t.muscle_sets.replace('{n}', formatSets(entry.effectiveSets, lang))}
                       </Text>
                     </View>
@@ -281,8 +281,8 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
                   return (
                     <View key={group.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing[2], borderBottomWidth: 1, borderBottomColor: colors.border }}>
                       <Text style={{ fontSize: fontSize.sm, color: colors.textPrimary }}>{nameOf(group)}</Text>
-                      <View style={{ paddingHorizontal: spacing[3], paddingVertical: 4, borderRadius: radius.full, backgroundColor: `${FATIGUE_COLOR[state]}18` }}>
-                        <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: FATIGUE_COLOR[state] }}>{fatigueLabel[state]}</Text>
+                      <View style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: tintOf(colors, FATIGUE_COLOR[state]) }}>
+                        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: FATIGUE_COLOR[state] }}>{fatigueLabel[state]}</Text>
                       </View>
                     </View>
                   )
@@ -299,7 +299,7 @@ export function MuscleInsightsCard({ sets, muscleGroups, bodyWeightKg, gender, l
                 .map(({ group, r }) => (
                   <View key={group.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing[2], borderBottomWidth: 1, borderBottomColor: colors.border }}>
                     <Text style={{ fontSize: fontSize.sm, color: colors.textPrimary }}>{nameOf(group)}</Text>
-                    <Text style={{ fontSize: fontSize.xs, color: r?.lastTrainedAt != null ? strengthColor(riskPctOf(r), colors) : colors.textSubtle }}>
+                    <Text style={{ fontSize: fontSize.sm, color: r?.lastTrainedAt != null ? strengthColor(riskPctOf(r), colors) : colors.textMuted }}>
                       {detailOf(group)}
                     </Text>
                   </View>

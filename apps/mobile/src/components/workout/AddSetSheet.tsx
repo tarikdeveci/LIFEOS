@@ -8,7 +8,7 @@ import { useLang } from '../../contexts/LangContext'
 import { BottomSheet } from '../ui/BottomSheet'
 import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
-import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf } from '../../theme/tokens'
 import { ExerciseImage } from './ExerciseImage'
 import { ProgressionHint } from './ProgressionHint'
 import { categoryLabel, exerciseName, muscleGroupName } from './labels'
@@ -76,10 +76,10 @@ export function AddSetSheet({ exercise, workout, onClose }: Props) {
     <BottomSheet visible={!!exercise} onClose={onClose} title={t.wk_add_set}>
       <View style={{ gap: spacing[4] }}>
         {exercise && (
-          <View style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: `${colors.workout}10`, borderWidth: 1, borderColor: `${colors.workout}25` }}>
+          <View style={{ padding: spacing[3], borderRadius: radius.lg, backgroundColor: tintOf(colors, colors.workout), borderWidth: 1, borderColor: colors.border }}>
             <ExerciseImage uri={exercise.image_url} startUri={exercise.image_start_url} style={{ width: '100%', height: 160, borderRadius: radius.md, marginBottom: spacing[2] }} />
             <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{exerciseName(exercise, lang, t)}</Text>
-            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 }}>
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>
               {muscleGroupName(exercise.muscle_group, lang)} · {categoryLabel(exercise.category, t)}
             </Text>
           </View>

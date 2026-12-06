@@ -6,7 +6,7 @@ import { Button } from '../ui/Button'
 import { GlassCard } from '../ui/GlassCard'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '../../theme/tokens'
 import { EquipmentCard, ProgramFitBadge } from './EquipmentCard'
 import { programDayDisplay, programDescription, programTitle } from './programDays'
 
@@ -94,7 +94,7 @@ export function ProgramsTab({ programs, fitByProgram, equipment, equipmentLoaded
       ) : programs.length === 0 ? (
         <GlassCard padding={spacing[5]} noShadow>
           <View style={{ alignItems: 'center', gap: spacing[3] }}>
-            <Ionicons name="list-outline" size={48} color={colors.textMuted} />
+            <Ionicons name="list-outline" size={48} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             <Text style={{ fontSize: fontSize.base, color: colors.textSecondary, textAlign: 'center' }}>{t.wkf_programs_empty}</Text>
             <Button tone="workout" label={t.wk_create_own} onPress={onCreate} style={{ minHeight: MIN_TOUCH, alignSelf: 'center' }} />
           </View>
@@ -130,11 +130,11 @@ function ProgramCard({ program, splitLabel, fit, onStart, nextDay }: ProgramCard
       )}
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: spacing[3] }}>
         <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginBottom: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginBottom: spacing[1] }}>
             <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{programTitle(program, lang)}</Text>
             {isGlobal && (
-              <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.full, backgroundColor: `${colors.workout}15` }}>
-                <Text style={{ fontSize: fontSize.xs, color: colors.workout, fontWeight: fontWeight.medium }}>{t.wk_template}</Text>
+              <View style={{ paddingHorizontal: spacing[2], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: tintOf(colors, colors.workout) }}>
+                <Text style={{ fontSize: fontSize.sm, color: colors.workout, fontWeight: fontWeight.medium }}>{t.wk_template}</Text>
               </View>
             )}
           </View>
@@ -143,11 +143,11 @@ function ProgramCard({ program, splitLabel, fit, onStart, nextDay }: ProgramCard
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2], marginBottom: spacing[3] }}>
-        <View style={{ paddingHorizontal: spacing[3], paddingVertical: 4, borderRadius: radius.full, backgroundColor: `${colors.workout}12`, borderWidth: 1, borderColor: `${colors.workout}25` }}>
-          <Text style={{ fontSize: fontSize.xs, color: colors.workout, fontWeight: fontWeight.medium }}>{splitLabel}</Text>
+        <View style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: tintOf(colors, colors.workout), borderWidth: 1, borderColor: colors.border }}>
+          <Text style={{ fontSize: fontSize.sm, color: colors.workout, fontWeight: fontWeight.medium }}>{splitLabel}</Text>
         </View>
-        <View style={{ paddingHorizontal: spacing[3], paddingVertical: 4, borderRadius: radius.full, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
-          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.wk_days_per_week.replace('{n}', String(dayCount))}</Text>
+        <View style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
+          <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_days_per_week.replace('{n}', String(dayCount))}</Text>
         </View>
         <ProgramFitBadge fit={fit} />
       </View>
@@ -156,8 +156,8 @@ function ProgramCard({ program, splitLabel, fit, onStart, nextDay }: ProgramCard
       {program.days && program.days.length > 0 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1], marginBottom: spacing[3] }}>
           {program.days.slice(0, 6).map((day) => (
-            <View key={day.id} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: day.is_rest ? colors.glassInner : `${colors.workout}10` }}>
-              <Text style={{ fontSize: fontSize.xs, color: day.is_rest ? colors.textSubtle : colors.workout }}>
+            <View key={day.id} style={{ paddingHorizontal: spacing[2], paddingVertical: spacing[1], borderRadius: radius.xs, backgroundColor: day.is_rest ? colors.glassInner : tintOf(colors, colors.workout) }}>
+              <Text style={{ fontSize: fontSize.sm, color: day.is_rest ? colors.textMuted : colors.workout }}>
                 {day.is_rest ? t.wk_rest_day : programDayDisplay(day, program, t, lang)}
               </Text>
             </View>
@@ -168,9 +168,9 @@ function ProgramCard({ program, splitLabel, fit, onStart, nextDay }: ProgramCard
       <TouchableOpacity
         onPress={onStart}
         accessibilityRole="button"
-        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: MIN_TOUCH, borderRadius: radius.lg, backgroundColor: colors.ink }}
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[2], minHeight: MIN_TOUCH, borderRadius: radius.lg, backgroundColor: colors.ink }}
       >
-        <Ionicons name="play-circle-outline" size={16} color={colors.onInk} />
+        <Ionicons name="play-circle-outline" size={16} color={colors.onInk} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         {/* Artık doğrudan başlatmıyor: önce günleri ve hareketleri gösteriyor. */}
         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.onInk }}>{t.wk_view_program}</Text>
       </TouchableOpacity>

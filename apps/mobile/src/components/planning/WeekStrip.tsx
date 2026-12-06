@@ -27,8 +27,8 @@ interface Props {
 }
 
 /**
- * Gün seçici. Kart çerçevesi yok: ekranın gezinmesi, içerik değil. Seçili gün dolu
- * hap, bugün ince çerçeveli; nokta o günde blok olduğunu söyler. Şerit yana kaydırılınca
+ * Gün seçici. Kart çerçevesi yok: ekranın gezinmesi, içerik değil. Seçili gün açık
+ * tonlu hap, bugün ince çerçeveli; nokta o günde blok olduğunu söyler. Şerit yana kaydırılınca
  * hafta değişir.
  */
 export function WeekStrip({ days, selectedDate, today, hasBlocks, onSelect, onShiftWeek }: Props) {
@@ -56,7 +56,7 @@ export function WeekStrip({ days, selectedDate, today, hasBlocks, onSelect, onSh
       accessibilityLabel={weeks < 0 ? t.ux_plan_prev_week : t.ux_plan_next_week}
       style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Ionicons name={weeks < 0 ? 'chevron-back' : 'chevron-forward'} size={20} color={colors.textSubtle} />
+      <Ionicons name={weeks < 0 ? 'chevron-back' : 'chevron-forward'} size={20} color={colors.textMuted} />
     </TouchableOpacity>
   )
 
@@ -66,7 +66,7 @@ export function WeekStrip({ days, selectedDate, today, hasBlocks, onSelect, onSh
   return (
     <View style={{ marginBottom: spacing[4] }}>
     {/* Oklar ayrı satırda: şeritte yedi gün 360dp ekranda da 44dp genişlik alsın (DESIGN 3). */}
-    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: -spacing[2] }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: -spacing[2], marginRight: -spacing[3] }}>
       <Text style={{ flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted }}>{month}</Text>
       {arrow(-1)}
       {arrow(1)}
@@ -81,11 +81,13 @@ export function WeekStrip({ days, selectedDate, today, hasBlocks, onSelect, onSh
           <TouchableOpacity key={date} onPress={() => onSelect(date)} style={{ flex: 1, minHeight: MIN_TOUCH }}
             accessibilityRole="button" accessibilityState={{ selected }}>
             <View style={{
-              marginHorizontal: 1, minHeight: MIN_TOUCH, paddingVertical: spacing[2], borderRadius: radius.lg, alignItems: 'center', gap: 2,
+              // 1 dp: yedi gün 360dp ekranda 44dp genişlik alsın, 4 dp kenar boşluğu şeridi daraltır.
+              marginHorizontal: 1, minHeight: MIN_TOUCH, paddingVertical: spacing[2], borderRadius: radius.lg, alignItems: 'center', gap: spacing[1],
               backgroundColor: selected ? colors.tint.plan : 'transparent',
-              borderWidth: isToday && !selected ? 1 : 0, borderColor: `${colors.domain.plan}66`,
+              // Bugün seçili değilken görünür kalsın: alan renginde ince çerçeve.
+              borderWidth: isToday && !selected ? 1 : 0, borderColor: colors.domain.plan,
             }}>
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: selected ? colors.domain.plan : colors.textSubtle }}>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: selected ? colors.domain.plan : colors.textMuted }}>
                 {names[day.getDay()]}
               </Text>
               <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: selected || isToday ? colors.domain.plan : colors.textPrimary }}>

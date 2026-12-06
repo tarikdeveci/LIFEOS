@@ -39,7 +39,7 @@ export async function syncTimezone(userId: string): Promise<void> {
     .eq('user_id', userId)
     .maybeSingle()
 
-  // Gereksiz yazma yapma — sadece gerçekten değiştiyse güncelle
+  // Gereksiz yazma yapma, sadece gerçekten değiştiyse güncelle
   if (data?.timezone === tz) return
 
   await supabase
@@ -97,7 +97,7 @@ export async function registerForPushNotificationsAsync(options: PushRegisterOpt
     return null
   }
 
-  // Expo Go SDK 53+ remote push notifications'ı desteklemiyor — development build gerekli
+  // Expo Go SDK 53+ remote push notifications'ı desteklemiyor, development build gerekli
   const isExpoGo = Constants.appOwnership === 'expo'
   if (isExpoGo) {
     console.warn('Push notifications Expo Go ile çalışmaz. Development build kullanın.')
@@ -194,7 +194,7 @@ export async function registerForPushNotificationsAsync(options: PushRegisterOpt
  *
  * Silinmezse hesap cihazda kalmaya devam eder. Aynı cihaza başka bir hesapla
  * girildiğinde token iki kullanıcıya birden bağlı olur; her ikisinin bildirimi
- * de aynı cihaza düşer — hem bildirim tekrarlanır hem de cihaz, o an giriş
+ * de aynı cihaza düşer, hem bildirim tekrarlanır hem de cihaz, o an giriş
  * yapmamış hesabın görev ve beslenme özetini gösterir.
  *
  * (user_id, platform) benzersiz olduğu için tek satır siler; token'ı ayrıca

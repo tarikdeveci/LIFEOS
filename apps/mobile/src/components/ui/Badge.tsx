@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native'
 import { useLang } from '../../contexts/LangContext'
 import { useTheme } from '../../contexts/ThemeContext'
-import { radius, fontSize, tintOf } from '../../theme/tokens'
+import { radius, fontSize, tintOf, spacing, fontWeight } from '../../theme/tokens'
 
 const STATUS_CONFIG = {
   backlog:     { label: 'tasks_status_backlog',     color: 'backlog' },
@@ -26,11 +26,11 @@ export function StatusBadge({ status }: Props) {
       style={{
         backgroundColor: tintOf(colors, color),
         borderRadius: radius.full,
-        paddingHorizontal: 8,
-        paddingVertical: 3,
+        paddingHorizontal: spacing[2],
+        paddingVertical: spacing[1],
       }}
     >
-      <Text style={{ fontSize: fontSize.xs, fontWeight: '600', color }}>
+      <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color }}>
         {t[cfg.label]}
       </Text>
     </View>
@@ -50,11 +50,11 @@ export function Pill({ label, color: colorProp }: PillProps) {
       style={{
         backgroundColor: tintOf(colors, color),
         borderRadius: radius.full,
-        paddingHorizontal: 10,
-        paddingVertical: 4,
+        paddingHorizontal: spacing[3],
+        paddingVertical: spacing[1],
       }}
     >
-      <Text style={{ fontSize: fontSize.xs, fontWeight: '600', color }}>{label}</Text>
+      <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color }}>{label}</Text>
     </View>
   )
 }

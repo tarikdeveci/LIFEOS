@@ -32,7 +32,7 @@ const MIN_SPAN_KG = 2
  */
 export function WeightChart({ points, trend, days, endDate }: Props) {
   const { colors } = useTheme()
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const [width, setWidth] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
 
@@ -101,8 +101,8 @@ export function WeightChart({ points, trend, days, endDate }: Props) {
 
   return (
     <View>
-      <Text style={{ fontSize: fontSize.xs, color: shown ? colors.textPrimary : colors.textSubtle, marginBottom: spacing[1] }}>
-        {shown ? `${relativeDateLabel(shown.date)}: ${formatWeightKg(shown.weightKg)} kg` : t.nut_weight_tap_hint}
+      <Text style={{ fontSize: fontSize.xs, color: shown ? colors.textPrimary : colors.textMuted, marginBottom: spacing[1] }}>
+        {shown ? `${relativeDateLabel(shown.date, lang)}: ${formatWeightKg(shown.weightKg)} kg` : t.nut_weight_tap_hint}
       </Text>
 
       <View onLayout={handleLayout} style={{ height: HEIGHT, justifyContent: 'center' }}>
@@ -168,19 +168,19 @@ export function WeightChart({ points, trend, days, endDate }: Props) {
 
       {chart && (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing[1], paddingRight: AXIS_WIDTH }}>
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{shortDateLabel(chart.origin)}</Text>
+          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{shortDateLabel(chart.origin, lang)}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
               <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.textSubtle }} />
               <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.nut_weight_weigh_in}</Text>
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
               <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: colors.domain.nutrition }} />
               <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.nut_weight_trend}</Text>
             </View>
           </View>
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>
-            {endDate === todayDate() ? t.nut_weight_today : shortDateLabel(endDate)}
+          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>
+            {endDate === todayDate() ? t.nut_weight_today : shortDateLabel(endDate, lang)}
           </Text>
         </View>
       )}

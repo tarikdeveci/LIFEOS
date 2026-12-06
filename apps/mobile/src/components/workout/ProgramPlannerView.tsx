@@ -7,7 +7,7 @@ import { DateField, TimeField } from '../ui/PickerField'
 import { Button } from '../ui/Button'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { fontSize, fontWeight, spacing, radius, tintOf } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH } from '../../theme/tokens'
 import { activeDays, programDayDisplay } from './programDays'
 
 interface Props {
@@ -75,18 +75,20 @@ export function ProgramPlannerView({
               <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
                 {programDayDisplay(day, program, t, lang)}
               </Text>
-              <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.wk_approx_min.replace('{n}', String(minutes))}</Text>
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_approx_min.replace('{n}', String(minutes))}</Text>
             </View>
-            <View style={{ flexDirection: 'row', gap: 4 }}>
+            <View style={{ flexDirection: 'row', gap: spacing[1] }}>
               {WEEKDAY_ORDER.map((weekday) => {
                 const active = weekdays[day.id] === weekday
                 return (
                   <TouchableOpacity
                     key={weekday}
                     onPress={() => onPickWeekday(day.id, weekday)}
-                    style={{ flex: 1, paddingVertical: 7, borderRadius: radius.md, alignItems: 'center', backgroundColor: active ? tintOf(colors, colors.workout) : colors.glassInner, borderWidth: 1, borderColor: active ? tintOf(colors, colors.workout) : colors.border }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    style={{ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', borderRadius: radius.md, alignItems: 'center', backgroundColor: active ? tintOf(colors, colors.workout) : colors.glassInner, borderWidth: 1, borderColor: active ? tintOf(colors, colors.workout) : colors.border }}
                   >
-                    <Text style={{ fontSize: fontSize.xs, fontWeight: active ? fontWeight.semibold : fontWeight.regular, color: active ? colors.workout : colors.textMuted }}>
+                    <Text style={{ fontSize: fontSize.sm, fontWeight: active ? fontWeight.bold : fontWeight.regular, color: active ? colors.workout : colors.textMuted }}>
                       {weekdayNames[weekday]}
                     </Text>
                   </TouchableOpacity>
@@ -126,16 +128,20 @@ function TargetToggle({ label, hint, value, onToggle }: TargetToggleProps) {
   return (
     <TouchableOpacity
       onPress={onToggle}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3], paddingHorizontal: spacing[3], borderRadius: radius.lg, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: value ? tintOf(colors, colors.workout) : colors.border }}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: value }}
+      style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3], paddingHorizontal: spacing[3], borderRadius: radius.lg, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: value ? tintOf(colors, colors.workout) : colors.border }}
     >
       <Ionicons
         name={value ? 'checkbox' : 'square-outline'}
         size={20}
-        color={value ? colors.workout : colors.textSubtle}
+        color={value ? colors.workout : colors.textMuted}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
       />
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{label}</Text>
-        <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 1 }}>{hint}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>{hint}</Text>
       </View>
     </TouchableOpacity>
   )

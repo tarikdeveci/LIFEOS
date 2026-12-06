@@ -72,8 +72,8 @@ export function daysBetween(a: string, b: string): number {
 }
 
 /** '2026-09-12' → '12 Eyl' */
-export function shortDateLabel(dateStr: string): string {
-  return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short' }).format(fromDateString(dateStr))
+export function shortDateLabel(dateStr: string, lang: 'tr' | 'en' = 'tr'): string {
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'short' }).format(fromDateString(dateStr))
 }
 
 const RELATIVE_WORDS = {

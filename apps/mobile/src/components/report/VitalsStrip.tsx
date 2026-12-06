@@ -43,9 +43,9 @@ function Tile({ progress, order, icon, label, value, unit, sub, ratio }: TilePro
     <View
       accessible
       accessibilityLabel={[fill(t.report_vital_a11y, { label, value, unit }), sub].filter(Boolean).join('. ')}
-      style={{ flexGrow: 1, flexBasis: 104, padding: spacing[3], borderRadius: radius.md, backgroundColor: colors.glassSolid, borderWidth: 1, borderColor: colors.border, gap: 2 }}
+      style={{ flexGrow: 1, flexBasis: 104, padding: spacing[3], borderRadius: radius.md, backgroundColor: colors.glassSolid, borderWidth: 1, borderColor: colors.border, gap: spacing[1] }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginBottom: spacing[1] }}>
         <Ionicons name={icon} size={14} color={colors.textMuted} />
         <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.medium, color: colors.textMuted }} numberOfLines={1}>{label}</Text>
       </View>
@@ -61,7 +61,7 @@ function Tile({ progress, order, icon, label, value, unit, sub, ratio }: TilePro
           <Animated.View style={[{ height: '100%', borderRadius: radius.full, backgroundColor: accent }, bar]} />
         </View>
       )}
-      {sub !== null && <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, marginTop: 2 }} numberOfLines={2}>{sub}</Text>}
+      {sub !== null && <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: spacing[1] }} numberOfLines={2}>{sub}</Text>}
     </View>
   )
 }

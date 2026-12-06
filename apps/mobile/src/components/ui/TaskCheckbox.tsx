@@ -8,7 +8,7 @@ import { useLang } from '../../contexts/LangContext'
  * Görev kartındaki tek dokunuşluk "tamamlandı" kutucuğu.
  *
  * Mobilde bir görevi bitirmenin tek yolu karta basıp detay ekranını açmak,
- * oradan durum seçmekti — üç dokunuş ve bir ekran geçişi. Web tarafında bu
+ * oradan durum seçmekti, üç dokunuş ve bir ekran geçişi. Web tarafında bu
  * kutucuk baştan beri vardı (`components/tasks/TaskCard.tsx`), mobilde yoktu.
  *
  * Dokunma alanı görselden büyük: 24px'lik bir daire parmakla ıskalanıyor.

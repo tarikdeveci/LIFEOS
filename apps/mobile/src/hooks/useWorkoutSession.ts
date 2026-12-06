@@ -7,6 +7,7 @@ import { supabase } from '@/src/lib/supabase'
 import { promptPushAfterFirstAction } from '@/src/notifications/firstActionPrompt'
 import { useLang } from '@/src/contexts/LangContext'
 import { programDayLabel } from '@/src/components/workout/programDays'
+import { showError, showNotice } from '@/src/components/ui/Notice'
 
 interface Options {
   userId: string | null
@@ -62,7 +63,7 @@ export function useWorkoutSession({ userId, todayStr, onProgramDayAccepted, onPr
       await startWorkout(supabase, userId, { name, date: todayStr, status: 'in_progress' })
       setWorkoutName(''); setShowStart(false)
       await fetchHistory(supabase, userId)
-    } catch { Alert.alert(t.error, t.wk_err_start) }
+    } catch { showError(t.wk_err_start, { label: t.retry, onPress: () => void handleStart() }) }
     finally { startingRef.current = false; setStarting(false) }
   }
 
@@ -145,7 +146,7 @@ export function useWorkoutSession({ userId, todayStr, onProgramDayAccepted, onPr
               try {
                 await removeWorkout(supabase, todayWorkout.id)
                 if (userId) await fetchHistory(supabase, userId)
-              } catch { Alert.alert(t.error, t.wk_err_del_workout) }
+              } catch { showError(t.wk_err_del_workout, { label: t.retry, onPress: () => void handleDeleteWorkout() }) }
             })()
           },
         },
@@ -160,15 +161,15 @@ export function useWorkoutSession({ userId, todayStr, onProgramDayAccepted, onPr
 
     const dayExercises = [...(day.exercises ?? [])].sort((a, b) => a.order_index - b.order_index)
     if (dayExercises.length === 0) {
-      Alert.alert(t.wk_info, t.wk_day_no_exercises)
+      showNotice({ message: t.wk_day_no_exercises, tone: 'info' })
       return
     }
     if (todayWorkout?.status === 'completed') {
-      Alert.alert(t.wk_done_title, t.wk_done_msg)
+      showNotice({ message: t.wk_done_msg, tone: 'info' })
       return
     }
     if (todayWorkout && todayWorkout.date !== todayStr) {
-      Alert.alert(t.wk_info, t.wkf_finish_open_first)
+      showNotice({ message: t.wkf_finish_open_first, tone: 'info' })
       return
     }
 
@@ -192,7 +193,7 @@ export function useWorkoutSession({ userId, todayStr, onProgramDayAccepted, onPr
       await Promise.all([fetchTodayWorkout(supabase, userId, todayStr), fetchHistory(supabase, userId)])
       onProgramDayStarted()
     } catch {
-      Alert.alert(t.error, t.wk_err_start_day)
+      showError(t.wk_err_start_day, { label: t.retry, onPress: () => void handleStartFromProgramDay(program, dayId) })
       if (userId) await fetchTodayWorkout(supabase, userId, todayStr)
     } finally {
       startingRef.current = false

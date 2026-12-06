@@ -140,7 +140,7 @@ export function MuscleBodyMap({ muscleGroups, fills, legend, gender, selectedId,
                 />
                 </View>
               </View>
-              <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, marginTop: spacing[1] }}>
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>
                 {side === 'front' ? t.muscle_front : t.muscle_back}
               </Text>
             </View>
@@ -150,9 +150,9 @@ export function MuscleBodyMap({ muscleGroups, fills, legend, gender, selectedId,
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: spacing[4], rowGap: spacing[2], marginTop: spacing[3] }}>
         {legend.map((item) => (
-          <View key={item.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View key={item.label} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
             <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: item.color, borderWidth: item.color === baseFill ? 1 : 0, borderColor: colors.backlog }} />
-            <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{item.label}</Text>
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{item.label}</Text>
           </View>
         ))}
       </View>

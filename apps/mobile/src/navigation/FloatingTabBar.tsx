@@ -15,7 +15,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { radius, type Domain } from '@/src/theme/tokens'
+import { radius, type Domain, tintOf } from '@/src/theme/tokens'
 import { coachRef } from '@/src/onboarding/coach'
 
 /** domain null: Bugün nötr; öteki sekmeler kendi alan renginde. */
@@ -178,9 +178,9 @@ export function FloatingTabBar() {
                     width: itemWidth - PILL_INSET * 2,
                     height: PILL_HEIGHT,
                     borderRadius: PILL_HEIGHT / 2,
-                    backgroundColor: `${pillColor}1F`,
+                    backgroundColor: tintOf(colors, pillColor),
                     borderWidth: 1,
-                    borderColor: `${pillColor}40`,
+                    borderColor: colors.border,
                     overflow: 'hidden',
                   },
                   pillStyle,

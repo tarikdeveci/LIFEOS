@@ -4,7 +4,7 @@ import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated'
 import type { SkipReason } from '@lifeos/shared'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH } from '@/src/theme/tokens'
 import { Reveal } from './motion'
 import { SectionTitle } from './ReportSections'
 import { fill, type ViewItem } from '@lifeos/shared'
@@ -29,8 +29,7 @@ interface CardProps extends Omit<Props, 'items' | 'saveFailed'> {
 }
 
 const REASONS: SkipReason[] = ['energy', 'time', 'interrupted', 'not_needed', 'avoided']
-/** Dokunma hedefi en az 44 pt. */
-const TOUCH = 44
+const TOUCH = MIN_TOUCH
 
 function ItemCard({ item, onDone, onUndo, onMark, onReason }: CardProps) {
   const { colors } = useTheme()
@@ -51,7 +50,7 @@ function ItemCard({ item, onDone, onUndo, onMark, onReason }: CardProps) {
   if (item.outcome === 'done') {
     return (
       <Animated.View layout={LinearTransition.duration(220)} style={[card, { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing[2] }]}>
-        <Ionicons name="checkmark-circle" size={22} color={colors.success} />
+        <Ionicons name="checkmark-circle" size={22} color={colors.success} accessible={false} importantForAccessibility="no" />
         <Text style={{ flex: 1, fontSize: fontSize.base, color: colors.textSecondary }} numberOfLines={2}>{item.title}</Text>
         <TouchableOpacity onPress={() => onUndo(item.key)} accessibilityRole="button" accessibilityLabel={`${item.title}: ${t.report_undo}`}
           style={{ minHeight: TOUCH, minWidth: TOUCH, alignItems: 'flex-end', justifyContent: 'center' }}>
@@ -65,12 +64,12 @@ function ItemCard({ item, onDone, onUndo, onMark, onReason }: CardProps) {
     <TouchableOpacity onPress={onPress} activeOpacity={0.75} accessibilityRole="button" accessibilityState={{ selected: active }}
       accessibilityLabel={`${item.title}: ${label}`}
       style={{
-        flex: 1, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: spacing[1],
+        flex: 1, minHeight: TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1], paddingHorizontal: spacing[1],
         borderRadius: radius.sm, borderWidth: 1,
-        backgroundColor: active || primary ? `${accent}1F` : colors.glassInner,
+        backgroundColor: active || primary ? tintOf(colors, accent) : colors.glassInner,
         borderColor: active ? accent : primary ? 'transparent' : colors.border,
       }}>
-      {primary && <Ionicons name="checkmark" size={16} color={accent} />}
+      {primary && <Ionicons name="checkmark" size={16} color={accent} accessible={false} importantForAccessibility="no" />}
       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}
         style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: active || primary ? accent : colors.textSecondary }}>
         {label}
@@ -80,7 +79,7 @@ function ItemCard({ item, onDone, onUndo, onMark, onReason }: CardProps) {
 
   return (
     <Animated.View layout={LinearTransition.duration(220)} style={card}>
-      <View style={{ gap: 2 }}>
+      <View style={{ gap: spacing[1] }}>
         <Text style={{ fontSize: fontSize.base, lineHeight: 21, fontWeight: fontWeight.semibold, color: colors.textPrimary }} numberOfLines={3}>{item.title}</Text>
         {meta !== '' && <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>{meta}</Text>}
       </View>
@@ -93,17 +92,17 @@ function ItemCard({ item, onDone, onUndo, onMark, onReason }: CardProps) {
 
       {marked && (
         <Animated.View entering={FadeIn.duration(200)} style={{ gap: spacing[2] }}>
-          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.report_reason_hint}</Text>
+          <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.report_reason_hint}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2] }}>
             {REASONS.map((reason) => {
               const active = item.reason === reason
               return (
                 <TouchableOpacity key={reason} onPress={() => onReason(item.key, reason)} activeOpacity={0.75}
-                  hitSlop={{ top: 4, bottom: 4 }} accessibilityRole="button" accessibilityState={{ selected: active }}
+                  accessibilityRole="button" accessibilityState={{ selected: active }}
                   accessibilityLabel={fill(t.report_reason_a11y, { reason: reasonLabel[reason] })}
                   style={{
-                    minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radius.full, borderWidth: 1,
-                    backgroundColor: active ? `${accent}1F` : 'transparent', borderColor: active ? accent : colors.borderStrong,
+                    minHeight: TOUCH, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radius.full, borderWidth: 1,
+                    backgroundColor: active ? tintOf(colors, accent) : 'transparent', borderColor: active ? accent : colors.borderStrong,
                   }}>
                   <Text style={{ fontSize: fontSize.sm, fontWeight: active ? fontWeight.semibold : fontWeight.medium, color: active ? accent : colors.textSecondary }}>
                     {reasonLabel[reason]}
@@ -130,7 +129,7 @@ export function OpenItems({ items, saveFailed, onDone, onUndo, onMark, onReason 
 
   return (
     <Reveal style={{ gap: spacing[3] }}>
-      <View style={{ gap: 2 }}>
+      <View style={{ gap: spacing[1] }}>
         <SectionTitle label={t.report_sec_open} />
         <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: colors.textMuted }}>
           {allClosed ? t.report_all_closed : t.report_open_hint}

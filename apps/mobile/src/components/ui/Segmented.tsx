@@ -14,7 +14,7 @@ interface Props<K extends string> {
 export function Segmented<K extends string>({ options, value, onChange, style }: Props<K>) {
   const { colors } = useTheme()
   return (
-    <View style={[{ flexDirection: 'row', backgroundColor: colors.glassInner, borderRadius: radius.lg, padding: 4, marginBottom: spacing[4] }, style]}>
+    <View style={[{ flexDirection: 'row', backgroundColor: colors.glassInner, borderRadius: radius.lg, padding: spacing[1], marginBottom: spacing[4] }, style]}>
       {options.map((o) => {
         const active = o.key === value
         return (
@@ -24,7 +24,7 @@ export function Segmented<K extends string>({ options, value, onChange, style }:
             hitSlop={{ top: 4, bottom: 4 }}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            style={{ flex: 1, minHeight: MIN_TOUCH - 8, paddingVertical: 8, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.bgSurface : 'transparent', ...(active ? colors.shadowCard : {}) }}
+            style={{ flex: 1, minHeight: MIN_TOUCH - 8, paddingVertical: spacing[2], borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? colors.bgSurface : 'transparent', ...(active ? colors.shadowCard : {}) }}
           >
             <Text style={{ fontSize: fontSize.sm, fontWeight: active ? fontWeight.semibold : fontWeight.regular, color: active ? colors.textPrimary : colors.textMuted }}>
               {o.label}

@@ -48,7 +48,7 @@ export function ProgramEditView({ editor }: Props) {
       accessibilityState={{ disabled }}
       style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border, opacity: disabled ? 0.4 : 1 }}
     >
-      <Ionicons name={icon} size={18} color={colors.textPrimary} />
+      <Ionicons name={icon} size={18} color={colors.textPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
     </TouchableOpacity>
   )
 

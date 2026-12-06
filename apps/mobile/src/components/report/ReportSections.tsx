@@ -6,7 +6,7 @@ import Animated, { useAnimatedProps } from 'react-native-reanimated'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, tintOf } from '@/src/theme/tokens'
 import { Reveal, clamp01, type Progress } from './motion'
 import type { PostponedRow } from '@lifeos/shared'
 
@@ -26,7 +26,7 @@ export function SectionTitle({ label }: SectionTitleProps) {
   const { lang } = useLang()
   // textTransform cihaz diline bakar: İngilizce telefonda "İyi" "İYI" olur. Uygulama diliyle büyüt.
   return (
-    <Text accessibilityRole="header" style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.textSubtle, letterSpacing: 0.6 }}>
+    <Text accessibilityRole="header" style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.textMuted, letterSpacing: 0.6 }}>
       {label.toLocaleUpperCase(lang)}
     </Text>
   )
@@ -42,7 +42,7 @@ function CheckLine({ progress, text }: CheckLineProps) {
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] }}>
-      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.success}1F` }}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: tintOf(colors, colors.success) }}>
         <Svg width={14} height={14} viewBox="0 0 14 14">
           <AnimatedPath
             d="M2.5 7.4 L5.6 10.4 L11.5 3.9"
@@ -101,9 +101,9 @@ export function Postponed({ rows }: PostponedProps) {
           <Reveal key={row.key}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] }}>
               <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name={row.outcome === 'partial' ? 'contrast-outline' : 'ellipse-outline'} size={18} color={colors.textSubtle} />
+                <Ionicons name={row.outcome === 'partial' ? 'contrast-outline' : 'ellipse-outline'} size={18} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
               </View>
-              <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flex: 1, gap: spacing[1] }}>
                 <Text style={{ fontSize: fontSize.base, lineHeight: 22, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{row.title}</Text>
                 <Text style={{ fontSize: fontSize.sm, lineHeight: 19, color: colors.textMuted }}>{detail}</Text>
               </View>

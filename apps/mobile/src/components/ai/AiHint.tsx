@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { radius, spacing, fontSize, hitSlopFor } from '@/src/theme/tokens'
+import { radius, spacing, fontSize, hitSlopFor, tintOf } from '@/src/theme/tokens'
 
 interface AiHintProps {
   text: string
@@ -16,7 +16,7 @@ export function AiHint({ text, onPress, onClose }: AiHintProps) {
   const { t } = useLang()
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: `${colors.accent}30`, backgroundColor: `${colors.accent}10`, paddingLeft: spacing[3], marginBottom: spacing[3] }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: tintOf(colors, colors.accent), paddingLeft: spacing[3], marginBottom: spacing[3] }}>
       <TouchableOpacity onPress={onPress} accessibilityRole="button" activeOpacity={0.7} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing[2], minHeight: 44 }}>
         <Ionicons name="sparkles" size={16} color={colors.accent} />
         <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textPrimary }}>{text}</Text>

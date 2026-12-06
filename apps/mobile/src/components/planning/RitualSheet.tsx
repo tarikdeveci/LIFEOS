@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { View, Text, TouchableOpacity, Alert, ActivityIndicator } from 'react-native'
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { Task } from '@lifeos/shared'
 import { autoPlace, minutesOfDay, todayDate, usePlanningStore, useTaskStore } from '@lifeos/shared'
@@ -10,15 +10,16 @@ import { Button } from '@/src/components/ui/Button'
 import { TaskCheckbox } from '@/src/components/ui/TaskCheckbox'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH } from '@/src/theme/tokens'
 import { celebrate } from '@/src/components/Celebration'
+import { showError, showNotice } from '@/src/components/ui/Notice'
 
-const getEnergyLevels = (t: any) => [
-  { level: 1 as const, emoji: '😴', label: 'Bitkin' },
+const getEnergyLevels = (t: Record<string, string>) => [
+  { level: 1 as const, emoji: '😴', label: t.misc_energy_1 },
   { level: 2 as const, emoji: '😑', label: t.misc_low },
-  { level: 3 as const, emoji: '😐', label: 'Orta' },
+  { level: 3 as const, emoji: '😐', label: t.misc_energy_3 },
   { level: 4 as const, emoji: '😊', label: t.misc_good },
-  { level: 5 as const, emoji: '🔥', label: 'Harika' },
+  { level: 5 as const, emoji: '🔥', label: t.misc_energy_5 },
 ]
 
 /** Giriş adımı: enerji ve plan yolu seçimi. 0, 1, 2 ritüelin üç adımı. */
@@ -81,7 +82,7 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
 
   const guard = async (fn: () => Promise<void>) => {
     s.setBusy(true)
-    try { await fn() } catch { Alert.alert(t.ritual_error) } finally { s.setBusy(false) }
+    try { await fn() } catch { showError(t.misc_ritual_action_error, { label: t.retry, onPress: () => void guard(fn) }) } finally { s.setBusy(false) }
   }
 
   const decide = (task: Task, keep: boolean) => {
@@ -113,11 +114,11 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
   })
 
   const place = () => guard(async () => {
-    const { placements, unplaced } = autoPlace(unblocked, timeBlocks, { from: minutesOfDay(), gap: 10, busy })
+    const { placements, unplaced } = autoPlace(unblocked, timeBlocks, { from: minutesOfDay(), gap: spacing[3], busy })
     const n = await placeTasks(supabase, userId, placements, Object.fromEntries(unblocked.map((task) => [task.id, task.title])))
     const msg = [t.ritual_placed.replace('{n}', String(n))]
     if (unplaced.length > 0) msg.push(t.ritual_unplaced.replace('{n}', String(unplaced.length)))
-    Alert.alert(msg.join('\n'))
+    showNotice({ message: msg.join('\n'), tone: 'info' })
   })
 
   const finishing = useRef(false)
@@ -133,25 +134,26 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
     onClose()
   }
 
-  const pickEnergy = (level: 1 | 2 | 3 | 4 | 5) => {
-    setEnergyLevel(supabase, level).catch(() => Alert.alert(t.misc_error, t.misc_energy_save_error))
+  const pickEnergy = async (level: 1 | 2 | 3 | 4 | 5) => {
+    try { await setEnergyLevel(supabase, level) }
+    catch { showError(t.misc_energy_save_error, { label: t.retry, onPress: () => void pickEnergy(level) }) }
   }
 
   const option = (icon: 'list-outline' | 'sparkles-outline', title: string, hint: string, onPress: () => void) => (
-    <TouchableOpacity onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radius.md, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
-      <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.domain.plan}18` }}>
+    <TouchableOpacity onPress={onPress} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radius.md, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: tintOf(colors, colors.domain.plan) }}>
         <Ionicons name={icon} size={18} color={colors.domain.plan} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{title}</Text>
-        <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{hint}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>{hint}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />
+      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
     </TouchableOpacity>
   )
 
   const row = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: spacing[2], padding: spacing[2], borderRadius: radius.md, backgroundColor: colors.glassInner }
-  const chip = (primary: boolean) => ({ paddingHorizontal: spacing[3], paddingVertical: 6, borderRadius: radius.md, backgroundColor: primary ? `${colors.domain.plan}18` : colors.bgSurface })
+  const chip = (primary: boolean) => ({ minHeight: MIN_TOUCH, justifyContent: 'center' as const, paddingHorizontal: spacing[3], borderRadius: radius.md, backgroundColor: primary ? tintOf(colors, colors.domain.plan) : colors.bgSurface })
   const steps = [t.ritual_step1, t.ritual_step2, t.ritual_step3]
 
   return (
@@ -167,11 +169,11 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
                     const active = dailyPlan.energy_level === level
                     return (
                       <TouchableOpacity key={level} onPress={() => pickEnergy(level)} accessibilityLabel={label} accessibilityState={{ selected: active }}
-                        style={{ alignItems: 'center', gap: 4, width: 56 }}>
-                        <View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? `${colors.domain.plan}1F` : colors.glassInner, borderWidth: 2, borderColor: active ? colors.domain.plan : 'transparent' }}>
-                          <Text style={{ fontSize: 22 }}>{emoji}</Text>
+                        style={{ alignItems: 'center', gap: spacing[1], width: 56 }}>
+                        <View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? tintOf(colors, colors.domain.plan) : colors.glassInner, borderWidth: 2, borderColor: active ? colors.domain.plan : 'transparent' }}>
+                          <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ fontSize: fontSize.xl }}>{emoji}</Text>
                         </View>
-                        <Text style={{ fontSize: fontSize.xs, color: active ? colors.domain.plan : colors.textSubtle, fontWeight: active ? fontWeight.semibold : fontWeight.regular }}>{label}</Text>
+                        <Text style={{ fontSize: fontSize.xs, color: active ? colors.domain.plan : colors.textMuted, fontWeight: active ? fontWeight.semibold : fontWeight.regular }}>{label}</Text>
                       </TouchableOpacity>
                     )
                   })}
@@ -190,14 +192,14 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
         )}
 
         {s.step === 0 && (pending.length === 0
-          ? <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle }}>{t.ritual_step1_empty}</Text>
+          ? <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.ritual_step1_empty}</Text>
           : pending.map((task) => (
             <View key={task.id} style={row}>
               <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textPrimary }} numberOfLines={1}>{task.title}</Text>
-              <TouchableOpacity onPress={() => decide(task, true)} style={chip(true)}>
+              <TouchableOpacity onPress={() => decide(task, true)} accessibilityRole="button" style={chip(true)}>
                 <Text style={{ fontSize: fontSize.xs, color: colors.domain.plan, fontWeight: fontWeight.medium }}>{t.ritual_keep}</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => decide(task, false)} style={chip(false)}>
+              <TouchableOpacity onPress={() => decide(task, false)} accessibilityRole="button" style={chip(false)}>
                 <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontWeight: fontWeight.medium }}>{t.ritual_backlog}</Text>
               </TouchableOpacity>
             </View>
@@ -206,12 +208,12 @@ export function RitualSheet({ userId, visible, onClose, onAiPlan, aiLabel }: Pro
         {s.step === 1 && (s.backlog === null
           ? <ActivityIndicator color={colors.domain.plan} />
           : s.backlog.length === 0
-            ? <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle }}>{t.ritual_step2_empty}</Text>
+            ? <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.ritual_step2_empty}</Text>
             : s.backlog.slice(0, 20).map((task) => (
-              <TouchableOpacity key={task.id} onPress={() => s.toggle(task.id)} style={row}>
+              <TouchableOpacity key={task.id} onPress={() => s.toggle(task.id)} style={[row, { minHeight: MIN_TOUCH }]}>
                 <TaskCheckbox done={s.picked.has(task.id)} onToggle={() => s.toggle(task.id)} />
                 <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textPrimary }} numberOfLines={1}>{task.title}</Text>
-                <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{task.priority_score.toFixed(1)}</Text>
+                <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{task.priority_score.toFixed(1)}</Text>
               </TouchableOpacity>
             )))}
 

@@ -44,7 +44,7 @@ export default function AccountGateScreen() {
       <View style={{ flex: 1, justifyContent: 'center', padding: spacing[5] }}>
         <GlassCard padding={spacing[6]}>
           <View style={{ alignItems: 'center', marginBottom: spacing[4] }}>
-            <Ionicons name="shield-checkmark-outline" size={40} color={colors.accent} />
+            <Ionicons name="shield-checkmark-outline" size={40} color={colors.accent} accessible={false} importantForAccessibility="no" />
           </View>
           <Text accessibilityRole="header" style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: colors.textPrimary, textAlign: 'center' }}>{title}</Text>
           <Text style={{ marginTop: spacing[2], marginBottom: spacing[5], fontSize: fontSize.base, color: colors.textMuted, textAlign: 'center' }}>{t.gate_body}</Text>

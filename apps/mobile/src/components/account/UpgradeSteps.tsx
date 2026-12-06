@@ -5,10 +5,7 @@ import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { PRIVACY_URL, openLegalPage } from '@/src/lib/legal'
-import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
-
-/** Dokunma alanı alt sınırı (DESIGN.md): metin bağlantıları da bu yükseklikte. */
-const MIN_TOUCH = 44
+import { fontSize, fontWeight, spacing, MIN_TOUCH } from '@/src/theme/tokens'
 
 interface MessageProps {
   error: string | null

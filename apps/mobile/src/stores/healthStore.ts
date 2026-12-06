@@ -8,7 +8,7 @@ import {
   type HealthSettingsUpdate,
   type WeightLogInput,
 } from '@lifeos/shared'
-// supabase/* kök barrel'dan re-export edilmiyor (döngüsel bağımlılık) — doğrudan al
+// supabase/* kök barrel'dan re-export edilmiyor (döngüsel bağımlılık), doğrudan al
 import {
   getHealthRange,
   getHealthSettings,
@@ -48,7 +48,7 @@ interface HealthStore {
   reset: () => void
 }
 
-// Cihazdan çekilecek gün sayısı — dinlenme nabzı taban çizgisi ve haftalık trend
+// Cihazdan çekilecek gün sayısı, dinlenme nabzı taban çizgisi ve haftalık trend
 const RANGE_DAYS = 7
 
 /**
@@ -163,7 +163,7 @@ export const useHealthStore = create<HealthStore>((set, get) => ({
   },
 
   updateSettings: async (userId, updates) => {
-    // Optimistic — ayar anahtarları anında yansısın
+    // Optimistic, ayar anahtarları anında yansısın
     const prev = get().settings
     set({
       settings: {

@@ -21,3 +21,16 @@ export async function promptPushAfterFirstAction(): Promise<void> {
   }
   await registerForPushNotificationsAsync({ prompt: true })
 }
+
+/**
+ * Tanıtımın son adımında kullanıcı "Haber ver" dediğinde: izin hemen istenir ve
+ * ilk kayıttaki soru bir daha çıkmaz.
+ */
+export async function promptPushNow(): Promise<void> {
+  try {
+    await AsyncStorage.setItem(PROMPTED_KEY, '1')
+  } catch {
+    // Yazılamazsa ilk kayıtta bir kez daha sorulabilir; zararsız.
+  }
+  await registerForPushNotificationsAsync({ prompt: true })
+}

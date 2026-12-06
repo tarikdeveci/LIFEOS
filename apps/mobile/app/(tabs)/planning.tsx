@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
-import { View, Text, ScrollView, RefreshControl, TouchableOpacity, Alert } from 'react-native'
+import { View, Text, ScrollView, RefreshControl, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { supabase } from '@/src/lib/supabase'
@@ -23,9 +23,10 @@ import { CapacityRow } from '@/src/components/planning/CapacityRow'
 import { WeekStrip } from '@/src/components/planning/WeekStrip'
 import { WeeklyRoutines } from '@/src/components/planning/WeeklyRoutines'
 import { GoalsCard } from '@/src/components/planning/GoalsCard'
+import { useAuth } from '@/src/contexts/AuthContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { fontSize, fontWeight, spacing, MIN_TOUCH } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, MIN_TOUCH, tintOf } from '@/src/theme/tokens'
 import { useCalendarStore } from '@/src/stores/calendarStore'
 import { useCalendarAutoSync } from '@/src/hooks/useCalendarAutoSync'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
@@ -35,6 +36,7 @@ import { useRequireAccount } from '@/src/hooks/useRequireAccount'
 import { useFreeAiPlans } from '@/src/hooks/useFreeAiPlans'
 import { useProgramDays } from '@/src/hooks/useProgramDays'
 import { celebrate } from '@/src/components/Celebration'
+import { showError } from '@/src/components/ui/Notice'
 
 function getWeekDays(anchor: Date): Date[] {
   const start = new Date(anchor)
@@ -70,20 +72,21 @@ export default function PlanningScreen() {
   const [userId, setUserId] = useState<string | null>(null)
   const { isPro, isCheckingPro, requirePro } = useProGate(userId)
   const { requireAccount } = useRequireAccount()
+  const { isAnonymous } = useAuth()
   // Free kullanıcı ürünün vaadini (gününü AI kursun) görebilsin diye AI
   // planlama ilk 3 kez ücretsiz; sayaç ve kapı sunucuda.
   const { freePlansLeft, refreshFreePlans } = useFreeAiPlans(isPro, isCheckingPro)
   // freePlansLeft null = sayaç okunamadı (çevrimdışı, RPC hatası, abonelik
   // durumu yükleniyor). Bu KİLİT DEĞİL: kararı sunucu verir, hak bittiyse 402
   // döner ve aşağıdaki paywall yolu çalışır. "Bilinmiyor"u "hak yok" saymak,
-  // hakkı duran free kullanıcıya ürünün asıl vaadini kapatıyordu — web de
+  // hakkı duran free kullanıcıya ürünün asıl vaadini kapatıyordu, web de
   // (PlanningView) kilitlemiyor, iki platform aynı davranmalı.
   const hasFreePlan = !isPro && freePlansLeft !== 0
   const aiUnlocked = isPro || hasFreePlan
   const freePlansLabel = hasFreePlan && freePlansLeft !== null
     ? `${freePlansLeft} ${t.plan_free_label}`
     : null
-  const aiPlanLabel = aiUnlocked
+  const aiPlanLabel = isAnonymous ? t.plan_ai_account_required : aiUnlocked
     ? (freePlansLabel ? `${t.plan_ai_plan} · ${freePlansLabel}` : t.plan_ai_plan)
     : `Pro · ${t.plan_ai_plan}`
   function requirePlanAccess(): boolean {
@@ -108,7 +111,7 @@ export default function PlanningScreen() {
   // Foreground'a her dönüşte takvimi senkronize et
   useCalendarAutoSync()
 
-  // 30sn'de bir tazelenir — aktif blok ve kalan süre canlı kalsın
+  // 30sn'de bir tazelenir, aktif blok ve kalan süre canlı kalsın
   const now = useNow()
 
   const todayStr = todayDate()
@@ -153,14 +156,14 @@ export default function PlanningScreen() {
     try {
       await Promise.all([load(userId, selectedDate), syncEvents()])
     } catch {
-      Alert.alert(t.error, t.plan_refresh_error)
+      showError(t.plan_refresh_error, { label: t.retry, onPress: () => void handleRefresh() })
       return
     } finally {
       setRefreshing(false)
     }
     // Okunamayan takvimi sessizce yutma: senkronun neden boş kaldığı görünmüyordu.
     const syncError = useCalendarStore.getState().lastSyncError
-    if (syncError) Alert.alert(t.plan_calendar_sync, t.plan_calendar_sync_partial.replace('{err}', syncError))
+    if (syncError) showError(t.misc_calendar_sync_error, { label: t.retry, onPress: () => void handleRefresh() })
   }
 
   async function handleAiReplan(text?: string) {
@@ -237,7 +240,7 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
       setSelectedDate(affectedDate)
       await load(userId, affectedDate)
     } catch (error) {
-      Alert.alert(t.error, t.plan_ai_apply_error)
+      showError(t.plan_ai_apply_error, { label: t.retry, onPress: () => { void applyAiPlan(actions, requestedDate).catch(() => {}) } })
       void load(userId, requestedDate)
       throw error
     }
@@ -252,7 +255,7 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
       await setBlockDone(supabase, blockId, done)
       if (done) celebrate('root', 'medium')
     } catch {
-      Alert.alert(t.error, t.plan_block_update_error)
+      showError(t.plan_block_update_error, { label: t.retry, onPress: () => void handleToggleBlockDone(blockId, done) })
     }
   }
 
@@ -312,10 +315,10 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
         subtitle={dayTitle}
         right={
           <>
-            <TouchableOpacity onPress={openPlanning} disabled={isCheckingPro} accessibilityRole="button" accessibilityLabel={t.ritual_start} style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: `${colors.domain.plan}18`, borderWidth: 1, borderColor: `${colors.domain.plan}30`, alignItems: 'center', justifyContent: 'center', opacity: aiUnlocked || isViewingToday ? 1 : 0.55 }}>
+            <TouchableOpacity onPress={openPlanning} disabled={isCheckingPro} accessibilityRole="button" accessibilityLabel={t.ritual_start} style={{ width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: tintOf(colors, colors.domain.plan), alignItems: 'center', justifyContent: 'center', opacity: aiUnlocked || isViewingToday ? 1 : 0.55 }}>
               <Ionicons name={aiUnlocked || isViewingToday ? 'sparkles-outline' : 'lock-closed-outline'} size={18} color={colors.domain.plan} />
-              {hasFreePlan && freePlansLeft !== null && (
-                <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.domain.plan, alignItems: 'center', justifyContent: 'center' }}>
+              {!isAnonymous && hasFreePlan && freePlansLeft !== null && (
+                <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, paddingHorizontal: spacing[1], borderRadius: 9, backgroundColor: colors.domain.plan, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.onFill }}>{freePlansLeft}</Text>
                 </View>
               )}
@@ -380,11 +383,11 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
           }}
           header={dayPosition && dayBlocks.length > 0 ? <CapacityRow /> : undefined}
           emptyContent={
-            <View style={{ alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3] }}>
-              <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: `${colors.domain.plan}14`, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ alignItems: 'center', gap: spacing[2], paddingTop: spacing[2] }}>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: tintOf(colors, colors.domain.plan), alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="calendar-outline" size={26} color={colors.domain.plan} />
               </View>
-              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center' }}>{t.plan_no_blocks}</Text>
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center', marginBottom: spacing[2] }}>{t.plan_no_blocks}</Text>
               <Button tone="plan"
                 label={isViewingToday ? t.ritual_start : aiPlanLabel}
                 onPress={openPlanning}
@@ -393,6 +396,7 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
                 // düğme de aynı koşulda kapalı.
                 disabled={isCheckingPro}
                 size="sm"
+                style={{ alignSelf: 'center' }}
               />
               <ConnectCalendarLink />
             </View>
@@ -402,7 +406,7 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
         {/* Bu hafta: hedefler ve tekrarlayan şablonlar günün altında, her zaman görünür */}
         {userId && (
           <>
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.textSubtle, textTransform: 'uppercase', letterSpacing: 0.6, marginTop: spacing[4], marginBottom: spacing[2], marginLeft: spacing[1] }}>{t.plan_week_section}</Text>
+            <Text accessibilityRole="header" style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted, marginTop: spacing[4], marginBottom: spacing[2] }}>{t.plan_week_section}</Text>
             <GoalsCard userId={userId} />
             <WeeklyRoutines userId={userId} blockColors={BLOCK_COLORS} onChanged={() => void load(userId, selectedDate)} />
           </>

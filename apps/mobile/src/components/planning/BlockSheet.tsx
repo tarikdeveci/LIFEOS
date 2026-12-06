@@ -140,9 +140,9 @@ export function BlockSheet({ target, userId, date, blockColors, blockLabels, onC
                   onPress={() => edit({ block_type: type })}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
-                  style={{ minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radius.md, backgroundColor: selected ? tintOf(colors, blockColors[type]) : colors.glassInner, borderWidth: 1, borderColor: selected ? tintOf(colors, blockColors[type]) : colors.border }}
+                  style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: spacing[3], borderRadius: radius.md, borderWidth: 1, borderColor: selected ? tintOf(colors, blockColors[type]) : colors.border, backgroundColor: selected ? tintOf(colors, blockColors[type]) : colors.glassInner }}
                 >
-                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: selected ? blockColors[type] : colors.textMuted }}>{blockLabels[type]}</Text>
+                  <Text style={{ fontSize: fontSize.sm, fontWeight: selected ? fontWeight.bold : fontWeight.medium, color: selected ? blockColors[type] : colors.textMuted }}>{blockLabels[type]}</Text>
                 </TouchableOpacity>
               )
             })}

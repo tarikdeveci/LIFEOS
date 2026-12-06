@@ -5,11 +5,12 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { supabase } from '@/src/lib/supabase'
 import { useTaskStore, usePlanningStore, useNutritionStore, useRoutineStore, blockTiming, formatDuration, minutesOfDay, todayDate, calorieBudget } from '@lifeos/shared'
 import type { Task } from '@lifeos/shared'
+import { nearestPendingTask } from '@lifeos/shared'
 import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
 import { ScreenHeader, HeaderIconButton } from '@/src/components/ui/ScreenHeader'
 import { TaskCheckbox } from '@/src/components/ui/TaskCheckbox'
 import { GlassCard } from '@/src/components/ui/GlassCard'
-import { StatCard } from '@/src/components/ui/StatCard'
+import { StatCard, StatGrid } from '@/src/components/ui/StatCard'
 import { ProgressBar } from '@/src/components/ui/ProgressBar'
 import { HealthConnectPrompt } from '@/src/components/health/HealthCard'
 import { NextTaskRow } from '@/src/components/tasks/NextTaskRow'
@@ -40,7 +41,7 @@ export default function TodayScreen() {
   const [userId, setUserId] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
 
-  // 30sn'de bir tazelenir — aktif blok ve kalan süre canlı kalsın
+  // 30sn'de bir tazelenir, aktif blok ve kalan süre canlı kalsın
   const now = useNow()
   const nowMinute = minutesOfDay(now)
 
@@ -153,6 +154,12 @@ export default function TodayScreen() {
     health.today?.active_energy_kcal ?? null,
     health.settings?.add_active_energy_to_budget ?? false,
   )
+  const macros = [
+    { label: t.today_calories, value: `${totalCal}` },
+    { label: t.nutr_protein, value: `${Math.round(totalProt)}g` },
+    { label: t.nutr_carbs, value: `${Math.round(totalCarbs)}g` },
+    { label: t.nutr_fat, value: `${Math.round(totalFat)}g` },
+  ]
 
   return (
     <ScreenBackground>
@@ -184,9 +191,9 @@ export default function TodayScreen() {
         <CoachTarget id="today_tasks" style={{ marginBottom: spacing[4] }}><GlassCard>
           <SectionHeader title={t.today_tasks_section} linkLabel={t.today_all} tone="tasks" onPress={() => router.push('/(tabs)/tasks')} />
           <TouchableOpacity accessible={false} activeOpacity={0.7} onPress={() => router.push('/(tabs)/tasks')} style={{ flexDirection: 'row', gap: spacing[3], marginBottom: spacing[4] }}>
-            <StatCard label={t.today_pending} value={todayTasks.length} color={colors.accent} />
-            <StatCard label={t.today_done_count} value={doneTasks} color={colors.domain.tasks} />
-            <StatCard label={t.today_planned_hours} value={`${plannedHours}${lang === 'en' ? 'h' : 's'}`} color={colors.domain.plan} />
+            <StatCard label={t.today_pending} value={todayTasks.length} />
+            <StatCard label={t.today_done_count} value={doneTasks} />
+            <StatCard label={t.today_planned_hours} value={`${plannedHours}${lang === 'en' ? 'h' : ' sa'}`} />
           </TouchableOpacity>
           {[...todayTasks.slice(0, 3), ...justDoneTasks].map((task) => {
             const isDone = task.status === 'done'
@@ -207,7 +214,7 @@ export default function TodayScreen() {
               </TouchableOpacity>
             )
           })}
-          {todayTasks.length === 0 && justDoneTasks.length > 0 && (
+          {todayTasks.length === 0 && (justDoneTasks.length > 0 || doneTasks > 0) && (
             <TouchableOpacity onPress={() => router.push(`/report?date=${todayStr}` as never)} accessibilityRole="link"
               style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], minHeight: MIN_TOUCH }}>
               <Ionicons name="sparkles" size={16} color={colors.accent} />
@@ -215,8 +222,8 @@ export default function TodayScreen() {
               <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.accent }}>{t.today_day_report}</Text>
             </TouchableOpacity>
           )}
-          {todayTasks.length === 0 && justDoneTasks.length === 0 && (
-            <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle, textAlign: 'center', paddingVertical: spacing[2] }}>{t.today_no_tasks}</Text>
+          {todayTasks.length === 0 && justDoneTasks.length === 0 && doneTasks === 0 && (
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center', paddingVertical: spacing[2] }}>{nearestPendingTask(tasks) ? t.today_no_tasks_upcoming : t.today_no_tasks}</Text>
           )}
           {todayTasks.length === 0 && justDoneTasks.length === 0 && <NextTaskRow tasks={tasks} />}
         </GlassCard></CoachTarget>
@@ -236,9 +243,9 @@ export default function TodayScreen() {
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: spacing[3],
-                  paddingVertical: 7,
+                  paddingVertical: spacing[2],
                   paddingHorizontal: isActive ? spacing[2] : 0,
-                  marginVertical: isActive ? 2 : 0,
+                  marginVertical: isActive ? spacing[1] : 0,
                   borderRadius: radius.sm,
                   backgroundColor: isActive ? `${color}14` : 'transparent',
                   opacity: isPast ? 0.5 : 1,
@@ -254,14 +261,14 @@ export default function TodayScreen() {
                       {withProgramDay(block.label ?? '', programDays[block.id])}
                     </Text>
                     {isActive && (
-                      <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.full, backgroundColor: tintOf(colors, color) }}>
+                      <View style={{ paddingHorizontal: spacing[2], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: tintOf(colors, color) }}>
                         <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color }}>{t.plan_now_badge}</Text>
                       </View>
                     )}
                   </View>
-                  <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, fontVariant: ['tabular-nums'] }}>
+                  <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>
                     {block.day_part ? t[dayPartKey(block.day_part)] : (<>
-                    {block.start_time.slice(0, 5)} – {block.end_time.slice(0, 5)}
+                    {block.start_time.slice(0, 5)} - {block.end_time.slice(0, 5)}
                     </>)}
                     {isActive ? ` · ${formatDuration(timing.remainingMinutes, lang)} ${t.plan_remaining}` : ''}
                     {timing.phase === 'upcoming' && block.id === nextBlockId
@@ -273,7 +280,7 @@ export default function TodayScreen() {
             )
           })}
           {todayBlocks.length === 0 && (
-            <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle, textAlign: 'center', paddingVertical: spacing[2] }}>{t.today_no_blocks_today}</Text>
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center', paddingVertical: spacing[2] }}>{t.today_no_blocks_today}</Text>
           )}
           </TouchableOpacity>
           <MinimumDayControls day={minDay} />
@@ -283,15 +290,8 @@ export default function TodayScreen() {
         <GlassCard>
           <SectionHeader title={t.today_nutrition} linkLabel={t.today_open} tone="nutrition" onPress={() => router.push('/(tabs)/nutrition')} />
 
-          <TouchableOpacity accessible={false} activeOpacity={0.7} onPress={() => router.push('/(tabs)/nutrition')} style={{ gap: spacing[2], marginBottom: spacing[4] }}>
-            <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-              <StatCard label={t.today_calories} value={`${totalCal}`} color={colors.domain.nutrition} />
-              <StatCard label={t.nutr_protein} value={`${Math.round(totalProt)}g`} color={colors.domain.nutrition} />
-            </View>
-            <View style={{ flexDirection: 'row', gap: spacing[2] }}>
-              <StatCard label={t.nutr_carbs} value={`${Math.round(totalCarbs)}g`} color={colors.domain.nutrition} />
-              <StatCard label={t.nutr_fat} value={`${Math.round(totalFat)}g`} color={colors.domain.nutrition} />
-            </View>
+          <TouchableOpacity accessible={false} activeOpacity={0.7} onPress={() => router.push('/(tabs)/nutrition')} style={{ marginBottom: spacing[4] }}>
+            <StatGrid items={macros} />
           </TouchableOpacity>
 
           {target ? (
@@ -316,7 +316,7 @@ export default function TodayScreen() {
             </View>
           ) : (
             <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
-              <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle, textAlign: 'center' }}>
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center' }}>
                 {t.today_set_goals}
               </Text>
             </TouchableOpacity>
@@ -342,7 +342,7 @@ function SectionHeader({ title, linkLabel, onPress, tone }: SectionHeaderProps) 
     <TouchableOpacity
       onPress={onPress}
       accessibilityRole="link"
-      accessibilityLabel={`${title}, ${linkLabel.replace(/\s*→$/, '')}`}
+      accessibilityLabel={`${title}, ${linkLabel}`}
       style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[3] }}
     >
       <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{title}</Text>
@@ -374,7 +374,7 @@ function MinimumDayControls({ day }: MinimumDayControlsProps) {
       {day.minimum && !day.hasProtected && (
         <TouchableOpacity onPress={() => router.push('/(tabs)/planning')} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
           <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary }}>{t.today_minimum_empty}</Text>
-          <Text style={{ fontSize: fontSize.sm, color: colors.domain.plan, fontWeight: fontWeight.semibold, marginTop: 2 }}>{t.today_minimum_go_routines}</Text>
+          <Text style={{ fontSize: fontSize.sm, color: colors.domain.plan, fontWeight: fontWeight.semibold, marginTop: spacing[1] }}>{t.today_minimum_go_routines}</Text>
         </TouchableOpacity>
       )}
       {day.minimum && closedRows.length > 0 && (
@@ -384,15 +384,15 @@ function MinimumDayControls({ day }: MinimumDayControlsProps) {
           accessibilityState={{ expanded: day.showClosed }}
           style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
         >
-          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textSubtle }}>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textMuted }}>
             {t.today_minimum_closed.replace('{n}', String(closedRows.length))}
           </Text>
           <Ionicons name={day.showClosed ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textSubtle} />
         </TouchableOpacity>
       )}
       {day.minimum && day.showClosed && closedRows.map((row) => (
-        <View key={row.id} style={{ flexDirection: 'row', gap: spacing[3], opacity: 0.5, paddingVertical: 4 }}>
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, width: 40, fontVariant: ['tabular-nums'] }}>{row.time}</Text>
+        <View key={row.id} style={{ flexDirection: 'row', gap: spacing[3], opacity: 0.5, paddingVertical: spacing[1] }}>
+          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, width: spacing[10], fontVariant: ['tabular-nums'] }}>{row.time}</Text>
           <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textSecondary }} numberOfLines={1}>{row.label}</Text>
         </View>
       ))}

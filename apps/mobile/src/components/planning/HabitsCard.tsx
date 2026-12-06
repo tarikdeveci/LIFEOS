@@ -8,8 +8,9 @@ import { supabase } from '@/src/lib/supabase'
 import { RoutineSheet } from '@/src/components/planning/RoutineSheet'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH } from '@/src/theme/tokens'
 import { celebrate } from '@/src/components/Celebration'
+import { showError } from '@/src/components/ui/Notice'
 
 interface Props { userId: string }
 
@@ -31,7 +32,7 @@ export function HabitsCard({ userId }: Props) {
     try {
       await setHabitCount(supabase, userId, routineId, today, count)
       if (habits.some((h) => h.id === routineId && h.target_count)) void refreshProgress(supabase)
-    } catch { Alert.alert(t.routines_error) }
+    } catch { showError(t.misc_habit_save_error, { label: t.retry, onPress: () => void write(routineId, count) }) }
   }
 
   const openSheet = (routine: Routine | null) => { setEditing(routine); setSheetOpen(true) }
@@ -57,28 +58,28 @@ export function HabitsCard({ userId }: Props) {
 
   return (
     <View style={{ marginBottom: spacing[4] }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing[2], marginHorizontal: spacing[1] }}>
-        <Text style={{ flex: 1, fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.textSubtle, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing[2] }}>
+        <Text accessibilityRole="header" style={{ flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted }}>
           {t.habits_short}
         </Text>
         {habits.length > 0 && (
-          <TouchableOpacity onPress={() => openSheet(null)} hitSlop={10} accessibilityLabel={t.habits_add}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <TouchableOpacity onPress={() => openSheet(null)} hitSlop={{ top: spacing[3], bottom: spacing[3], left: spacing[3], right: spacing[3] }} accessibilityRole="button" accessibilityLabel={t.habits_add}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
             <Ionicons name="add" size={16} color={colors.domain.plan} />
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.domain.plan }}>{t.add}</Text>
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.domain.plan }}>{t.add}</Text>
           </TouchableOpacity>
         )}
       </View>
 
       {habits.length === 0 ? (
-        <TouchableOpacity onPress={() => openSheet(null)}
+        <TouchableOpacity onPress={() => openSheet(null)} accessibilityRole="button"
           style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border }}>
-          <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.domain.plan}18` }}>
+          <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: tintOf(colors, colors.domain.plan) }}>
             <Ionicons name="add" size={18} color={colors.domain.plan} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.habits_add}</Text>
-            <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 1 }} numberOfLines={1}>{t.habits_empty_hint}</Text>
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }} numberOfLines={2}>{t.habits_empty_hint}</Text>
           </View>
         </TouchableOpacity>
       ) : (
@@ -114,13 +115,13 @@ export function HabitsCard({ userId }: Props) {
               <TouchableOpacity key={h.id} onPress={tap} onLongPress={() => showActions(h, count)} delayLongPress={400}
                 accessibilityRole="button" accessibilityState={{ checked: doneToday }} accessibilityHint={hint}
                 style={{
-                  flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingVertical: spacing[2], paddingLeft: spacing[2], paddingRight: spacing[3],
+                  minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingVertical: spacing[2], paddingLeft: spacing[2], paddingRight: spacing[3],
                   borderRadius: radius.full, borderWidth: 1,
-                  backgroundColor: doneToday ? `${colors.success}1A` : colors.glassSolid,
-                  borderColor: doneToday ? `${colors.success}55` : colors.border,
+                  backgroundColor: doneToday ? tintOf(colors, colors.success) : colors.glassSolid,
+                  borderColor: doneToday ? colors.success : colors.border,
                 }}>
                 {perDay && !doneToday ? (
-                  <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: count > 0 ? `${colors.domain.plan}22` : 'transparent', borderWidth: 1.5, borderColor: count > 0 ? colors.domain.plan : colors.textSubtle }}>
+                  <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: count > 0 ? tintOf(colors, colors.domain.plan) : 'transparent', borderWidth: 1.5, borderColor: count > 0 ? colors.domain.plan : colors.textSubtle }}>
                     <Ionicons name="add" size={14} color={count > 0 ? colors.domain.plan : colors.textSubtle} />
                   </View>
                 ) : (
@@ -129,7 +130,7 @@ export function HabitsCard({ userId }: Props) {
                 <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary, maxWidth: 160 }} numberOfLines={1}>{h.title}</Text>
                 {hint !== undefined && <Ionicons name="link" size={14} color={colors.textSubtle} accessibilityElementsHidden importantForAccessibility="no" />}
                 {!h.is_untracked && (
-                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: doneToday || week.met ? colors.success : colors.textSubtle, fontVariant: ['tabular-nums'] }}>
+                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: doneToday || week.met ? colors.success : colors.textMuted, fontVariant: ['tabular-nums'] }}>
                     {counter}
                   </Text>
                 )}

@@ -3,7 +3,7 @@ import { Pressable, Text, ActivityIndicator, type ViewStyle, type StyleProp } fr
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTheme } from '../../contexts/ThemeContext'
-import { radius, fontSize, fontWeight, spacing, tintOf, type Domain } from '../../theme/tokens'
+import { radius, fontSize, fontWeight, spacing, tintOf, MIN_TOUCH, type Domain } from '../../theme/tokens'
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 // Basinca kucul, birakinca hafif yaylanarak geri gel; "hareketi azalt" acikken yok.
@@ -28,6 +28,7 @@ interface Props {
   tone?: Domain
 }
 
+// Her boyut en az MIN_TOUCH yüksekliğinde (DESIGN.md 3); sm sadece yazıyı küçültür.
 const sizeMap = {
   sm: { px: spacing[3], py: spacing[2], fontSize: fontSize.sm, radius: radius.md },
   md: { px: spacing[5], py: 13, fontSize: fontSize.base, radius: radius.lg },
@@ -85,10 +86,11 @@ export function Button({
           borderRadius: s.radius,
           paddingHorizontal: s.px,
           paddingVertical: s.py,
+          minHeight: MIN_TOUCH,
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
-          gap: 8,
+          gap: spacing[2],
           opacity: isDisabled ? 0.55 : 1,
           alignSelf: fullWidth ? 'stretch' : 'flex-start',
         },
@@ -98,7 +100,7 @@ export function Button({
     >
       {loading && <ActivityIndicator size="small" color={textColor[variant]} />}
       {!loading && icon && <Ionicons name={icon} size={s.fontSize + 2} color={textColor[variant]} />}
-      <Text style={{ fontSize: s.fontSize, fontWeight: fontWeight.semibold, color: textColor[variant] }}>
+      <Text style={{ flexShrink: 1, textAlign: 'center', fontSize: s.fontSize, fontWeight: fontWeight.semibold, color: textColor[variant] }}>
         {label}
       </Text>
     </AnimatedPressable>

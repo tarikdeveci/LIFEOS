@@ -4,14 +4,16 @@ import { programEquipmentFit, useWorkoutStore } from '@lifeos/shared'
 import type { ProgramAdaptation, ProgramEquipmentFit, WorkoutProgram } from '@lifeos/shared'
 import { supabase } from '@/src/lib/supabase'
 import { useLang } from '@/src/contexts/LangContext'
+import { programDayDisplay, programTitle } from '@/src/components/workout/programDays'
+import { showError, showNotice } from '@/src/components/ui/Notice'
 
 /**
  * Programlar sekmesinin durumu: seçili programın detay sayfası, kendi programını
  * oluşturma, güne hareket ekleme ve programı ekipmana uyarlama.
  */
 export function useWorkoutPrograms(userId: string | null) {
-  const { t } = useLang()
-  const { programs, equipment, applyProgramAdaptation, createProgramWithDays, addExerciseToDay, removeExerciseFromDay, deleteProgram } = useWorkoutStore()
+  const { t, lang } = useLang()
+  const { programs, equipment, applyProgramAdaptation, createProgramWithDays, addExerciseToDay, removeExerciseFromDay, deleteProgram, createProgramFromPlan } = useWorkoutStore()
   const defaultDayNames = () => [1, 2, 3].map((n) => t.wk_day_n.replace('{n}', String(n)))
 
   const [selectedProgram, setSelectedProgram] = useState<WorkoutProgram | null>(null)
@@ -32,6 +34,7 @@ export function useWorkoutPrograms(userId: string | null) {
   // Programı ekipmana uyarlama
   const [adaptingProgram, setAdaptingProgram] = useState(false)
   const [applyingAdaptation, setApplyingAdaptation] = useState(false)
+  const [copyingTemplate, setCopyingTemplate] = useState(false)
 
   /**
    * selectedProgram bir anlık kopya; hareket eklendikten sonra store tazelenir
@@ -59,16 +62,16 @@ export function useWorkoutPrograms(userId: string | null) {
     const name = newProgramName.trim()
     const days = newDayNames.map((d) => d.trim()).filter(Boolean)
     if (!name || days.length === 0) {
-      Alert.alert(t.wk_missing_info_title, t.wk_missing_info_msg)
+      showError(t.wk_missing_info_msg)
       return
     }
     setSavingProgram(true)
     try {
       await createProgramWithDays(supabase, userId, { name, split_type: 'custom', frequency_per_week: days.length }, days)
       setShowCreateProgram(false)
-      Alert.alert(t.wk_program_created_title, t.wk_program_created_msg)
+      showNotice({ message: t.wk_program_created_msg, tone: 'info' })
     } catch {
-      Alert.alert(t.error, t.wk_err_create_program)
+      showError(t.wk_err_create_program, { label: t.retry, onPress: () => void handleCreateProgram() })
     } finally {
       setSavingProgram(false)
     }
@@ -89,9 +92,38 @@ export function useWorkoutPrograms(userId: string | null) {
       })
       setAddingToDay(null)
       setPickerSearch('')
-    } catch (err) {
+    } catch {
       // Sebebi yutmak hatayi gorunmez kiliyordu; RLS/kolon hatasi da olsa yaz.
-      Alert.alert(t.error, err instanceof Error ? err.message : t.wk_err_add_exercise)
+      showError(t.wk_err_add_exercise, { label: t.retry, onPress: () => void handleAddExerciseToDay(exerciseId) })
+    }
+  }
+
+  /** Hazır şablon düzenlenemez: kopyası kullanıcının programı olarak açılır ve detay sayfası kopyaya geçer. */
+  async function handleCopyTemplate(source: WorkoutProgram) {
+    if (!userId || copyingTemplate) return
+    setCopyingTemplate(true)
+    try {
+      const days = [...(source.days ?? [])]
+        .filter((d) => !d.is_rest)
+        .sort((a, b) => a.day_number - b.day_number)
+        .map((d) => ({
+          day_name: programDayDisplay(d, source, t, lang),
+          exercises: [...(d.exercises ?? [])]
+            .sort((a, b) => a.order_index - b.order_index)
+            .map((ex) => ({ exercise_id: ex.exercise_id, sets: ex.sets, reps: ex.reps, rest_seconds: ex.rest_seconds, notes: ex.notes })),
+        }))
+      const created = await createProgramFromPlan(supabase, userId, {
+        name: programTitle(source, lang),
+        ...(source.description ? { description: source.description } : {}),
+        split_type: 'custom',
+        days,
+      })
+      setExpandedDay(null)
+      setSelectedProgram(created)
+    } catch {
+      showError(t.wk_err_create_program, { label: t.retry, onPress: () => void handleCopyTemplate(source) })
+    } finally {
+      setCopyingTemplate(false)
     }
   }
 
@@ -100,7 +132,7 @@ export function useWorkoutPrograms(userId: string | null) {
     try {
       await removeExerciseFromDay(supabase, userId, rowId)
     } catch {
-      Alert.alert(t.error, t.wk_err_remove_exercise)
+      showError(t.wk_err_remove_exercise, { label: t.retry, onPress: () => void handleRemoveProgramExercise(rowId) })
     }
   }
 
@@ -116,12 +148,12 @@ export function useWorkoutPrograms(userId: string | null) {
       setAdaptingProgram(false)
       setExpandedDay(null)
       setSelectedProgram(result)
-      Alert.alert(
-        liveProgram.user_id === null ? t.wk_copy_created : t.wk_program_updated,
-        t.wk_adapt_result.replace('{r}', String(adaptation.replaced)).replace('{d}', String(adaptation.dropped)),
-      )
-    } catch (err) {
-      Alert.alert(t.error, err instanceof Error ? err.message : t.wk_err_adapt)
+      showNotice({
+        message: `${liveProgram.user_id === null ? t.wk_copy_created : t.wk_program_updated}. ${t.wk_adapt_result.replace('{r}', String(adaptation.replaced)).replace('{d}', String(adaptation.dropped))}`,
+        tone: 'info',
+      })
+    } catch {
+      showError(t.wk_err_adapt, { label: t.retry, onPress: () => void handleApplyAdaptation(adaptation) })
     } finally {
       setApplyingAdaptation(false)
     }
@@ -139,7 +171,7 @@ export function useWorkoutPrograms(userId: string | null) {
             setSelectedProgram(null)
             setExpandedDay(null)
           } catch {
-            Alert.alert(t.error, t.wk_err_del_program)
+            showError(t.wk_err_del_program, { label: t.retry, onPress: () => void handleDeleteProgram(program) })
           }
         })(),
       },
@@ -165,7 +197,7 @@ export function useWorkoutPrograms(userId: string | null) {
     selectedProgram, setSelectedProgram, liveProgram, isOwnProgram, expandedDay, setExpandedDay,
     showCreateProgram, setShowCreateProgram, newProgramName, setNewProgramName, newDayNames, setNewDayNames, savingProgram,
     addingToDay, setAddingToDay, pickerSearch, setPickerSearch, pickerSets, setPickerSets, pickerReps, setPickerReps,
-    adaptingProgram, setAdaptingProgram, applyingAdaptation,
+    adaptingProgram, setAdaptingProgram, applyingAdaptation, copyingTemplate, handleCopyTemplate,
     fitByProgram, sortedPrograms, liveFit, canAdapt,
     openCreateProgram, openExercisePicker, closeExercisePicker,
     handleCreateProgram, handleAddExerciseToDay, handleRemoveProgramExercise, handleApplyAdaptation, handleDeleteProgram,

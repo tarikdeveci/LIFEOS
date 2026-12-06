@@ -39,7 +39,7 @@ export default function Sidebar() {
       <div className="px-5 pb-4 pt-6">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="LifeOS" className="h-8 w-8 rounded-xl object-contain shadow-md shadow-indigo-500/20" />
+          <img src="/logo.png" alt="LifeOS" className="h-8 w-8 rounded-xl object-contain" />
           <span className="text-[17px] font-extrabold tracking-tight text-primary">
             Life<span className="text-accent">OS</span>
           </span>

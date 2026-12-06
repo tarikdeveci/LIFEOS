@@ -21,7 +21,7 @@ function Badge({ label, tone }: { label: string; tone: 'accent' | 'success' | 'w
   const { colors } = useTheme()
   const color = tone === 'accent' ? colors.accent : tone === 'success' ? colors.success : colors.warning
   return (
-    <View style={{ borderRadius: radius.full, borderWidth: 1, borderColor: color, paddingHorizontal: spacing[2], paddingVertical: 1 }}>
+    <View style={{ borderRadius: radius.full, borderWidth: 1, borderColor: color, paddingHorizontal: spacing[2], paddingVertical: spacing[1] }}>
       <Text style={{ fontSize: fontSize.xs, color, fontWeight: fontWeight.medium }}>{label}</Text>
     </View>
   )
@@ -47,12 +47,12 @@ function Row({ title, meta, checked, locked, onPress, badges = [] }: RowProps) {
       accessibilityState={{ checked, disabled: locked }}
       style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[2], borderRadius: radius.md, backgroundColor: colors.glassInner, padding: spacing[2], opacity: locked ? 0.7 : 1 }}
     >
-      <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={20} color={checked ? colors.accent : colors.textSubtle} style={{ marginTop: 1 }} />
-      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+      <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={20} color={checked ? colors.accent : colors.textSubtle} style={{ marginTop: spacing[1] }} />
+      <View style={{ flex: 1, minWidth: 0, gap: spacing[1] }}>
         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: checked ? colors.textPrimary : colors.textSubtle }}>{title}</Text>
         {meta ? <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{meta}</Text> : null}
         {badges.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1], marginTop: 2 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1], marginTop: spacing[1] }}>
             {badges.map((b) => <Badge key={b.label} label={b.label} tone={b.tone} />)}
           </View>
         )}

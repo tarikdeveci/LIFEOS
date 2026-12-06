@@ -165,7 +165,7 @@ export function BrainDumpSheet({ visible, onClose, userId, isPro, requirePro }: 
           {bd.items.map((item, i) => {
             const meta = [
               item.scheduled_date && `${relativeDateLabel(item.scheduled_date, lang)}${item.start_time ? ` ${item.start_time}` : ''}`,
-              item.estimated_minutes && `${item.estimated_minutes} ${lang === 'tr' ? 'dk' : 'min'}`,
+              item.estimated_minutes && `${item.estimated_minutes} ${t.acc_unit_min_short}`,
               ...item.tags.map((tag) => `#${tag}`),
             ].filter(Boolean).join(' · ')
             return (
@@ -179,7 +179,7 @@ export function BrainDumpSheet({ visible, onClose, userId, isPro, requirePro }: 
                     onChangeText={(title) => bd.patch(i, { title })}
                     style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: item.keep ? colors.textPrimary : colors.textSubtle, paddingVertical: 0 }}
                   />
-                  {meta ? <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{meta}</Text> : null}
+                  {meta ? <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: spacing[1] }}>{meta}</Text> : null}
                 </View>
               </View>
             )

@@ -15,6 +15,7 @@ import { useLang } from '@/src/contexts/LangContext'
 import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '@/src/theme/tokens'
 import { GoalProgressEntries } from './GoalProgressEntries'
 import { GoalSteps } from './GoalSteps'
+import { showError } from '@/src/components/ui/Notice'
 
 interface Props { userId: string }
 
@@ -54,8 +55,8 @@ export function GoalsCard({ userId }: Props) {
   const save = async () => {
     const target = Number(draft.target.replace(',', '.'))
     // Sessiz ret yok: pencere açık kalıp hiçbir şey olmaması bozuk düğme gibi görünüyordu.
-    if (!draft.title.trim()) { Alert.alert(t.plan_err_name_required); return }
-    if (!Number.isFinite(target) || !(target > 0)) { Alert.alert(t.goals_err_target); return }
+    if (!draft.title.trim()) { showError(t.plan_err_name_required); return }
+    if (!Number.isFinite(target) || !(target > 0)) { showError(t.goals_err_target); return }
     setSaving(true)
     try {
       await addGoal(supabase, userId, {
@@ -66,7 +67,7 @@ export function GoalsCard({ userId }: Props) {
       setDraft({ ...EMPTY, unit: t.misc_days })
       setSheet(false)
     } catch {
-      Alert.alert(t.goals_error)
+      showError(t.goals_error, { label: t.retry, onPress: () => void save() })
     } finally {
       setSaving(false)
     }
@@ -78,7 +79,7 @@ export function GoalsCard({ userId }: Props) {
       {
         text: t.goals_delete, style: 'destructive',
         onPress: async () => {
-          try { await removeGoal(supabase, goalId) } catch { Alert.alert(t.goals_error) }
+          try { await removeGoal(supabase, goalId) } catch { showError(t.misc_goal_delete_error, { label: t.retry, onPress: () => void confirmDelete(goalId) }) }
         },
       },
     ])
@@ -92,20 +93,20 @@ export function GoalsCard({ userId }: Props) {
 
   return (
     <GlassCard style={{ marginBottom: spacing[3] }}>
-      <CollapsibleTitle title={t.goals_title} summary={summary} open={open} onToggle={() => setOpen((v) => !v)}
+      <CollapsibleTitle title={t.goals_title} summary={summary} open={open} onToggle={() => { if (!loadFailed && weekly.length === 0) setSheet(true); else setOpen((v) => !v) }}
         onAdd={() => setSheet(true)} addLabel={t.goals_add} />
 
       {open && error && !loadFailed && <Text style={{ color: colors.danger, fontSize: fontSize.sm }}>{t.goals_error}</Text>}
 
       {open && loadFailed && (
-        <TouchableOpacity onPress={() => void fetchGoals(supabase, userId)} style={{ alignItems: 'center', paddingVertical: spacing[3] }}>
+        <TouchableOpacity onPress={() => void fetchGoals(supabase, userId)} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing[3] }}>
           <Text style={{ fontSize: fontSize.sm, color: colors.domain.plan, fontWeight: fontWeight.semibold }}>{t.retry}</Text>
         </TouchableOpacity>
       )}
 
       {open && !loadFailed && weekly.length === 0 && (
-        <TouchableOpacity onPress={() => setSheet(true)} style={{ alignItems: 'center', gap: spacing[2], paddingVertical: spacing[3] }}>
-          <Ionicons name="flag-outline" size={26} color={colors.textSubtle} />
+        <TouchableOpacity onPress={() => setSheet(true)} accessibilityRole="button" style={{ alignItems: 'center', gap: spacing[2], paddingVertical: spacing[3] }}>
+          <Ionicons name="flag-outline" size={26} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
           <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center' }}>{t.goals_empty}</Text>
         </TouchableOpacity>
       )}
@@ -122,24 +123,26 @@ export function GoalsCard({ userId }: Props) {
               // Satır tek odak olursa içindeki Sil düğmesi ekran okuyucuya ulaşmaz.
               accessible={false}
               style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-              <View style={{ width: 38, height: 38, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: `${tint}18` }}>
-                <Text style={{ fontSize: 18 }}>{g.icon ?? '🎯'}</Text>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 38, height: 38, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: tintOf(colors, tint) }}>
+                {g.icon
+                  ? <Text style={{ fontSize: fontSize.lg }}>{g.icon}</Text>
+                  : <Ionicons name="flag-outline" size={18} color={tint} />}
               </View>
-              <View style={{ flex: 1, gap: 6 }}>
+              <View style={{ flex: 1, gap: spacing[2] }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Text style={{ flex: 1, fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }} numberOfLines={1}>{g.title}</Text>
                   <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: done ? colors.success : colors.textMuted, fontVariant: ['tabular-nums'] }}>
                     {done ? '✓ ' : ''}{p?.current ?? 0}/{p?.total ?? g.target ?? 0}{g.unit ? ` ${g.unit}` : ''}
                   </Text>
                 </View>
-                <View style={{ height: 6, borderRadius: 3, backgroundColor: `${tint}1F` }}>
+                <View style={{ height: 6, borderRadius: 3, backgroundColor: tintOf(colors, tint) }}>
                   <View style={{ height: 6, borderRadius: 3, width: `${pct}%`, backgroundColor: tint }} />
                 </View>
               </View>
               {/* Silme yalnız uzun basışta gizliydi; görünür düğme, onay yine sorulur. */}
               <TouchableOpacity onPress={() => confirmDelete(g.id)} accessibilityRole="button" accessibilityLabel={t.ux_goal_delete.replace('{name}', g.title)}
                 style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginRight: -spacing[2] }}>
-                <Ionicons name="trash-outline" size={18} color={colors.textSubtle} />
+                <Ionicons name="trash-outline" size={18} color={colors.textMuted} />
               </TouchableOpacity>
             </TouchableOpacity>
             {g.target != null && g.count_mode && <GoalProgressEntries goal={g} userId={userId} />}

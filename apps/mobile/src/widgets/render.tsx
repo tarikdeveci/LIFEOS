@@ -6,7 +6,7 @@
  * arka planda (headless) render edildiği için tema tespiti güvenilir değil;
  * bu yüzden koyu kart + açık metin ile sabit, okunur bir görünüm veriyoruz.
  *
- * Android'de kilit ekranı widget'ı yoktur (API kaldırıldı) — kilit ekranı
+ * Android'de kilit ekranı widget'ı yoktur (API kaldırıldı), kilit ekranı
  * öğeleri sadece iOS tarafında üretilir.
  */
 
@@ -85,7 +85,7 @@ export function renderLifeOSWidget(snapshot: WidgetSnapshot) {
           </FlexWidget>
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', width: 'match_parent', marginTop: 4 }} clickAction="OPEN_APP">
             <TextWidget
-              text={`${block.startTime} – ${block.endTime}`}
+              text={`${block.startTime} - ${block.endTime}`}
               style={{ fontSize: 12, color: COLORS.muted }}
             />
             <TextWidget

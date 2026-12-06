@@ -6,7 +6,7 @@ import { supabase } from '@/src/lib/supabase'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, tintOf } from '@/src/theme/tokens'
 
 interface Props {
   userId: string
@@ -57,14 +57,14 @@ export function DayCloseCard({ userId, now, date }: Props) {
       accessibilityRole="button" accessibilityLabel={`${t.report_close_title}. ${sub}`}>
       <GlassCard padding={spacing[3]} style={{ marginBottom: spacing[4] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-          <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: `${colors.domain.plan}18` }}>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: tintOf(colors, colors.domain.plan) }}>
             <Ionicons name="moon-outline" size={16} color={colors.domain.plan} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }} numberOfLines={1}>{t.report_close_title}</Text>
-            <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 1 }} numberOfLines={1}>{sub}</Text>
+            <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }} numberOfLines={1}>{t.report_close_title}</Text>
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }} numberOfLines={2}>{sub}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={14} color={colors.textSubtle} />
+          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         </View>
       </GlassCard>
     </TouchableOpacity>

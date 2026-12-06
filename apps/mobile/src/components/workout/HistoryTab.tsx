@@ -7,7 +7,7 @@ import { Button } from '../ui/Button'
 import { GlassCard } from '../ui/GlassCard'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '../../theme/tokens'
 
 interface Props {
   history: Workout[]
@@ -67,7 +67,7 @@ export function HistoryTab({ history, loading = false, error = null, onRetry }: 
   if (history.length === 0) {
     return (
       <View style={{ paddingTop: spacing[8], alignItems: 'center', gap: spacing[3] }}>
-        <Ionicons name="time-outline" size={48} color={colors.textMuted} />
+        <Ionicons name="time-outline" size={48} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         <Text style={{ fontSize: fontSize.base, color: colors.textSecondary, textAlign: 'center' }}>{t.wkf_history_empty}</Text>
       </View>
     )
@@ -80,13 +80,13 @@ export function HistoryTab({ history, loading = false, error = null, onRetry }: 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{w.name?.trim() || t.wk_workout}</Text>
-              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: 2 }}>
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>
                 {fromDateString(w.date).toLocaleDateString(lang === 'en' ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'short', weekday: 'short' })}
                 {w.duration_minutes ? ` · ${t.wk_min_n.replace('{n}', String(w.duration_minutes))}` : ''}
               </Text>
             </View>
-            <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.md, backgroundColor: `${HISTORY_COLOR[w.status] ?? colors.warning}18` }}>
-              <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: HISTORY_COLOR[w.status] ?? colors.warning }}>
+            <View style={{ paddingHorizontal: spacing[3], paddingVertical: spacing[1], borderRadius: radius.md, backgroundColor: tintOf(colors, HISTORY_COLOR[w.status] ?? colors.warning) }}>
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: HISTORY_COLOR[w.status] ?? colors.warning }}>
                 {historyLabel(w.status)}
               </Text>
             </View>

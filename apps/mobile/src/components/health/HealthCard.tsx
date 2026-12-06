@@ -18,7 +18,7 @@ import {
 import { GlassCard } from '../ui/GlassCard'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf, hitSlopFor } from '../../theme/tokens'
 
 interface Props {
   today: HealthDaily | null
@@ -28,7 +28,7 @@ interface Props {
   onSync: () => void
 }
 
-/** Kart açık mı kapalı mı — cihazda kalıcı, varsayılan kapalı. */
+/** Kart açık mı kapalı mı, cihazda kalıcı, varsayılan kapalı. */
 const COLLAPSE_KEY = 'lifeos_health_card_expanded'
 
 /**
@@ -112,24 +112,26 @@ export function HealthCard({ today, range, settings, isSyncing, onSync }: Props)
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{t.health_card_title}</Text>
             {/* Kapalıyken başlığın altı özetin kendisi olur; kart tek satıra iner. */}
-            <Text style={{ marginTop: 1, fontSize: fontSize.xs, color: colors.textSubtle }} numberOfLines={1}>
+            <Text style={{ marginTop: spacing[1], fontSize: fontSize.sm, color: colors.textMuted }} numberOfLines={1}>
               {expanded || !hasAnyData ? providerName : collapsedSummary}
             </Text>
           </View>
         </View>
-        <TouchableOpacity onPress={onSync} disabled={isSyncing} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+        <TouchableOpacity onPress={onSync} disabled={isSyncing} hitSlop={hitSlopFor(18, 18)} accessibilityRole="button" accessibilityLabel={t.health_sync_now}>
           <Ionicons name={isSyncing ? 'sync' : 'sync-outline'} size={18} color={isSyncing ? colors.textSubtle : colors.accent} />
         </TouchableOpacity>
         <Ionicons
           name={expanded ? 'chevron-up' : 'chevron-down'}
           size={16}
           color={colors.textSubtle}
+          accessible={false}
+          importantForAccessibility="no"
           style={{ marginLeft: spacing[3] }}
         />
       </TouchableOpacity>
 
       {!expanded && hasAnyData ? null : !hasAnyData ? (
-        <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle, textAlign: 'center', paddingVertical: spacing[3] }}>
+        <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center', paddingVertical: spacing[3] }}>
           {t.health_no_data}
         </Text>
       ) : (
@@ -137,15 +139,15 @@ export function HealthCard({ today, range, settings, isSyncing, onSync }: Props)
           {/* Adım hedef halkası + metrikler */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4], marginBottom: spacing[4] }}>
             <StepRing progress={stepProgress?.progress ?? 0} reached={stepProgress?.reached ?? false} />
-            <View style={{ flex: 1, gap: 4 }}>
+            <View style={{ flex: 1, gap: spacing[1] }}>
               <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.extrabold, color: colors.textPrimary, fontVariant: ['tabular-nums'] }}>
                 {formatSteps(steps, lang)}
               </Text>
-              <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>
+              <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>
                 {t.health_steps} · {t.health_step_goal.toLowerCase()} {formatSteps(settings.step_goal, lang)}
               </Text>
               {stepProgress?.reached && (
-                <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.full, backgroundColor: `${colors.success}1F` }}>
+                <View style={{ alignSelf: 'flex-start', paddingHorizontal: spacing[2], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: tintOf(colors, colors.success) }}>
                   <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.success }}>{t.health_goal_reached}</Text>
                 </View>
               )}
@@ -157,9 +159,9 @@ export function HealthCard({ today, range, settings, isSyncing, onSync }: Props)
             {readsDistanceAndHeartRate && (
               <HealthMetric icon="footsteps-outline" color={colors.info} label={t.health_distance} value={formatDistance(today?.distance_m ?? null, lang)} />
             )}
-            <HealthMetric icon="flame-outline" color={colors.warning} label={t.health_active_energy} value={today?.active_energy_kcal != null ? `${Math.round(today.active_energy_kcal)} kcal` : '–'} />
-            <HealthMetric icon="timer-outline" color={colors.success} label={t.health_exercise_minutes} value={today?.exercise_minutes != null ? `${Math.round(today.exercise_minutes)} min` : '–'} />
-            <HealthMetric icon="barbell-outline" color={colors.workout} label={t.health_workouts} value={today?.workout_count != null ? `${today.workout_count}` : '–'} />
+            <HealthMetric icon="flame-outline" color={colors.warning} label={t.health_active_energy} value={today?.active_energy_kcal != null ? `${Math.round(today.active_energy_kcal)} kcal` : '-'} />
+            <HealthMetric icon="timer-outline" color={colors.success} label={t.health_exercise_minutes} value={today?.exercise_minutes != null ? `${Math.round(today.exercise_minutes)} min` : '-'} />
+            <HealthMetric icon="barbell-outline" color={colors.workout} label={t.health_workouts} value={today?.workout_count != null ? `${today.workout_count}` : '-'} />
             <HealthMetric
               icon="moon-outline"
               color={colors.deferred}
@@ -173,13 +175,13 @@ export function HealthCard({ today, range, settings, isSyncing, onSync }: Props)
                   icon="pulse-outline"
                   color={colors.danger}
                   label={t.health_resting_hr}
-                  value={today?.resting_heart_rate != null ? `${Math.round(today.resting_heart_rate)} bpm` : '–'}
+                  value={today?.resting_heart_rate != null ? `${Math.round(today.resting_heart_rate)} bpm` : '-'}
                 />
                 <HealthMetric
                   icon="heart-circle-outline"
                   color={colors.danger}
                   label={t.health_avg_hr}
-                  value={today?.avg_heart_rate != null ? `${Math.round(today.avg_heart_rate)} bpm` : '–'}
+                  value={today?.avg_heart_rate != null ? `${Math.round(today.avg_heart_rate)} bpm` : '-'}
                 />
               </>
             )}
@@ -231,7 +233,7 @@ export function HealthCard({ today, range, settings, isSyncing, onSync }: Props)
                 <WeeklyMetric label={t.health_workouts} value={`${weekly.totalWorkouts}`} />
               </View>
               {activityLabel && (
-                <Text style={{ marginTop: spacing[2], fontSize: fontSize.xs, color: colors.textSecondary }}>
+                <Text style={{ marginTop: spacing[2], fontSize: fontSize.sm, color: colors.textSecondary }}>
                   {t.health_activity_level}: {activityLabel}
                 </Text>
               )}
@@ -253,13 +255,13 @@ function InsightRow({ icon, color, text }: { icon: keyof typeof Ionicons.glyphMa
         gap: spacing[2],
         padding: spacing[3],
         borderRadius: radius.md,
-        backgroundColor: `${color}12`,
+        backgroundColor: tintOf(colors, color),
         borderWidth: 1,
-        borderColor: `${color}28`,
+        borderColor: colors.border,
       }}
     >
       <Ionicons name={icon} size={16} color={color} />
-      <Text style={{ flex: 1, fontSize: fontSize.xs, color: colors.textSecondary }}>{text}</Text>
+      <Text style={{ flex: 1, fontSize: fontSize.sm, color: colors.textSecondary }}>{text}</Text>
     </View>
   )
 }
@@ -268,13 +270,13 @@ function WeeklyMetric({ label, value }: { label: string; value: string }) {
   const { colors } = useTheme()
   return (
     <View style={{ flexGrow: 1, flexBasis: '46%', paddingVertical: spacing[1] }}>
-      <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{label}</Text>
-      <Text style={{ marginTop: 1, fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{value}</Text>
+      <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{label}</Text>
+      <Text style={{ marginTop: spacing[1], fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{value}</Text>
     </View>
   )
 }
 
-/** SVG olmadan basit hedef halkası — konik izlenimi için iki yarım daire yerine
+/** SVG olmadan basit hedef halkası, konik izlenimi için iki yarım daire yerine
  *  ilerlemeyi kalınlığı sabit bir yay yerine dolgu yüzdesiyle veriyoruz. */
 function StepRing({ progress, reached }: { progress: number; reached: boolean }) {
   const { colors } = useTheme()
@@ -295,7 +297,7 @@ function StepRing({ progress, reached }: { progress: number; reached: boolean })
           borderColor: colors.border,
         }}
       />
-      {/* İlerleme yayı — üstten başlayan renkli kenarlar */}
+      {/* İlerleme yayı, üstten başlayan renkli kenarlar */}
       <View
         style={{
           position: 'absolute',
@@ -340,14 +342,14 @@ function HealthMetric({
         gap: spacing[2],
         padding: spacing[3],
         borderRadius: radius.md,
-        backgroundColor: `${color}12`,
+        backgroundColor: tintOf(colors, color),
         borderWidth: 1,
-        borderColor: `${color}22`,
+        borderColor: colors.border,
       }}
     >
       <Ionicons name={icon} size={16} color={color} />
       <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{label}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{label}</Text>
         <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.textPrimary, fontVariant: ['tabular-nums'] }}>
           {value}
           {sub ? <Text style={{ color: colors.success }}> {sub}</Text> : null}
@@ -384,7 +386,7 @@ export function HealthConnectPrompt({ onPress }: { onPress: () => void }) {
               borderRadius: radius.md,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: `${colors.danger}14`,
+              backgroundColor: tintOf(colors, colors.danger),
             }}
           >
             <Ionicons name="heart-outline" size={19} color={colors.danger} />
@@ -393,7 +395,7 @@ export function HealthConnectPrompt({ onPress }: { onPress: () => void }) {
             <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.textPrimary }}>
               {providerName}
             </Text>
-            <Text style={{ marginTop: 2, fontSize: fontSize.xs, color: colors.textMuted, lineHeight: 17 }}>
+            <Text style={{ marginTop: spacing[1], fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 20 }}>
               {(Platform.OS === 'android' ? t.health_prompt_desc_android : t.health_prompt_desc).replace('{provider}', providerName)}
             </Text>
           </View>

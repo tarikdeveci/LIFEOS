@@ -47,7 +47,7 @@ export function LifeSetupSheet({ visible, onClose, onDone, userId, requirePro }:
             textAlignVertical="top"
             style={{ minHeight: 160, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.glassInner, padding: spacing[3], fontSize: fontSize.sm, color: colors.textPrimary }}
           />
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, textAlign: 'right' }}>
+          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, textAlign: 'right' }}>
             {t.setup_counter.replace('{n}', String(ls.text.length)).replace('{max}', String(ls.textMax))}
           </Text>
           {ls.busy === 'ai' && (

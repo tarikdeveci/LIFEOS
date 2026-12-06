@@ -31,7 +31,7 @@ export function TaskGoalPicker({ userId, goalId, onChange }: Props) {
   if (options.length === 0) return null
 
   const chip = (active: boolean) => ({
-    paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.full, borderWidth: 1,
+    paddingHorizontal: spacing[3], paddingVertical: spacing[2], borderRadius: radius.full, borderWidth: 1,
     backgroundColor: active ? tintOf(colors, colors.accent) : colors.glassInner,
     borderColor: active ? tintOf(colors, colors.accent) : colors.border,
   })

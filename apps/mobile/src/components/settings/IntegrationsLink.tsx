@@ -13,14 +13,13 @@ export function IntegrationsLink() {
   const { t } = useLang()
   const { requireAccount } = useRequireAccount()
   return (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    <TouchableOpacity onPress={() => { if (requireAccount('integration')) router.push('/(tabs)/settings/integrations' as any) }} activeOpacity={0.7}>
+    <TouchableOpacity onPress={() => { if (requireAccount('integration')) router.push('/(tabs)/settings/integrations' as never) }} activeOpacity={0.7} accessibilityRole="button">
       <GlassCard style={{ marginBottom: spacing[4] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
           <Ionicons name="git-network-outline" size={18} color={colors.accent} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.integ_title}</Text>
-            <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{t.integ_link_sub}</Text>
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>{t.integ_link_sub}</Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.textSubtle} />
         </View>

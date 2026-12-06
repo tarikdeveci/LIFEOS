@@ -9,7 +9,7 @@ import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
-import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 import { useCalendarStore } from '@/src/stores/calendarStore'
 import { useOnAppActive } from '@/src/hooks/useOnAppActive'
 import { requestOrOpenSettings } from '@/src/utils/permissions'
@@ -63,7 +63,7 @@ export default function CalendarSettingsScreen() {
         {!hasPermission && (
           <GlassCard style={{ marginBottom: spacing[5] }}>
             <View style={{ alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3] }}>
-              <Ionicons name="calendar-outline" size={40} color={colors.textSubtle} />
+              <Ionicons name="calendar-outline" size={40} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
               <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textPrimary, textAlign: 'center' }}>
                 {t.acc_calendar_permission_req}
               </Text>
@@ -78,7 +78,7 @@ export default function CalendarSettingsScreen() {
         {/* Takvim listesi */}
         {hasPermission && availableCalendars.length > 0 && (
           <View style={{ gap: spacing[3], marginBottom: spacing[5] }}>
-            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.8 }}>
+            <Text accessibilityRole="header" style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted }}>
               {t.acc_calendars}
             </Text>
             {availableCalendars.map((calendar) => (
@@ -89,7 +89,7 @@ export default function CalendarSettingsScreen() {
                     <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textPrimary }}>
                       {calendar.title}
                     </Text>
-                    <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>
+                    <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>
                       {(calendar.source as { name?: string } | undefined)?.name ?? t.acc_device}
                     </Text>
                   </View>
@@ -97,13 +97,20 @@ export default function CalendarSettingsScreen() {
                     accessibilityLabel={calendar.title}
                     value={selectedCalendarIds.includes(calendar.id)}
                     onValueChange={() => void toggleCalendar(calendar.id)}
-                    trackColor={{ false: colors.glassBorder, true: `${colors.accent}80` }}
-                    thumbColor={selectedCalendarIds.includes(calendar.id) ? colors.accent : colors.textSubtle}
+                    trackColor={{ false: colors.border, true: colors.accent }}
+                    thumbColor={selectedCalendarIds.includes(calendar.id) ? colors.onFill : colors.textSubtle}
                   />
                 </View>
               </GlassCard>
             ))}
           </View>
+        )}
+
+        {/* İzin var ama cihazda takvim yok: ne yapılacağını söyle */}
+        {hasPermission && availableCalendars.length === 0 && (
+          <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginBottom: spacing[5] }}>
+            {t.acc_no_calendars}
+          </Text>
         )}
 
         {/* Senkronizasyon butonu */}
@@ -117,7 +124,7 @@ export default function CalendarSettingsScreen() {
             />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], justifyContent: 'center' }}>
               {isSyncing && <ActivityIndicator size="small" color={colors.accent} />}
-              <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>
+              <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>
                 {t.acc_last_sync}{lastSyncText}
               </Text>
             </View>

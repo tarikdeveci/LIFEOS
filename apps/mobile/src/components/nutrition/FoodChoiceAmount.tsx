@@ -79,10 +79,10 @@ export function FoodChoiceAmount({ choice, onAdd, onClear }: FoodChoiceAmountPro
           accessibilityLabel={t.ux_food_choice_clear}
           style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Ionicons name="close" size={18} color={colors.textSubtle} />
+          <Ionicons name="close" size={18} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         </TouchableOpacity>
       </View>
-      <Text style={{ fontSize: fontSize.sm, color: colors.textSubtle }}>
+      <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>
         {choice.kcal_per_100g} kcal / 100 g
         {choice.source === 'corpus' ? ' · USDA' : ''}
       </Text>

@@ -59,33 +59,33 @@ export function ProgressionHint({ exercise, userId, excludeWorkoutId, onApply }:
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
         <ActivityIndicator size="small" color={colors.textMuted} />
-        <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.wk_reading_history}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_reading_history}</Text>
       </View>
     )
   }
 
   if (state.status === 'error') {
-    return <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.wk_hint_error}</Text>
+    return <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_hint_error}</Text>
   }
 
   const { target, best } = state
   if (!target) {
-    return <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.wk_no_history_hint}</Text>
+    return <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_no_history_hint}</Text>
   }
 
   const load = target.weightKg !== null ? ` · ${formatKg(target.weightKg, lang)} kg` : ''
   return (
     <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radius.lg, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-        <Ionicons name="trending-up-outline" size={16} color={colors.success} />
+        <Ionicons name="trending-up-outline" size={16} color={colors.success} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         <Text style={{ flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
           {t.wk_suggestion.replace('{s}', `${target.sets} x ${target.reps}${load}`)}
         </Text>
         <Button tone="workout" label={t.wk_apply} size="sm" variant="secondary" onPress={() => onApply(target.sets, target.reps, target.weightKg)} />
       </View>
-      <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{target.reason}</Text>
+      <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{target.reason}</Text>
       {best !== null && (
-        <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{t.wk_best_1rm.replace('{kg}', formatKg(best, lang))}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_best_1rm.replace('{kg}', formatKg(best, lang))}</Text>
       )}
     </View>
   )

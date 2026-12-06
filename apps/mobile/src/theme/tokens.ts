@@ -41,6 +41,8 @@ export const fontSize = {
   '2xl': 24,
   '3xl': 28,
   '4xl': 34,
+  /** Tek büyük sayı (tanıtımdaki öncelik skoru); gövde metninde kullanılmaz. */
+  display: 56,
 }
 
 export const fontWeight = {

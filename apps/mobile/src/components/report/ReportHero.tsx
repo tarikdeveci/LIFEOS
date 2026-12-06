@@ -4,7 +4,7 @@ import { Easing, useSharedValue, withTiming } from 'react-native-reanimated'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf } from '@/src/theme/tokens'
 import { DayRing } from './DayRing'
 import { RiseText } from './motion'
 import { fill, type DaySummary } from '@lifeos/shared'
@@ -64,11 +64,11 @@ export function ReportHero({ dateLabel, headline, isAi, summary, energy, stale }
     <View style={{ gap: spacing[5] }}>
       <View style={{ gap: spacing[2] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing[2] }}>
-          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.textSubtle, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.6 }}>
             {t.report_kicker}
           </Text>
           {isAi && (
-            <View style={{ paddingHorizontal: spacing[2], paddingVertical: 2, borderRadius: radius.full, backgroundColor: `${accent}1F` }}>
+            <View style={{ paddingHorizontal: spacing[2], paddingVertical: spacing[1], borderRadius: radius.full, backgroundColor: tintOf(colors, accent) }}>
               <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: accent }}>{t.report_ai_tag}</Text>
             </View>
           )}

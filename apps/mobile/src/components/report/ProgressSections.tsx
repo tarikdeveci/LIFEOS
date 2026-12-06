@@ -53,14 +53,14 @@ function HabitRow({ habit, progress }: HabitRowProps) {
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[3] }}>
         <Text style={{ flex: 1, fontSize: fontSize.base, lineHeight: 21, color: colors.textPrimary }} numberOfLines={2}>{habit.title}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
           {met && <Ionicons name="checkmark-circle" size={16} color={colors.success} />}
           <Text style={{ fontSize: fontSize.base, lineHeight: 21, fontWeight: fontWeight.semibold, color: colors.textSecondary, fontVariant: ['tabular-nums'] }}>
             {habit.done}/{habit.target}
           </Text>
         </View>
       </View>
-      <View style={{ flexDirection: 'row', gap: 3 }}>
+      <View style={{ flexDirection: 'row', gap: spacing[1] }}>
         {Array.from({ length: habit.target }, (_, index) => (
           <Pip key={index} index={index} filled={filled} progress={progress} color={color} />
         ))}

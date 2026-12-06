@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { View, Text } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useTheme } from '../../contexts/ThemeContext'
-import { radius, fontSize, fontWeight, tintOf } from '../../theme/tokens'
+import { radius, fontSize, fontWeight, tintOf, spacing } from '../../theme/tokens'
 
 interface Props {
   label: string
@@ -25,17 +25,17 @@ export function ProgressBar({ label, value, target, unit = 'g', color }: Props) 
   }, [pct, reduceMotion, fill])
   const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }))
 
-  // Short display values — avoid long text that causes layout shifts
+  // Short display values, avoid long text that causes layout shifts
   const displayValue = unit === ' kcal' ? `${value}` : `${Math.round(value)}${unit}`
   const displayTarget = unit === ' kcal' ? `${target} kcal` : `${target}${unit}`
 
   return (
-    <View style={{ gap: 5 }}>
+    <View style={{ gap: spacing[1] }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textSecondary, flex: 1 }}>
           {label}
         </Text>
-        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: over ? colors.warning : colors.textMuted, marginLeft: 8 }} numberOfLines={1}>
+        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: over ? colors.warning : colors.textMuted, marginLeft: spacing[2] }} numberOfLines={1}>
           {displayValue} / {displayTarget}
         </Text>
       </View>
