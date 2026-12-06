@@ -7,6 +7,7 @@ import {
   goalPeriodStart,
   goalTreeProgress,
   goalsNeedingReview,
+  isNewYearSeason,
   legacyWeeklyGoalsToInputs,
   todayDate,
   useGoalStore,
@@ -16,6 +17,7 @@ import { useLang } from '@/lib/contexts/LangContext'
 import { GoalReviewCard } from './GoalReviewCard'
 import { GoalForm } from './GoalForm'
 import { GoalProgressEntries } from './GoalProgressEntries'
+import { HolidayDecor } from './year/HolidayDecor'
 
 interface GoalsPanelProps {
   userId: string
@@ -94,7 +96,7 @@ export function GoalsPanel({ userId, onStepToggle }: GoalsPanelProps) {
   }
 
   return (
-    <div className="glass rounded-2xl p-4">
+    <div className="glass relative isolate rounded-2xl p-4">
       <div className="mb-3 flex items-center justify-between">
         <span className="flex items-center gap-2 text-sm font-semibold text-primary">
           🎯 {t.goal_title}
@@ -158,6 +160,7 @@ export function GoalsPanel({ userId, onStepToggle }: GoalsPanelProps) {
       {tab !== 'week' && visible.length > 0 && (
         <p className="mt-2 text-center text-[10px] text-muted">{t.goal_ratio_hint}</p>
       )}
+      {tab === 'year' && isNewYearSeason(today) && <HolidayDecor />}
     </div>
   )
 }

@@ -197,6 +197,15 @@ export function yearReviewSeason(today: string): { recapYear: number; planYear: 
   return { recapYear: y - 1, planYear: y, inSeason: m === 1 }
 }
 
+/**
+ * Yılbaşı teması (kar, Noel Baba, çam ağacı) 1 Aralık ile 15 Ocak arası görünür.
+ * `today` kullanıcının yerel günü (YYYY-AA-GG); sunucu UTC gününü vermez.
+ */
+export function isNewYearSeason(today: string): boolean {
+  const md = today.slice(5, 10)
+  return md >= '12-01' || md <= '01-15'
+}
+
 /** Ertesi yılın 1 Şubat'ından sonra özet donar: istemci üzerine yazmaz. */
 export function canRefreshYearSnapshot(year: number, today: string): boolean {
   return today < `${year + 1}-02-01`

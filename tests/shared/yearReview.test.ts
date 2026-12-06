@@ -6,6 +6,7 @@ import {
   canRefreshYearSnapshot,
   computeYearStats,
   formatYearShare,
+  isNewYearSeason,
   isShortYear,
   parseQuarterSplit,
   parseYearNarrative,
@@ -52,6 +53,16 @@ test('sezon: Aralık bu yılı özetler, Ocak geçen yılı, diğer aylar sezon 
   assert.deepEqual(yearReviewSeason('2026-12-06'), { recapYear: 2026, planYear: 2027, inSeason: true })
   assert.deepEqual(yearReviewSeason('2027-01-15'), { recapYear: 2026, planYear: 2027, inSeason: true })
   assert.deepEqual(yearReviewSeason('2027-05-01'), { recapYear: 2026, planYear: 2027, inSeason: false })
+})
+
+test('yılbaşı teması 1 Aralık ile 15 Ocak arası, iki uç dahil', () => {
+  assert.equal(isNewYearSeason('2026-11-30'), false)
+  assert.equal(isNewYearSeason('2026-12-01'), true)
+  assert.equal(isNewYearSeason('2026-12-31'), true)
+  assert.equal(isNewYearSeason('2027-01-01'), true)
+  assert.equal(isNewYearSeason('2027-01-15'), true)
+  assert.equal(isNewYearSeason('2027-01-16'), false)
+  assert.equal(isNewYearSeason('2027-07-01'), false)
 })
 
 test('özet 1 Şubattan sonra donar', () => {

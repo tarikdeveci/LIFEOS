@@ -3,7 +3,7 @@
 import { useCallback } from 'react'
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { useFocusEffect } from 'expo-router'
-import { useGoalStore } from '@lifeos/shared'
+import { isNewYearSeason, todayDate, useGoalStore } from '@lifeos/shared'
 import { supabase } from '@/src/lib/supabase'
 import { useAuth } from '@/src/contexts/AuthContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
@@ -16,6 +16,7 @@ import { YearRecap } from '@/src/components/year/YearRecap'
 import { YearGoals } from '@/src/components/year/YearGoals'
 import { yearGoalTree } from '@/src/components/year/YearGoalList'
 import { useYearReview } from '@/src/components/year/useYearReview'
+import { HolidayFooterDecor, HolidayHeaderDecor, Snowfall } from '@/src/components/year/holiday'
 
 export default function YearScreen() {
   const { colors } = useTheme()
@@ -25,6 +26,7 @@ export default function YearScreen() {
   const goals = useGoalStore((s) => s.goals)
   const fetchGoals = useGoalStore((s) => s.fetchGoals)
   const planGoalCount = yearGoalTree(goals, season.planYear).length
+  const festive = isNewYearSeason(todayDate())
 
   useFocusEffect(useCallback(() => {
     if (userId) void fetchGoals(supabase, userId)
@@ -32,8 +34,9 @@ export default function YearScreen() {
 
   return (
     <ScreenBackground>
+      {festive ? <Snowfall /> : null}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScreenHeader title={t.year_title} back />
+        <ScreenHeader title={t.year_title} back right={festive ? <HolidayHeaderDecor /> : undefined} />
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: spacing[4], paddingTop: spacing[3], paddingBottom: spacing[10], gap: spacing[8] }}
           keyboardShouldPersistTaps="handled"
@@ -58,6 +61,7 @@ export default function YearScreen() {
             </View>
           ) : null}
           <YearGoals userId={userId} planYear={season.planYear} />
+          {festive ? <HolidayFooterDecor /> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenBackground>
