@@ -23,6 +23,7 @@ import { CapacityRow } from '@/src/components/planning/CapacityRow'
 import { WeekStrip } from '@/src/components/planning/WeekStrip'
 import { WeeklyRoutines } from '@/src/components/planning/WeeklyRoutines'
 import { GoalsCard } from '@/src/components/planning/GoalsCard'
+import { SetupEntry } from '@/src/components/planning/SetupEntry'
 import { useAuth } from '@/src/contexts/AuthContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
@@ -407,6 +408,7 @@ ${describeAiActions(actions, targetBlocks ?? [])}`,
         {userId && (
           <>
             <Text accessibilityRole="header" style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted, marginTop: spacing[4], marginBottom: spacing[2] }}>{t.plan_week_section}</Text>
+            <SetupEntry variant="row" />
             <GoalsCard userId={userId} />
             <WeeklyRoutines userId={userId} blockColors={BLOCK_COLORS} onChanged={() => void load(userId, selectedDate)} />
           </>

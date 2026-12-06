@@ -10,7 +10,6 @@ import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
 import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { useSubscriptionStatus } from '@/src/contexts/SubscriptionContext'
 import { useAuth } from '@/src/contexts/AuthContext'
 import { markOnboardingSeen } from '@/src/onboarding/storage'
 import { LogoToDay } from '@/src/onboarding/LogoToDay'
@@ -31,7 +30,6 @@ const STEPS = 3
 export default function OnboardingScreen() {
   const { colors } = useTheme()
   const { t } = useLang()
-  const subscription = useSubscriptionStatus()
   const { isAnonymous, userId } = useAuth()
   const { addTask } = useTaskStore()
   const insets = useSafeAreaInsets()
@@ -59,13 +57,9 @@ export default function OnboardingScreen() {
     }
     const { data } = await supabase.auth.getUser()
     if (data.user) await markOnboardingSeen(data.user.id)
-    router.replace('/(tabs)/today')
-    // Turun sonunda (atlansa da) deneme teklifi bir kez, kapatılabilir
-    // biçimde gösterilir. Misafirde zorla açılmaz: Pro hesap ister, ilk
-    // izlenim hesap duvarı olmasın.
-    if (!subscription.isPro && !isAnonymous) {
-      router.push({ pathname: '/paywall', params: { source: 'onboarding' } })
-    }
+    // Tur (atlansa da) "Haftanı anlat" adımına geçer; deneme teklifi o adımdan
+    // çıkarken bir kez gösterilir (app/setup.tsx).
+    router.replace({ pathname: '/setup', params: { from: 'onboarding' } } as never)
   }
 
   async function place() {

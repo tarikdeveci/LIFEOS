@@ -12,6 +12,7 @@ const NO_SWIPE_ROUTES = [
   '/register',
   '/reset-password',
   '/onboarding',
+  '/setup',
   '/paywall',
   '/account-gate',
 ]

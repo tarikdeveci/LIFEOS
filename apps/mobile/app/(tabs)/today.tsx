@@ -14,6 +14,7 @@ import { StatCard, StatGrid } from '@/src/components/ui/StatCard'
 import { ProgressBar } from '@/src/components/ui/ProgressBar'
 import { HealthConnectPrompt } from '@/src/components/health/HealthCard'
 import { NextTaskRow } from '@/src/components/tasks/NextTaskRow'
+import { SetupEntry } from '@/src/components/planning/SetupEntry'
 import { useHealthStore } from '@/src/stores/healthStore'
 import { useCalorieBudget } from '@/src/hooks/useCalorieBudget'
 import { useTheme } from '@/src/contexts/ThemeContext'
@@ -38,9 +39,15 @@ export default function TodayScreen() {
   const { todayBlocks: timeBlocks, fetchDayData } = usePlanningStore()
   const { meals, target, dailySummary, fetchDayNutrition } = useNutritionStore()
   const fetchRoutines = useRoutineStore((s) => s.fetchRoutines)
+  const routineCount = useRoutineStore((s) => s.routines.length)
+  // Yükleme hatasında listeler boş kalır; dolu hesap o an "boş" sanılmasın.
+  const taskLoadFailed = useTaskStore((s) => s.error !== null)
+  const routineLoadFailed = useRoutineStore((s) => s.error !== null)
   const health = useHealthStore()
   const [userId, setUserId] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
+  // Kurulum kartı ilk yükleme bitmeden gösterilmez; aksi halde dolu hesapta bir an parlar.
+  const [loaded, setLoaded] = useState(false)
 
   // 30sn'de bir tazelenir, aktif blok ve kalan süre canlı kalsın
   const now = useNow()
@@ -66,7 +73,7 @@ export default function TodayScreen() {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
         setUserId(data.user.id)
-        void load(data.user.id)
+        void load(data.user.id).finally(() => setLoaded(true))
         void health.hydrate(data.user.id)
       }
     })
@@ -182,6 +189,11 @@ export default function TodayScreen() {
             Profil'deki Aktivite ve Uyku kartında; anasayfa yalnızca sekme özetlerinden oluşur. */}
         {!(healthEnabled && health.settings) && (
           <HealthConnectPrompt onPress={() => router.push('/(tabs)/profile')} />
+        )}
+
+        {/* Hiç görev ve rutin yokken kurulum, sekmelerde aranmadan buradan açılır. */}
+        {loaded && !taskLoadFailed && !routineLoadFailed && tasks.length === 0 && routineCount === 0 && (
+          <View style={{ marginBottom: spacing[4] }}><SetupEntry variant="card" /></View>
         )}
 
         {/* Tasks */}
