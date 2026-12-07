@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { getDemoDay, nowState, openTasks, shiftDemo } from '../../apps/web/components/landing/demo/dayDemo.ts'
+import { getDemoDay, nowState, shiftDemo } from '../../apps/web/components/landing/demo/dayDemo.ts'
 
 const tr = getDemoDay('tr')
 const times = (blocks: readonly { id: string; start_time: string; end_time: string }[]) =>
@@ -41,13 +41,16 @@ test('canlı gün: kaydırmadan sonra şu anki blok henüz başlamadıysa "sonra
   assert.equal(now.progress, 0)
 })
 
-test('canlı gün: tamamlanan görev listeden çıkar, sıra korunur', () => {
-  const open = openTasks(tr.tasks, new Set(['t1']))
-  assert.deepEqual(open.map((x) => x.id), ['t0', 't2', 't3', 't4'])
+test('canlı gün: şu anki blok bitince şu an sıradakine geçer ve kaydırma onu atlar', () => {
+  const blocks = tr.blocks.map((b) => (b.id === 'b4' ? { ...b, completed_at: '2026-12-06T00:00:00Z' } : b))
+  assert.equal(nowState(blocks, tr.strings, 'tr').current?.id, 'b5')
+  const t = times(shiftDemo(blocks, 15).blocks)
+  assert.equal(t.b4, '18:30-19:30')
+  assert.equal(t.b5, '19:45-20:45')
 })
 
-test('canlı gün: iki dilde aynı saatler ve aynı sayıda görev', () => {
+test('canlı gün: iki dilde aynı saatler ve aynı sıradaki görev', () => {
   const en = getDemoDay('en')
   assert.deepEqual(times(en.blocks), times(tr.blocks))
-  assert.equal(en.tasks.length, tr.tasks.length)
+  assert.equal(en.nextTask.id, tr.nextTask.id)
 })

@@ -8,7 +8,6 @@ import { formatTry, getLandingCopy, PRICE_TRY } from '@/components/landing/copy'
 import { Chapters } from '@/components/landing/Chapters'
 import { Hero } from '@/components/landing/Hero'
 import { LandingNav } from '@/components/landing/LandingNav'
-import { LiveDay } from '@/components/landing/LiveDay'
 import { MobileShowcase } from '@/components/landing/MobileShowcase'
 import { Faq, Pricing, type Plan } from '@/components/landing/PricingFaq'
 import { buildLandingJsonLd } from '@/components/landing/structuredData'
@@ -60,6 +59,7 @@ export function LandingPage() {
         t.feat_list_tasks,
         t.feat_list_planning,
         t.feat_list_nutrition,
+        t.feat_list_workout,
         t.feat_list_mobile,
         t.feat_list_reports,
       ],
@@ -89,8 +89,9 @@ export function LandingPage() {
   ]
 
   const faqs = [
-    { q: t.faq_1_q, a: t.faq_1_a },
+    { q: t.faq_0_q, a: t.faq_0_a },
     { q: t.faq_2_q, a: t.faq_2_a },
+    { q: t.faq_1_q, a: t.faq_1_a },
     { q: t.faq_3_q, a: t.faq_3_a },
     { q: t.faq_4_q, a: t.faq_4_a },
     { q: t.faq_5_q, a: t.faq_5_a },
@@ -120,8 +121,7 @@ export function LandingPage() {
 
         <Hero cta={t.hero_cta_primary} note={t.hero_note} copy={copy} lang={lang} />
 
-        <Chapters copy={copy} tr={lang === 'tr'} />
-        <LiveDay key={lang} copy={copy} lang={lang} />
+        <Chapters key={lang} copy={copy} lang={lang} />
         <MobileShowcase copy={copy} />
         <Pricing
           title={t.pricing_title}

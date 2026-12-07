@@ -1,7 +1,6 @@
 'use client'
 
-import type { CSSProperties, ReactNode } from 'react'
-import { CalendarDays, CircleCheck, Dumbbell, House, UtensilsCrossed } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 // Telefon ekranı uygulamanın açık temasıyla çizilir: değerler globals.css :root (mobil tokens.ts light).
 // Sayfa koyu tema olduğu için Tailwind renk sınıfları burada kullanılmaz.
@@ -59,69 +58,6 @@ export function StatusBar() {
         ))}
         <span style={{ width: dp(20), height: dp(10), marginLeft: dp(6), borderRadius: dp(3), background: C.primary }} />
       </span>
-    </div>
-  )
-}
-
-export type DemoTab = 'plan' | 'tasks'
-
-interface TabBarProps {
-  active: DemoTab
-  labels: Record<DemoTab, string>
-  onTab?: (tab: DemoTab) => void
-}
-
-// Uygulamanın yüzen alt sekme çubuğu. Örnekte yalnız Planlama ve Görevler çalışır, diğerleri süs.
-export function TabBar({ active, labels, onTab }: TabBarProps) {
-  const icon = { width: dp(21), height: dp(21), strokeWidth: 1.8 }
-  const item = (tab: DemoTab | null, node: ReactNode) => {
-    const on = tab === active
-    const style: CSSProperties = {
-      width: dp(56),
-      height: dp(44),
-      borderRadius: dp(22),
-      background: on ? (tab === 'tasks' ? C.tintTasks : C.tintPlan) : 'transparent',
-      color: on ? (tab === 'tasks' ? C.accent : C.plan) : C.secondary,
-    }
-    if (!tab || !onTab) return <span aria-hidden className="flex items-center justify-center" style={style}>{node}</span>
-    return (
-      <button type="button" aria-label={labels[tab]} aria-pressed={on} onClick={() => onTab(tab)} className="flex items-center justify-center" style={style}>
-        {node}
-      </button>
-    )
-  }
-  return (
-    <div
-      className="absolute flex items-center justify-around"
-      style={{
-        left: dp(18),
-        right: dp(18),
-        bottom: dp(26),
-        height: dp(56),
-        borderRadius: dp(28),
-        background: C.surface,
-        boxShadow: '0 10px 30px -8px rgb(23 23 28 / 0.25)',
-      }}
-    >
-      {item(null, <House style={icon} />)}
-      {item('plan', <CalendarDays style={icon} />)}
-      {item('tasks', <CircleCheck style={icon} />)}
-      {item(null, <UtensilsCrossed style={icon} />)}
-      {item(null, <Dumbbell style={icon} />)}
-    </div>
-  )
-}
-
-// Uygulamadaki kısa bilgi notu: alt çubuğun üstünde koyu hap.
-export function Toast({ message }: { message: string | null }) {
-  if (!message) return null
-  return (
-    <div
-      role="status"
-      className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap"
-      style={{ bottom: dp(94), padding: `${dp(9)} ${dp(16)}`, borderRadius: dp(20), background: C.ink, color: '#fff', fontSize: dp(13), fontWeight: 500 }}
-    >
-      {message}
     </div>
   )
 }
