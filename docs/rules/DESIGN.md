@@ -89,6 +89,12 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
   Mobilde telefon metnin altında akar. Geri kalan her şey en fazla bir `Reveal` (kısa solma ve
   16px kayma, eğri `[0.16, 1, 0.3, 1]`); parallax, kelime kelime açılan başlık, kaydırmaya bağlı
   yelpaze yok. `MotionConfig reducedMotion="user"` kalır.
+- Deneme dalı `feature/landing-canli-demo` (kullanıcı kararı 2026-12-07: "Evet, ayrı dalda kur"):
+  yukarıdaki iki madde bu dalda bilerek esnetilir. Canlı gün bölümü (`LiveDay`) uygulamanın
+  Planlama ve Görevler ekranlarını örnek veriyle HTML olarak çizer; davranış uygulamanınki
+  (`shiftRemaining`, tamamlanan gizlenir). Hero'da ikinci hareket: kaydırdıkça "şu an" kartı
+  telefondan CSS 3B ile kalkar; dar ekranda ve hareketi azalt açıkken durağan. Ekran görüntüsü
+  altta kalır (LCP, SEO, JS'siz ziyaretçi). Deneme beğenilmezse dal silinir, bu madde de gider.
 - Yazı (kullanıcı kararı 2026-12-07): başlık Funnel Display (`font-display`), altı adaylı örnek
   sayfadan seçildi. Inter "en jenerik yazı tipi, herhangi bir site olduk" diye reddedildi; serif
   italik "AI slop" diye. Yarı kalın, -0.025em aralık, tek renk, cümle düzeni. İki tonlu başlık yok.
