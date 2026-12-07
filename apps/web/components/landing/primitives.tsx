@@ -1,9 +1,9 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode, type RefObject } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 
 // Tek hareket dili: yavaş başlayıp yumuşak oturan, zıplamayan eğri. Lüks saat kadranı gibi.
 export const EASE = [0.16, 1, 0.3, 1] as const
@@ -28,6 +28,55 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
   )
 }
 
+type Range = [number, number]
+// Kaydırmaya bağlı yalnız transform: opaklık yok, JS'siz ziyaretçi içeriği yine görür.
+export interface RiseSpec {
+  x?: Range
+  y?: Range
+  rotate?: Range
+  rotateX?: Range
+  scale?: Range
+}
+type ScrollOffset = NonNullable<Parameters<typeof useScroll>[0]>['offset']
+// Öğenin üstü ekranın %35'ine gelince her şey yerinde: okurken kıpırdamaz.
+const SETTLE: ScrollOffset = ['start end', 'start 0.35']
+
+// Sayfadaki tek kaydırma kapısı: hareketi azalt açıkken undefined döner, öğe durağan kalır.
+// Aralıklar sabitlenir (clamp): yerine oturduktan sonra ve çıkarken geri oynamaz.
+export function useScrollRise(
+  ref: RefObject<HTMLElement | null>,
+  spec: RiseSpec,
+  offset: ScrollOffset = SETTLE,
+) {
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset })
+  const x = useTransform(scrollYProgress, [0, 1], spec.x ?? [0, 0])
+  const y = useTransform(scrollYProgress, [0, 1], spec.y ?? [0, 0])
+  const rotate = useTransform(scrollYProgress, [0, 1], spec.rotate ?? [0, 0])
+  const rotateX = useTransform(scrollYProgress, [0, 1], spec.rotateX ?? [0, 0])
+  const scale = useTransform(scrollYProgress, [0, 1], spec.scale ?? [1, 1])
+  if (reduce) return undefined
+  return { x, y, rotate, rotateX, scale, transformPerspective: 1400 }
+}
+
+interface ScrollRiseProps {
+  children: ReactNode
+  spec: RiseSpec
+  className?: string
+  offset?: ScrollOffset
+}
+
+// Kaydırdıkça yatık duruştan kalkıp yerine oturan kap.
+export function ScrollRise({ children, spec, className, offset }: ScrollRiseProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  const style = useScrollRise(ref, spec, offset)
+  return (
+    <motion.div ref={ref} className={className} style={style}>
+      {children}
+    </motion.div>
+  )
+}
+
 interface CtaLinkProps {
   label: string
   href?: string
@@ -35,7 +84,12 @@ interface CtaLinkProps {
   className?: string
 }
 
-export function CtaLink({ label, href = '/register', tone = 'solid', className = '' }: CtaLinkProps) {
+export function CtaLink({
+  label,
+  href = '/register',
+  tone = 'solid',
+  className = '',
+}: CtaLinkProps) {
   const look =
     tone === 'solid'
       ? 'bg-ink text-on-ink hover:bg-white'
@@ -65,19 +119,52 @@ interface PhoneProps {
 // Gerçek telefon: ince metal kenar, siyah çerçeve, ortada kamera deliği, yan tuşlar.
 // Ekran görüntüsü olduğu gibi gösterilir; üstüne arayüz çizilmez. children: ekran görüntüsünün üstüne çizilen canlı arayüz (hero).
 // Yuvarlaklıklar yüzde: telefon hangi genişlikte olursa olsun oranı korunur.
-export function Phone({ src, alt = '', priority, className = '', sizes = '(min-width: 1024px) 320px, 70vw', children, open = false }: PhoneProps) {
+export function Phone({
+  src,
+  alt = '',
+  priority,
+  className = '',
+  sizes = '(min-width: 1024px) 320px, 70vw',
+  children,
+  open = false,
+}: PhoneProps) {
   const depth = open ? '[transform-style:preserve-3d]' : ''
   return (
     <div className={`relative ${depth} ${className}`}>
-      <span aria-hidden className="absolute -left-[1.1%] top-[17%] h-[5%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]" />
-      <span aria-hidden className="absolute -left-[1.1%] top-[24%] h-[8%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]" />
-      <span aria-hidden className="absolute -right-[1.1%] top-[21%] h-[11%] w-[1.6%] rounded-r-sm bg-[#2b2b2e]" />
-      <div className={`relative ${depth} rounded-[16%/7.4%] bg-[linear-gradient(150deg,#4a4a4f_0%,#1d1d20_30%,#121214_60%,#38383c_100%)] p-[1.4%] shadow-[0_50px_100px_-30px_rgb(0_0_0/0.85),0_30px_60px_-40px_rgb(0_0_0/0.9)]`}>
+      <span
+        aria-hidden
+        className="absolute top-[17%] -left-[1.1%] h-[5%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]"
+      />
+      <span
+        aria-hidden
+        className="absolute top-[24%] -left-[1.1%] h-[8%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]"
+      />
+      <span
+        aria-hidden
+        className="absolute top-[21%] -right-[1.1%] h-[11%] w-[1.6%] rounded-r-sm bg-[#2b2b2e]"
+      />
+      <div
+        className={`relative ${depth} rounded-[16%/7.4%] bg-[linear-gradient(150deg,#4a4a4f_0%,#1d1d20_30%,#121214_60%,#38383c_100%)] p-[1.4%] shadow-[0_50px_100px_-30px_rgb(0_0_0/0.85),0_30px_60px_-40px_rgb(0_0_0/0.9)]`}
+      >
         <div className={`${depth} rounded-[15%/6.9%] bg-black p-[3.2%]`}>
-          <div className={`relative ${open ? depth : 'overflow-hidden'} aspect-[1080/2400] rounded-[12%/5.4%] bg-[#f3f3f5]`}>
-            {src && <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="rounded-[12%/5.4%] object-cover" />}
+          <div
+            className={`relative ${open ? depth : 'overflow-hidden'} aspect-[1080/2400] rounded-[12%/5.4%] bg-[#f3f3f5]`}
+          >
+            {src && (
+              <Image
+                src={src}
+                alt={alt}
+                fill
+                priority={priority}
+                sizes={sizes}
+                className="rounded-[12%/5.4%] object-cover"
+              />
+            )}
             {children}
-            <span aria-hidden className="absolute left-1/2 top-[1.1%] aspect-square w-[3.4%] -translate-x-1/2 rounded-full bg-black ring-1 ring-white/10" />
+            <span
+              aria-hidden
+              className="absolute top-[1.1%] left-1/2 aspect-square w-[3.4%] -translate-x-1/2 rounded-full bg-black ring-1 ring-white/10"
+            />
             <span
               aria-hidden
               className="pointer-events-none absolute inset-0 rounded-[12%/5.4%] bg-[linear-gradient(115deg,rgb(255_255_255/0.10)_0%,transparent_32%)]"
@@ -114,7 +201,13 @@ export function BrowserFrame({ src, alt, address, className = '' }: BrowserFrame
         <div aria-hidden className="w-[42px]" />
       </div>
       <div className="relative aspect-[16/10] bg-[#f3f3f5]">
-        <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover object-top" />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes="(min-width: 1024px) 1024px, 100vw"
+          className="object-cover object-top"
+        />
       </div>
     </div>
   )
@@ -147,7 +240,15 @@ const APPLE_PATH =
 export function StoreBadges({ appStore, googlePlay, className = '' }: StoreBadgesProps) {
   const items = [
     { ...appStore, icon: <path d={APPLE_PATH} fill="currentColor" /> },
-    { ...googlePlay, icon: <path d="M4.5 2.8v18.4c0 .6.66.97 1.17.66l15.4-9.2a.77.77 0 0 0 0-1.32L5.67 2.14c-.5-.3-1.17.06-1.17.66z" fill="currentColor" /> },
+    {
+      ...googlePlay,
+      icon: (
+        <path
+          d="M4.5 2.8v18.4c0 .6.66.97 1.17.66l15.4-9.2a.77.77 0 0 0 0-1.32L5.67 2.14c-.5-.3-1.17.06-1.17.66z"
+          fill="currentColor"
+        />
+      ),
+    },
   ]
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
@@ -192,7 +293,15 @@ export function LogoMark({ title, className }: { title: string; className?: stri
         ))}
       </defs>
       {LOGO_PARTS.map((p) => (
-        <rect key={p.id} x="31" y={p.y} width={p.w} height={p.h} rx="5" fill={`url(#logo-${p.id})`} />
+        <rect
+          key={p.id}
+          x="31"
+          y={p.y}
+          width={p.w}
+          height={p.h}
+          rx="5"
+          fill={`url(#logo-${p.id})`}
+        />
       ))}
     </svg>
   )

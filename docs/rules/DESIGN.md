@@ -93,8 +93,12 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
 - Alan rengi tutarlı: görev `accent`, gün `plan`, beslenme `success`, antrenman `workout` (koyu
   tema tokenları, ekran görüntüleriyle aynı). Renk yalnız veri, çizgi ve halkada; kart dolgusu yok.
 - Hareket görünürken bir kez oynar (`useInView`, `once`), eğri `[0.16, 1, 0.3, 1]`. Kaydırmaya
-  bağlı dönüşüm, parallax, yelpaze, kelime kelime açılan başlık yok: ziyaretçi bölümden çıkarken
-  oynayan hareket görülmez. Hero'daki "şu an" kartı yüklemeden kısa süre sonra bir kez kalkar;
+  bağlı hareket serbest (kullanıcı kararı 2026-12-07: "havalı animasyonlar, motion graphic,
+  kaydırmalı bir şeyler ekleyelim"), şu sınırlarla: yalnız transform (eğim, ölçek, kayma), opaklık
+  değil; öğe ekranın ortasına gelmeden yerine oturur ve okurken kıpırdamaz; çıkarken hiçbir şey
+  gizlenmez veya geri oynamaz. Hero parallax'ı yalnız geniş ekranda, ilk yüklemede etkisiz. Hepsi
+  `useScrollRise` (`primitives.tsx`) üstünden; hareketi azalt açıkken durağan. Yelpaze ve kelime
+  kelime açılan başlık yok. Hero'daki "şu an" kartı yüklemeden kısa süre sonra bir kez kalkar;
   dar ekranda ve hareketi azalt açıkken durağan. `MotionConfig reducedMotion="user"` kalır.
 - Ücretsiz ve Pro sınırı metinde açık: Pro yalnız AI. AI'a bağlı bir şey gösterilince (cümleden
   öğün hesabı gibi) yanında Pro olduğu yazılır.
