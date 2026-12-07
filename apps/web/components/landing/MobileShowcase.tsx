@@ -7,7 +7,8 @@ interface MobileShowcaseProps {
   copy: LandingCopy
 }
 
-// Üç gerçek ekran yan yana; ortadaki önde. Sayfanın kaydırma hareketi yalnız yapışkan telefonda.
+// Aynı gün iki cihazda: web paneli ve önünde telefon. Sayfadaki tek ikili cihaz sahnesi;
+// telefondaki ekran sayfanın başka yerinde yok.
 export function MobileShowcase({ copy }: MobileShowcaseProps) {
   return (
     <section id="mobile" className="scroll-mt-20 px-6 py-32 md:py-44">
@@ -17,23 +18,14 @@ export function MobileShowcase({ copy }: MobileShowcaseProps) {
         </h2>
         <p className="text-secondary mx-auto mt-6 max-w-xl text-pretty text-lg leading-relaxed">{copy.mobile_desc}</p>
 
-        <Reveal className="relative mx-auto mt-20 grid max-w-3xl grid-cols-3 items-end gap-3 md:gap-10">
-          <div className="origin-bottom-right translate-y-8 -rotate-6 opacity-90">
-            <Phone src={copy.screens.nutrition} alt="" sizes="(min-width: 768px) 240px, 30vw" />
-          </div>
-          <div className="relative z-10">
-            <Phone src={copy.screens.plan} alt="" sizes="(min-width: 768px) 240px, 30vw" />
-          </div>
-          <div className="origin-bottom-left translate-y-8 rotate-6 opacity-90">
-            <Phone src={copy.screens.tasks} alt="" sizes="(min-width: 768px) 240px, 30vw" />
+        <Reveal className="relative mx-auto mt-20 max-w-5xl pb-[12%] md:pr-[10%]">
+          {copy.web_screen ? (
+            <BrowserFrame src={copy.web_screen} alt="" address="lifeos.tr/dashboard" />
+          ) : null}
+          <div className="absolute bottom-0 right-0 w-[30%] max-w-[260px] md:w-[24%]">
+            <Phone src={copy.screens.nutrition} alt="" sizes="(min-width: 768px) 260px, 30vw" />
           </div>
         </Reveal>
-
-        {copy.web_screen && (
-          <Reveal className="mx-auto mt-24 max-w-5xl">
-            <BrowserFrame src={copy.web_screen} alt="" address="lifeos.tr/dashboard" />
-          </Reveal>
-        )}
 
         <StoreBadges
           className="mt-20 justify-center"

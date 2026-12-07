@@ -12,8 +12,9 @@ export function buildLandingJsonLd(lang: Language): string {
   const t = getTranslations(lang)
   const inLanguage = lang === 'tr' ? 'tr-TR' : 'en-US'
   const faqs = [
-    { q: t.faq_1_q, a: t.faq_1_a },
+    { q: t.faq_0_q, a: t.faq_0_a },
     { q: t.faq_2_q, a: t.faq_2_a },
+    { q: t.faq_1_q, a: t.faq_1_a },
     { q: t.faq_3_q, a: t.faq_3_a },
     { q: t.faq_4_q, a: t.faq_4_a },
     { q: t.faq_5_q, a: t.faq_5_a },

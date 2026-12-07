@@ -63,7 +63,7 @@ interface PhoneProps {
 }
 
 // Gerçek telefon: ince metal kenar, siyah çerçeve, ortada kamera deliği, yan tuşlar.
-// Ekran görüntüsü olduğu gibi gösterilir; üstüne arayüz çizilmez. children: ekranın kendi parçalarıyla hareket (LiveScreens).
+// Ekran görüntüsü olduğu gibi gösterilir; üstüne arayüz çizilmez. children: ekranın tamamını çizen canlı arayüz (hero ve gün bölümü).
 // Yuvarlaklıklar yüzde: telefon hangi genişlikte olursa olsun oranı korunur.
 export function Phone({ src, alt = '', priority, className = '', sizes = '(min-width: 1024px) 320px, 70vw', children, open = false }: PhoneProps) {
   const depth = open ? '[transform-style:preserve-3d]' : ''

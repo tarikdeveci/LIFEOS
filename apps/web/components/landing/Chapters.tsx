@@ -1,141 +1,107 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { motion, useInView, type Variants } from 'motion/react'
-import { getLandingCopy, type Chapter, type ChapterKey, type LandingCopy, type ScreenKey } from './copy'
-import Image from 'next/image'
-import { LiveScreen } from './LiveScreens'
-import { EASE, Phone, Reveal } from './primitives'
+import type { ReactNode } from 'react'
+import { RotateCcw } from 'lucide-react'
+import type { Language } from '@/lib/i18n'
+import type { Chapter, ChapterKey, LandingCopy } from './copy'
+import { LiveDayPhone, useLiveDay } from './LiveDay'
+import { CtaLink, Reveal } from './primitives'
+import { BodyScene } from './scenes/BodyScene'
+import { PrioritySort } from './scenes/PrioritySort'
 
-const SCREEN: Record<ChapterKey, ScreenKey> = { mind: 'tasks', day: 'plan', body: 'nutrition' }
-
-// Beden bölümünde telefonun yanında kas haritası kartı: uygulamadaki kartın kendisi.
-function MuscleCard({ tr, className = '' }: { tr: boolean; className?: string }) {
-  return (
-    <div className={`overflow-hidden rounded-[22px] bg-white p-2 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.9)] ring-1 ring-black/5 ${className}`}>
-      <Image src={`/landing/muscle-balance${tr ? '' : '-en'}.webp`} alt="" width={684} height={789} sizes="240px" className="h-auto w-full" />
-    </div>
-  )
+// Her hissin alan rengi: uygulamadaki görev, plan, beslenme ve antrenman renkleri.
+// Yalnız veri, çizgi ve halka olarak; yüzey boyamaz.
+const DOMAIN: Record<ChapterKey, readonly string[]> = {
+  mind: ['--color-accent'],
+  day: ['--color-plan'],
+  body: ['--color-success', '--color-workout'],
 }
+const DETAIL: Record<ChapterKey, string> = { mind: 'text-accent', day: 'text-plan', body: 'text-success' }
 
-// Kas kartı çubuklar dolduktan sonra gelir, gri başlar ve renklenir.
-const MUSCLE: Variants = {
-  rest: { opacity: 0, y: 24, scale: 0.96, filter: 'grayscale(1)', transition: { duration: 0, delay: 1 } },
-  live: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    filter: 'grayscale(0)',
-    transition: { duration: 0.9, delay: 0.9, ease: EASE, filter: { duration: 1.2, delay: 1.4 } },
-  },
-}
-
-interface ChapterShotProps {
+interface ChapterRowProps {
   chapter: Chapter
-  tr: boolean
-  play: boolean
-  sizes?: string
+  visual: ReactNode
+  extra?: ReactNode
 }
 
-// play: ekran sahnedeyken içindeki arayüz kendi hareketini yapar (LiveScreens).
-function ChapterShot({ chapter, tr, play, sizes }: ChapterShotProps) {
-  const src = getLandingCopy(tr ? 'tr' : 'en').screens[SCREEN[chapter.key]]
+function ChapterRow({ chapter, visual, extra }: ChapterRowProps) {
   return (
-    <motion.div className="relative" initial="rest" animate={play ? 'live' : 'rest'}>
-      <Phone src={src} alt={chapter.alt} sizes={sizes}>
-        <LiveScreen chapter={chapter.key} src={src} tr={tr} />
-      </Phone>
-      {chapter.key === 'body' && (
-        <motion.div variants={MUSCLE} className="absolute -left-[22%] bottom-[10%] w-[58%]">
-          <MuscleCard tr={tr} />
-        </motion.div>
-      )}
-    </motion.div>
-  )
-}
-
-// Dar ekranda ekran metnin altında; görünür olunca oynar.
-function InlineShot({ chapter, tr }: { chapter: Chapter; tr: boolean }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const seen = useInView(ref, { amount: 0.5 })
-  return (
-    <div ref={ref}>
-      <ChapterShot chapter={chapter} tr={tr} play={seen} sizes="260px" />
-    </div>
-  )
-}
-
-interface ChapterTextProps {
-  chapter: Chapter
-  tr: boolean
-  onActive: (key: ChapterKey) => void
-}
-
-function ChapterText({ chapter, tr, onActive }: ChapterTextProps) {
-  const ref = useRef<HTMLDivElement>(null)
-  const active = useInView(ref, { margin: '-45% 0px -45% 0px' })
-  useEffect(() => {
-    if (active) onActive(chapter.key)
-  }, [active, chapter.key, onActive])
-
-  return (
-    <div ref={ref} className="flex flex-col justify-center py-20 lg:min-h-screen lg:py-16">
+    <div className="grid items-center gap-14 py-24 md:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-24">
       <Reveal>
-        <h3 className="font-display text-primary text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
+        <div className="flex gap-1.5" aria-hidden>
+          {DOMAIN[chapter.key].map((v) => (
+            <span key={v} className="h-1.5 w-8 rounded-full" style={{ background: `rgb(var(${v}))` }} />
+          ))}
+        </div>
+        <h3 className="font-display text-primary mt-7 text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
           {chapter.title}
         </h3>
         <p className="text-secondary mt-6 max-w-md text-pretty text-lg leading-relaxed">{chapter.desc}</p>
-        <p className="text-muted mt-6 text-sm">{chapter.detail}</p>
+        <p className={`mt-6 text-sm font-medium ${DETAIL[chapter.key]}`}>{chapter.detail}</p>
+        {extra}
       </Reveal>
-      {/* Dar ekranda yapışkan sahne yok: ekran metnin altında. */}
-      <Reveal delay={0.2} className="mx-auto mt-12 w-full max-w-[260px] translate-x-[8%] lg:hidden">
-        <InlineShot chapter={chapter} tr={tr} />
-      </Reveal>
+      <Reveal delay={0.15}>{visual}</Reveal>
     </div>
   )
 }
 
-export function Chapters({ copy, tr }: { copy: LandingCopy; tr: boolean }) {
-  const [active, setActive] = useState<ChapterKey>('mind')
-  const activeIndex = copy.chapters.findIndex((c) => c.key === active)
+interface DayExtraProps {
+  copy: LandingCopy
+  changed: boolean
+  onReset: () => void
+}
+
+function DayExtra({ copy, changed, onReset }: DayExtraProps) {
+  return (
+    <div className="mt-10 max-w-md">
+      <p className="text-primary text-[15px]">{copy.scene.day_try}</p>
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <CtaLink label={copy.scene.day_cta} tone="quiet" />
+        <button
+          type="button"
+          onClick={onReset}
+          disabled={!changed}
+          className="text-muted hover:text-primary inline-flex min-h-12 items-center gap-2 px-2 text-sm transition-[color,opacity] duration-300 disabled:opacity-0"
+        >
+          <RotateCcw className="size-4" aria-hidden />
+          {copy.demo_reset}
+        </button>
+      </div>
+      <p className="text-muted mt-4 text-xs">{copy.demo_note}</p>
+    </div>
+  )
+}
+
+interface ChaptersProps {
+  copy: LandingCopy
+  lang: Language
+}
+
+// Üç his: zihin, gün, beden. Her biri kendi görseliyle; aynı ekran iki yerde görünmez.
+// Dil değişince LandingPage key ile yeniden kurar, örnek gün baştan başlar.
+export function Chapters({ copy, lang }: ChaptersProps) {
+  const day = useLiveDay(lang)
+  const byKey = (key: ChapterKey) => copy.chapters.find((c) => c.key === key)
+  const mind = byKey('mind')
+  const today = byKey('day')
+  const body = byKey('body')
 
   return (
     <section id="chapters" className="relative scroll-mt-20 px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="lg:grid lg:grid-cols-[1fr_minmax(0,400px)] lg:gap-24">
-          <div>
-            {copy.chapters.map((c) => (
-              <ChapterText key={c.key} chapter={c} tr={tr} onActive={setActive} />
-            ))}
-          </div>
-
-          {/* Yapışkan sahne: tek cihaz, his değiştikçe ekran değişir. */}
-          <div className="hidden lg:block">
-            <div className="sticky top-0 flex h-screen items-center">
-              <div className="relative w-full">
-                {/* Üç ekran üst üste durur, yalnız etkin olan görünür: hızlı kaydırmada takılan çıkış animasyonu olmaz. */}
-                <div className="relative mx-auto grid w-[min(320px,calc((100vh-120px)*0.43))]">
-                  {copy.chapters.map((c, i) => {
-                    const on = c.key === active
-                    const offset = i < activeIndex ? -40 : 40
-                    return (
-                      <motion.div
-                        key={c.key}
-                        aria-hidden={!on}
-                        className="[grid-area:1/1]"
-                        initial={false}
-                        animate={{ opacity: on ? 1 : 0, y: on ? 0 : offset, scale: on ? 1 : 0.97 }}
-                        transition={{ duration: 0.9, ease: EASE }}
-                      >
-                        <ChapterShot chapter={c} tr={tr} play={on} sizes="320px" />
-                      </motion.div>
-                    )
-                  })}
-                </div>
+        {mind && <ChapterRow chapter={mind} visual={<PrioritySort s={copy.scene} lang={lang} />} />}
+        {today && (
+          <ChapterRow
+            chapter={today}
+            extra={<DayExtra copy={copy} changed={day.changed} onReset={day.reset} />}
+            visual={
+              <div className="mx-auto w-full max-w-[300px]">
+                <LiveDayPhone state={day} />
               </div>
-            </div>
-          </div>
-        </div>
+            }
+          />
+        )}
+        {body && <ChapterRow chapter={body} visual={<BodyScene s={copy.scene} />} />}
       </div>
     </section>
   )
