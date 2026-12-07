@@ -85,6 +85,37 @@ export function Phone({ src, alt, priority, className = '', sizes = '(min-width:
   )
 }
 
+interface BrowserFrameProps {
+  src: string
+  alt: string
+  address: string
+  className?: string
+}
+
+// Masaüstü tarayıcı: ince üst çubuk, üç nokta, adres alanı. Görüntü 16:10, olduğu gibi gösterilir.
+export function BrowserFrame({ src, alt, address, className = '' }: BrowserFrameProps) {
+  return (
+    <div
+      className={`overflow-hidden rounded-xl border border-white/10 bg-[#1d1d20] shadow-[0_50px_100px_-30px_rgb(0_0_0/0.85)] ${className}`}
+    >
+      <div className="flex items-center gap-3 px-4 py-2.5">
+        <div aria-hidden className="flex gap-1.5">
+          <span className="size-2.5 rounded-full bg-white/20" />
+          <span className="size-2.5 rounded-full bg-white/20" />
+          <span className="size-2.5 rounded-full bg-white/20" />
+        </div>
+        <div className="mx-auto w-full max-w-xs truncate rounded-md bg-white/[0.06] px-3 py-1 text-center text-xs text-white/50">
+          {address}
+        </div>
+        <div aria-hidden className="w-[42px]" />
+      </div>
+      <div className="relative aspect-[16/10] bg-[#f3f3f5]">
+        <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover object-top" />
+      </div>
+    </div>
+  )
+}
+
 // Uygulama simgesi, mağazadaki gibi yuvarlatılmış kare.
 export function AppIcon({ className = '' }: { className?: string }) {
   return (

@@ -1,7 +1,7 @@
 'use client'
 
 import { APP_STORE_URL, GOOGLE_PLAY_URL, type LandingCopy } from './copy'
-import { Phone, Reveal, StoreBadges } from './primitives'
+import { BrowserFrame, Phone, Reveal, StoreBadges } from './primitives'
 
 interface MobileShowcaseProps {
   copy: LandingCopy
@@ -28,6 +28,12 @@ export function MobileShowcase({ copy }: MobileShowcaseProps) {
             <Phone src={copy.screens.tasks} alt="" sizes="(min-width: 768px) 240px, 30vw" />
           </div>
         </Reveal>
+
+        {copy.web_screen && (
+          <Reveal className="mx-auto mt-24 max-w-5xl">
+            <BrowserFrame src={copy.web_screen} alt="" address="lifeos.tr/dashboard" />
+          </Reveal>
+        )}
 
         <StoreBadges
           className="mt-20 justify-center"

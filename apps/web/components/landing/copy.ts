@@ -22,6 +22,8 @@ const screens = (suffix: string): Record<ScreenKey, string> => ({
 
 export interface LandingCopy {
   screens: Record<ScreenKey, string>
+  // Web panelinin ekran görüntüsü; dosya public/landing altına eklenene kadar null, çerçeve çizilmez.
+  web_screen: string | null
   hero_title: string
   hero_desc: string
   hero_platforms: string
@@ -41,6 +43,7 @@ export interface LandingCopy {
 
 const tr: LandingCopy = {
   screens: screens(''),
+  web_screen: null,
   hero_title: 'En iyi halin, saat saat planlı.',
   hero_desc: 'Görevlerin, gün planın, öğünlerin ve antrenmanın tek uygulamada. Telefonunda ve bilgisayarında aynı gün.',
   hero_platforms: 'iPhone, Android ve web',
@@ -88,6 +91,7 @@ const tr: LandingCopy = {
 
 const en: LandingCopy = {
   screens: screens('-en'),
+  web_screen: null,
   hero_title: 'Your best self, planned by the hour.',
   hero_desc: 'Your tasks, day plan, meals and workouts in one app. On your phone and your computer, the same day.',
   hero_platforms: 'iPhone, Android and web',
