@@ -14,6 +14,7 @@ import {
   Cell,
   ReferenceLine,
 } from 'recharts'
+import { useLang } from '@/lib/contexts/LangContext'
 
 interface WeeklyStatsChartProps {
   data: WeeklyDayStat[]
@@ -56,18 +57,19 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 }
 
 export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps) {
+  const { t } = useLang()
   if (data.length === 0) {
     return (
       <div className="flex h-40 items-center justify-center">
-        <p className="text-xs text-muted">Bu hafta henüz veri yok</p>
+        <p className="text-xs text-muted">{t.chart_no_data}</p>
       </div>
     )
   }
 
   const chartData = data.map((d) => ({
     day: d.dayLabel,
-    'Görev %': d.taskPercent,
-    'Kalori': d.calories,
+    taskPercent: d.taskPercent,
+    calories: d.calories,
     workoutStatus: d.workoutStatus,
     caloriesBurned: d.caloriesBurned,
     _full: d,
@@ -122,11 +124,11 @@ export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps)
           )}
 
           {/* Görev tamamlama % */}
-          <Bar yAxisId="percent" dataKey="Görev %" fill="rgb(var(--color-accent))" radius={[4, 4, 0, 0]} maxBarSize={28}>
+          <Bar yAxisId="percent" dataKey="taskPercent" name={t.dash_task_percent} fill="rgb(var(--color-accent))" radius={[4, 4, 0, 0]} maxBarSize={28}>
             {chartData.map((entry, i) => (
               <Cell
                 key={i}
-                fill={entry['Görev %'] >= 80 ? 'rgb(var(--color-accent))' : entry['Görev %'] >= 40 ? 'rgb(var(--color-muted))' : 'rgb(var(--color-border))'}
+                fill={entry.taskPercent >= 80 ? 'rgb(var(--color-accent))' : entry.taskPercent >= 40 ? 'rgb(var(--color-muted))' : 'rgb(var(--color-border))'}
               />
             ))}
           </Bar>
@@ -135,13 +137,14 @@ export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps)
           <Line
             yAxisId="kcal"
             type="monotone"
-            dataKey="Kalori"
+            dataKey="calories"
+            name={t.dash_calories}
             stroke="rgb(var(--color-plan))"
             strokeWidth={2}
             dot={(props) => {
               const { cx = 0, cy = 0, index = 0 } = props as { cx?: number; cy?: number; index?: number }
               const d = chartData[index]
-              const color = d ? getCalorieDotColor(d['Kalori'], calorieTarget) : 'rgb(var(--color-muted))'
+              const color = d ? getCalorieDotColor(d.calories, calorieTarget) : 'rgb(var(--color-muted))'
               return (
                 <circle
                   key={index}
@@ -163,17 +166,17 @@ export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps)
       <div className="flex flex-wrap gap-3 px-1 text-xs text-muted">
         <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-2 rounded-full bg-warning" />
-          %100+ aşıldı
+          {t.chart_over}
         </span>
         <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-2 rounded-full bg-success" />
-          %80 ile 100
+          {t.chart_on_target}
         </span>
         <span className="flex items-center gap-1">
           <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: 'rgb(var(--color-plan))' }} />
-          %80 altı açık
+          {t.chart_under}
         </span>
-        <span className="ml-auto opacity-60">--- hedef</span>
+        <span className="ml-auto opacity-60">--- {t.chart_target}</span>
       </div>
     </div>
   )
