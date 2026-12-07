@@ -18,51 +18,13 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-12% 0px' }}
-      transition={{ duration: 1.1, delay, ease: EASE }}
+      transition={{ duration: 0.8, delay, ease: EASE }}
     >
       {children}
     </motion.div>
-  )
-}
-
-interface MaskLineProps {
-  text: string
-  delay?: number
-  className?: string
-}
-
-// Başlık kelimeleri maskenin altından yükselir. Ekran okuyucu metni tek parça okur.
-export function MaskLine({ text, delay = 0, className = '' }: MaskLineProps) {
-  const words = text.split(' ')
-  return (
-    <span className={`block ${className}`} aria-label={text}>
-      {words.map((w, i) => (
-        <span key={`${w}-${i}`} aria-hidden className="inline-block overflow-hidden pb-[0.12em] align-bottom">
-          <motion.span
-            className="inline-block"
-            initial={{ y: '110%' }}
-            whileInView={{ y: '0%' }}
-            viewport={{ once: true, margin: '-8% 0px' }}
-            transition={{ duration: 1.2, delay: delay + i * 0.07, ease: EASE }}
-          >
-            {w}
-            {i < words.length - 1 ? ' ' : ''}
-          </motion.span>
-        </span>
-      ))}
-    </span>
-  )
-}
-
-export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <p className={`text-muted flex items-center gap-3 text-[13px] font-medium uppercase tracking-[0.22em] ${className}`}>
-      <span aria-hidden className="h-px w-8 bg-current opacity-60" />
-      {children}
-    </p>
   )
 }
 
@@ -81,12 +43,9 @@ export function CtaLink({ label, href = '/register', tone = 'solid', className =
   return (
     <Link
       href={href}
-      className={`group inline-flex min-h-12 items-center justify-center gap-3 rounded-full px-7 text-[15px] font-medium tracking-wide transition-colors duration-500 ${look} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center rounded-full px-7 text-[15px] font-semibold transition-colors duration-300 ${look} ${className}`}
     >
       {label}
-      <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-1">
-        <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
     </Link>
   )
 }

@@ -5,7 +5,7 @@ import { MotionConfig } from 'motion/react'
 import { getTranslations, type Language } from '@/lib/i18n'
 import { Closing } from '@/components/landing/Closing'
 import { formatTry, getLandingCopy, PRICE_TRY } from '@/components/landing/copy'
-import { Chapters, Manifesto } from '@/components/landing/Chapters'
+import { Chapters } from '@/components/landing/Chapters'
 import { Hero } from '@/components/landing/Hero'
 import { LandingNav } from '@/components/landing/LandingNav'
 import { MobileShowcase } from '@/components/landing/MobileShowcase'
@@ -103,7 +103,6 @@ export function LandingPage() {
         className="dark landing bg-background text-primary relative isolate min-h-screen overflow-x-clip font-sans"
         lang={lang}
       >
-        <div aria-hidden className="landing-grain pointer-events-none fixed inset-0 z-[60]" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: LANDING_JSON_LD[lang] }} />
         <LandingNav
           lang={lang}
@@ -121,16 +120,14 @@ export function LandingPage() {
         <Hero cta={t.hero_cta_primary} note={t.hero_note} copy={copy} />
 
         <Chapters copy={copy} tr={lang === 'tr'} />
-        <Manifesto text={copy.manifesto} />
         <MobileShowcase copy={copy} />
         <Pricing
-          eyebrow={copy.pricing_eyebrow}
           title={t.pricing_title}
           subtitle={t.pricing_subtitle}
           note={copy.pricing_note}
           plans={plans}
         />
-        <Faq eyebrow={copy.faq_eyebrow} title={t.faq_title} items={faqs} />
+        <Faq title={t.faq_title} items={faqs} />
         <Closing t={t} copy={copy} />
       </div>
     </MotionConfig>

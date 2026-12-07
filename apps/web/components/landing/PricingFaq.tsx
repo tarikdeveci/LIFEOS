@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { CtaLink, EASE, Eyebrow, MaskLine, Reveal } from './primitives'
+import { CtaLink, EASE } from './primitives'
 
 export interface Plan {
   name: string
@@ -16,40 +16,31 @@ export interface Plan {
 }
 
 interface PricingProps {
-  eyebrow: string
   title: string
   subtitle: string
   note: string
   plans: Plan[]
 }
 
-export function Pricing({ eyebrow, title, subtitle, note, plans }: PricingProps) {
+export function Pricing({ title, subtitle, note, plans }: PricingProps) {
   return (
     <section id="pricing" className="scroll-mt-20 px-6 py-32 md:py-44">
       <div className="mx-auto max-w-6xl">
-        <Reveal>
-          <Eyebrow>{eyebrow}</Eyebrow>
-        </Reveal>
-        <h2 className="font-display text-primary mt-8 max-w-3xl text-[clamp(2.4rem,5vw,4.5rem)] font-normal leading-[1.04] tracking-[-0.015em]">
-          <MaskLine text={title} />
-        </h2>
-        <Reveal delay={0.1}>
-          <p className="text-secondary mt-6 max-w-xl text-lg leading-relaxed">{subtitle}</p>
-        </Reveal>
+        <h2 className="font-display text-primary max-w-3xl text-balance text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em]">{title}</h2>
+        <p className="text-secondary mt-6 max-w-xl text-lg leading-relaxed">{subtitle}</p>
 
         <div className="mt-20 grid border-y border-white/10 md:grid-cols-3">
           {plans.map((p, i) => (
-            <Reveal
+            <div
               key={p.name}
-              delay={i * 0.1}
               className={`flex flex-col py-10 md:px-10 ${i > 0 ? 'border-t border-white/10 md:border-l md:border-t-0' : ''} ${p.highlight ? 'md:bg-white/[0.025]' : ''}`}
             >
               <div className="flex items-baseline justify-between gap-4">
-                <h3 className="text-primary text-[15px] font-medium uppercase tracking-[0.18em]">{p.name}</h3>
-                {p.badge ? <span className="text-secondary text-xs italic">{p.badge}</span> : null}
+                <h3 className="text-primary text-lg font-semibold">{p.name}</h3>
+                {p.badge ? <span className="text-secondary text-sm">{p.badge}</span> : null}
               </div>
               <p className="mt-10 flex items-baseline gap-2">
-                <span className="font-display text-primary text-6xl tracking-tight">{p.price}</span>
+                <span className="font-display text-primary text-5xl font-semibold tracking-[-0.035em]">{p.price}</span>
                 <span className="text-muted text-sm">{p.period}</span>
               </p>
               <ul className="text-secondary mt-10 flex-1 space-y-4 text-[15px]">
@@ -61,7 +52,7 @@ export function Pricing({ eyebrow, title, subtitle, note, plans }: PricingProps)
                 ))}
               </ul>
               <CtaLink label={p.cta} href={p.href} tone={p.highlight ? 'solid' : 'quiet'} className="mt-12 w-full" />
-            </Reveal>
+            </div>
           ))}
         </div>
         <p className="text-muted mt-8 text-sm">{note}</p>
@@ -71,25 +62,19 @@ export function Pricing({ eyebrow, title, subtitle, note, plans }: PricingProps)
 }
 
 interface FaqProps {
-  eyebrow: string
   title: string
   items: { q: string; a: string }[]
 }
 
-export function Faq({ eyebrow, title, items }: FaqProps) {
+export function Faq({ title, items }: FaqProps) {
   const [open, setOpen] = useState<number | null>(0)
   const base = useId()
   return (
     <section className="px-6 pb-32 md:pb-44">
       <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.4fr] md:gap-24">
-        <div>
-          <Reveal>
-            <Eyebrow>{eyebrow}</Eyebrow>
-          </Reveal>
-          <h2 className="font-display text-primary mt-8 text-[clamp(2.2rem,4vw,3.5rem)] font-normal leading-[1.05]">
-            <MaskLine text={title} />
-          </h2>
-        </div>
+        <h2 className="font-display text-primary text-balance text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.08] tracking-[-0.035em]">
+          {title}
+        </h2>
         <div className="border-t border-white/10">
           {items.map((item, i) => {
             const isOpen = open === i

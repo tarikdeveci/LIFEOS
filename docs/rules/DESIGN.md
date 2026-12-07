@@ -78,21 +78,24 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
   "landingde kim niye uğraşsın").
 - Önce ürün (kullanıcı kararı 2026-12-07: "appın app olduğu belli değil, telefonda olduğu belli
   değil"). İlk ekranda, mobilde de kaydırmadan: uygulama simgesi (`AppIcon`), platform satırı
-  (iPhone · Android · Web), App Store ve Google Play rozetleri (`StoreBadges`) ve gerçek telefon
+  ("iPhone, Android ve web"), App Store ve Google Play rozetleri (`StoreBadges`) ve gerçek telefon
   çerçevesinde gerçek ekran (`Phone`). Referans iyi uygulama siteleri, editoryal dergi değil.
 - Ekranlar uygulamanın kendi 1080x2400 görüntüleri (`public/landing/phone-*.webp`), dolu veriyle;
   üstüne çizim, etiket veya sahte arayüz eklenmez, kırpılmaz. Web ekranı yalnız gerçek görüntüyle
   girer, uydurma panel çizilmez.
 - His başlıkta ve metinde kalır ("olmak istediğin kişi"); kanıtı telefondaki ekran. Sıra: hero,
-  üç his (`Chapters`), manifesto, mobil, fiyat, SSS, kapanış. Fikirden bağımsız efekt bölümü yok.
-- İmza hareket tek: masaüstünde telefon yapışkan durur, kaydırdıkça ekranı ve arkasındaki ışık
-  (`.landing-glow`, `--glow`) bölüme göre değişir; ışık renkleri logo bloklarından gelir. Mobilde
-  telefon metnin altında akar. Başlıklar maskeden kelime kelime yükselir (`MaskLine`), yavaş eğri
-  `[0.16, 1, 0.3, 1]`; manifesto kaydırdıkça kelime kelime aydınlanır. `MotionConfig
-  reducedMotion="user"` kalır.
-- Renk sıcak siyah ve kırık beyaz (`.landing` tokenları); başlık Instrument Serif (`font-display`,
-  ikinci satır italik ve ikincil renk), gövde sistem yazısı. Ayırıcı ince çizgi, üst etiket büyük
-  harf ve geniş aralık (`Eyebrow`). Düğme tek biçim: `CtaLink` hapı (dolu veya sessiz).
+  üç his (`Chapters`), mobil, fiyat, SSS, kapanış. Fikirden bağımsız efekt bölümü yok.
+- İmza hareket tek: masaüstünde telefon yapışkan durur, kaydırdıkça ekranı bölüme göre değişir.
+  Mobilde telefon metnin altında akar. Geri kalan her şey en fazla bir `Reveal` (kısa solma ve
+  16px kayma, eğri `[0.16, 1, 0.3, 1]`); parallax, kelime kelime açılan başlık, kaydırmaya bağlı
+  yelpaze yok. `MotionConfig reducedMotion="user"` kalır.
+- Yazı (kullanıcı kararı 2026-12-07, "AI slop duruyor"): başlık uygulamayla aynı aile, Inter'in
+  optik boyut eksenli kesimi (`font-display`), yarı kalın, sıkı aralık, tek renk, cümle düzeni.
+  Serif, italik ikinci satır, iki tonlu başlık yok. Gövde sistem yazısı.
+- AI kalıbı sayılan ve kullanılmayanlar: büyük harf ve geniş aralıklı üst etiket, bölüm
+  numarası (01, 02), orta nokta ile dizilmiş ifade, dekoratif ışık veya gren katmanı, okla biten
+  düğme, renkli parıltı. Renk sıcak siyah ve kırık beyaz (`.landing` tokenları). Düğme tek biçim:
+  `CtaLink` hapı (dolu veya sessiz), ok yok.
 - Metin sakin ve kısa; "potansiyelini açığa çıkar", "hayatını dönüştür", "yeni nesil" gibi kalıp
   cümle yok.
 - Cam, bulanık yüzey, imleci izleyen parıltı, akan renk lekesi yok (kullanıcı kararı 2026-12-06:

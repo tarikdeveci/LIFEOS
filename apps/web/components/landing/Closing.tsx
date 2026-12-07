@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import type { LandingCopy } from './copy'
-import { CtaLink, LogoMark, MaskLine, Reveal } from './primitives'
+import { CtaLink, LogoMark } from './primitives'
 
 interface ClosingProps {
   copy: LandingCopy
@@ -28,30 +28,24 @@ const LEGAL_PATHS = [
 
 export function Closing({ t, copy }: ClosingProps) {
   return (
-    <footer className="relative overflow-hidden px-6 pt-32 md:pt-44">
-      <div aria-hidden className="landing-glow pointer-events-none absolute left-1/2 top-[30%] h-[700px] w-[1100px] -translate-x-1/2 -translate-y-1/2" />
-      <div className="relative mx-auto max-w-6xl text-center">
-        <Reveal className="flex justify-center">
-          <LogoMark title="LifeOS" className="h-14 w-14" />
-        </Reveal>
-        <h2 className="font-display text-primary mt-12 text-[clamp(2.8rem,7.4vw,7rem)] font-normal leading-[0.98] tracking-[-0.02em]">
-          <MaskLine text={copy.closing_title} />
-          <MaskLine text={copy.closing_title_soft} delay={0.2} className="text-secondary italic" />
+    <footer className="px-6 pt-32 md:pt-44">
+      <div className="mx-auto max-w-6xl text-center">
+        <LogoMark title="LifeOS" className="mx-auto h-14 w-14" />
+        <h2 className="font-display text-primary mx-auto mt-10 max-w-3xl text-balance text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
+          {copy.closing_title}
         </h2>
-        <Reveal delay={0.2}>
-          <p className="text-secondary mx-auto mt-10 max-w-md text-lg">{copy.closing_desc}</p>
-          <div className="mt-12 flex flex-col items-center gap-4">
-            <CtaLink label={t.hero_cta_primary} />
-            <p className="text-muted text-sm">{t.hero_note}</p>
-          </div>
-        </Reveal>
+        <p className="text-secondary mx-auto mt-6 max-w-md text-lg">{copy.closing_desc}</p>
+        <div className="mt-10 flex flex-col items-center gap-4">
+          <CtaLink label={t.hero_cta_primary} />
+          <p className="text-muted text-sm">{t.hero_note}</p>
+        </div>
       </div>
 
-      <div className="relative mx-auto mt-40 max-w-6xl border-t border-white/[0.08] py-10">
+      <div className="mx-auto mt-40 max-w-6xl border-t border-white/[0.08] py-10">
         <div className="text-secondary flex flex-col items-center justify-between gap-6 text-sm md:flex-row">
           <Link href="/" className="text-primary flex min-h-11 items-center gap-2.5">
             <LogoMark title="" className="h-5 w-5" />
-            <span className="font-semibold tracking-wide">LifeOS</span>
+            <span className="font-semibold">LifeOS</span>
           </Link>
           <div className="flex flex-wrap justify-center gap-x-6">
             {[

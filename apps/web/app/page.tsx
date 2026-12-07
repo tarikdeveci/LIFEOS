@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Instrument_Serif } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import { APP_STORE_ID } from '@/components/landing/copy'
 import { LandingPage } from '@/components/landing/LandingPage'
 
@@ -10,12 +10,11 @@ export const metadata: Metadata = {
   itunes: { appId: APP_STORE_ID },
 }
 
-// Sadece tanıtım sayfasının başlıkları için (DESIGN.md, Tanıtım sayfası); uygulama ekranları yüklemez.
-// latin-ext: ğ, ş, ı, İ başlıkta sistem yazısına düşmesin.
-const display = Instrument_Serif({
+// Tanıtım başlıkları: uygulamayla aynı aile (Inter), başlık için optik boyut eksenli kesim.
+// Ürün ekranı vitrinin yıldızı; yazı onunla yarışmaz. latin-ext: ğ, ş, ı, İ sistem yazısına düşmesin.
+const display = Inter({
   subsets: ['latin', 'latin-ext'],
-  weight: '400',
-  style: ['normal', 'italic'],
+  axes: ['opsz'],
   variable: '--font-display',
   display: 'swap',
 })

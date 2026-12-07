@@ -23,7 +23,7 @@ const translations = {
     hero_subtitle: 'It ranks your tasks with WSJF, drops them into your calendar, and replans when the day slips. Meals and workouts are blocks in the same plan.',
     hero_cta_primary: 'Start for Free',
     hero_cta_secondary: 'See Features',
-    hero_note: 'No credit card required · Free plan forever',
+    hero_note: 'No credit card required. The free plan never expires.',
 
     // Stats
     stat_tasks: 'Start without a card',
@@ -87,7 +87,7 @@ const translations = {
     feat_list_support: 'Priority support',
 
     // FAQ
-    faq_title: 'Frequently Asked Questions',
+    faq_title: 'Common questions',
     faq_1_q: 'Is my data secure?',
     faq_1_a: 'All data is stored encrypted in Supabase (PostgreSQL). Each user can only access their own data via Row Level Security.',
     faq_2_q: 'What AI model powers LifeOS?',
@@ -822,7 +822,7 @@ const translations = {
     hero_subtitle: 'Görevlerini WSJF ile sıralar, takvimine yerleştirir, gün içinde kayınca yeniden planlar. Öğün ve antrenman da aynı planın içinde birer blok.',
     hero_cta_primary: 'Ücretsiz Başla',
     hero_cta_secondary: 'Özellikleri Gör',
-    hero_note: 'Kredi kartı gerekmez · Ücretsiz plan sonsuzdur',
+    hero_note: 'Kredi kartı gerekmez. Ücretsiz plan hep ücretsiz kalır.',
 
     stat_tasks: 'Kart istemeden başla',
     stat_ai: 'Öğününü kendi cümlenle yaz, makroları AI hesaplasın',
@@ -856,7 +856,7 @@ const translations = {
     how_3_title: 'Sağlığınızı takip edin',
     how_3_desc: 'Öğünleri doğal dilde girin. AI makroları hesaplar. Sağlıklı kalmak artık bu kadar kolay.',
 
-    pricing_title: 'Sade Fiyatlandırma',
+    pricing_title: 'Sade fiyatlar',
     pricing_subtitle: "Ücretsiz başlayın. Hazır olduğunuzda AI'a geçin.",
     pricing_free_name: 'Ücretsiz',
     pricing_free_period: 'sonsuza dek',
@@ -881,7 +881,7 @@ const translations = {
     feat_list_ai_parse: 'AI Öğün Ayrıştırıcı',
     feat_list_support: 'Öncelikli destek',
 
-    faq_title: 'Sık Sorulan Sorular',
+    faq_title: 'Sık sorulanlar',
     faq_1_q: 'Verilerim güvende mi?',
     faq_1_a: 'Tüm veriler şifrelenmiş Supabase (PostgreSQL) veritabanında saklanır. Her kullanıcı yalnızca kendi verisine erişebilir.',
     faq_2_q: 'LifeOS hangi AI modelini kullanıyor?',
