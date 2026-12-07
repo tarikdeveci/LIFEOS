@@ -139,7 +139,7 @@ export default function BillingClient() {
       </div>
 
       {!isPro && searchParams.get('source') === 'free_limit' && (
-        <div className="rounded-2xl border border-accent/30 bg-accent/5 p-4">
+        <div className="rounded-2xl border border-accent/30 bg-tint-tasks p-4">
           <p className="text-sm font-semibold text-accent">3 ücretsiz AI planlama hakkını kullandın.</p>
           <p className="mt-0.5 text-xs text-muted">
             Planlayıcı ücretsiz kalmaya devam ediyor. Sınırsız AI planlama ve diğer AI özellikleri Pro ile açılır.
@@ -148,7 +148,7 @@ export default function BillingClient() {
       )}
 
       {isPro && (
-        <div className="rounded-2xl border border-accent/30 bg-accent/5 p-4">
+        <div className="rounded-2xl border border-accent/30 bg-tint-tasks p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold text-accent">
@@ -162,7 +162,7 @@ export default function BillingClient() {
                 </p>
               )}
             </div>
-            <span className="rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
+            <span className="rounded-full bg-tint-tasks px-3 py-1 text-xs font-semibold text-accent">
               Pro
             </span>
           </div>
@@ -180,12 +180,12 @@ export default function BillingClient() {
               key={plan.key}
               className={`relative flex flex-col rounded-2xl border p-6 ${
                 highlight
-                  ? 'border-accent bg-gradient-to-b from-accent/5 to-white shadow-md'
-                  : 'border-gray-200 bg-white'
+                  ? 'border-accent bg-surface shadow-md'
+                  : 'border-border bg-surface'
               }`}
             >
               {plan.badge && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-0.5 text-xs font-bold text-white">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-0.5 text-xs font-bold text-on-fill">
                   {plan.badge}
                 </span>
               )}
@@ -201,7 +201,7 @@ export default function BillingClient() {
               <ul className="mb-6 flex-1 space-y-2">
                 {plan.features.map((f) => (
                   <li key={f} className="flex items-start gap-2 text-sm text-primary">
-                    <span className="mt-0.5 shrink-0 text-green-500">✓</span>
+                    <span className="mt-0.5 shrink-0 text-success">✓</span>
                     {f}
                   </li>
                 ))}
@@ -214,7 +214,7 @@ export default function BillingClient() {
               </ul>
 
               {isCurrentFree || isCurrent ? (
-                <div className="rounded-xl border border-gray-200 py-2 text-center text-sm font-medium text-muted">
+                <div className="rounded-xl border border-border py-2 text-center text-sm font-medium text-muted">
                   Mevcut Plan
                 </div>
               ) : plan.planKey ? (
@@ -223,8 +223,8 @@ export default function BillingClient() {
                   disabled={upgrading !== null}
                   className={`rounded-xl py-2.5 text-sm font-semibold transition-colors disabled:opacity-50 ${
                     highlight
-                      ? 'bg-accent text-white hover:bg-accent/90'
-                      : 'border border-accent text-accent hover:bg-accent/5'
+                      ? 'bg-ink text-on-ink hover:bg-ink/90'
+                      : 'border border-accent/30 text-accent hover:bg-tint-tasks'
                   }`}
                 >
                   {upgrading === plan.planKey ? 'Yönlendiriliyor...' : plan.cta}
@@ -235,7 +235,7 @@ export default function BillingClient() {
         })}
       </div>
 
-      <div className="rounded-2xl border border-gray-100 bg-white p-6">
+      <div className="rounded-2xl border border-border bg-surface p-6">
         <h2 className="mb-4 text-base font-semibold text-primary">Sık Sorulan Sorular</h2>
         <div className="space-y-4">
           {[

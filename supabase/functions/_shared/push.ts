@@ -14,6 +14,8 @@
 
 const EXPO_ENDPOINT = 'https://exp.host/--/api/v2/push/send'
 const CHUNK_SIZE = 100
+// Geçici Expo hatasında denemeler arası bekleme; her istek en fazla üç kez gider.
+const RETRY_DELAYS_MS = [1000, 3000]
 
 export interface PushMessage {
   to: string
@@ -44,6 +46,29 @@ function chunkArray<T>(arr: T[], size: number): T[][] {
   return Array.from({ length: Math.ceil(arr.length / size) }, (_, i) =>
     arr.slice(i * size, i * size + size),
   )
+}
+
+/**
+ * 429 ve 5xx geçicidir, kısa aralıkla yeniden denenir: daily-digest o saatin
+ * bildirimini başka koşuda göndermez. Expo hata dönmeden mesajı almışsa bildirim
+ * nadiren iki kez düşebilir; hiç düşmemesine tercih edilir.
+ */
+async function postChunk(chunk: PushMessage[]): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(EXPO_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(chunk),
+    })
+
+    const delay = RETRY_DELAYS_MS[attempt]
+    const transient = response.status === 429 || response.status >= 500
+    if (!transient || delay === undefined) return response
+
+    console.warn(`Expo push ${response.status}, ${delay} ms sonra yeniden denenecek`)
+    await response.body?.cancel()
+    await new Promise((resolve) => setTimeout(resolve, delay))
+  }
 }
 
 export interface PushResult {
@@ -78,11 +103,7 @@ export async function sendExpoPush(
 
   for (const chunk of chunkArray(messages, CHUNK_SIZE)) {
     try {
-      const response = await fetch(EXPO_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(chunk),
-      })
+      const response = await postChunk(chunk)
 
       if (!response.ok) {
         console.error(`Expo push ${response.status}: ${await response.text()}`)

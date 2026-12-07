@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { View, Text, TouchableOpacity, Alert, ScrollView } from 'react-native'
+import { View, Text, TouchableOpacity, Alert } from 'react-native'
+import { ScrollView } from 'react-native-gesture-handler'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { CreateRoutineInput, Routine } from '@lifeos/shared'
-import { habitDoneDays, habitWeekProgress, isRoutineActiveOn, todayDate, useRoutineStore } from '@lifeos/shared'
+import { blocksLinkedToHabit, habitDoneDays, habitWeekProgress, isRoutineActiveOn, todayDate, useRoutineStore } from '@lifeos/shared'
 import { supabase } from '@/src/lib/supabase'
 import { RoutineSheet } from '@/src/components/planning/RoutineSheet'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH } from '@/src/theme/tokens'
+import { celebrate } from '@/src/components/Celebration'
+import { showError } from '@/src/components/ui/Notice'
 
 interface Props { userId: string }
 
@@ -29,7 +32,7 @@ export function HabitsCard({ userId }: Props) {
     try {
       await setHabitCount(supabase, userId, routineId, today, count)
       if (habits.some((h) => h.id === routineId && h.target_count)) void refreshProgress(supabase)
-    } catch { Alert.alert(t.routines_error) }
+    } catch { showError(t.misc_habit_save_error, { label: t.retry, onPress: () => void write(routineId, count) }) }
   }
 
   const openSheet = (routine: Routine | null) => { setEditing(routine); setSheetOpen(true) }
@@ -39,8 +42,14 @@ export function HabitsCard({ userId }: Props) {
     else await addRoutine(supabase, userId, input)
   }
 
+  // Bağlı blok varsa (083) alışkanlık blok bitince kendiliğinden işaretlenir; ipucu bunu söyler.
+  const linkedHint = (h: Routine) => {
+    const blocks = blocksLinkedToHabit(routines, h.id)
+    return blocks.length > 0 ? t.ux_habit_linked_hint.replace('{title}', blocks.map((b) => b.title).join(', ')) : undefined
+  }
+
   const showActions = (h: Routine, count: number) => {
-    Alert.alert(h.title, undefined, [
+    Alert.alert(h.title, linkedHint(h), [
       ...(count > 0 ? [{ text: t.habits_undo, onPress: () => void write(h.id, count - 1) }] : []),
       { text: t.habits_edit, onPress: () => openSheet(h) },
       { text: t.cancel, style: 'cancel' as const },
@@ -49,28 +58,28 @@ export function HabitsCard({ userId }: Props) {
 
   return (
     <View style={{ marginBottom: spacing[4] }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing[2], marginHorizontal: spacing[1] }}>
-        <Text style={{ flex: 1, fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.textSubtle, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing[2] }}>
+        <Text accessibilityRole="header" style={{ flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted }}>
           {t.habits_short}
         </Text>
         {habits.length > 0 && (
-          <TouchableOpacity onPress={() => openSheet(null)} hitSlop={10} accessibilityLabel={t.habits_add}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-            <Ionicons name="add" size={16} color={palette.accent} />
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.add}</Text>
+          <TouchableOpacity onPress={() => openSheet(null)} hitSlop={{ top: spacing[3], bottom: spacing[3], left: spacing[3], right: spacing[3] }} accessibilityRole="button" accessibilityLabel={t.habits_add}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
+            <Ionicons name="add" size={16} color={colors.domain.plan} />
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.domain.plan }}>{t.add}</Text>
           </TouchableOpacity>
         )}
       </View>
 
       {habits.length === 0 ? (
-        <TouchableOpacity onPress={() => openSheet(null)}
+        <TouchableOpacity onPress={() => openSheet(null)} accessibilityRole="button"
           style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], padding: spacing[3], borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border }}>
-          <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: `${palette.accent}18` }}>
-            <Ionicons name="add" size={18} color={palette.accent} />
+          <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: tintOf(colors, colors.domain.plan) }}>
+            <Ionicons name="add" size={18} color={colors.domain.plan} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.habits_add}</Text>
-            <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 1 }} numberOfLines={1}>{t.habits_empty_hint}</Text>
+            <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }} numberOfLines={2}>{t.habits_empty_hint}</Text>
           </View>
         </TouchableOpacity>
       ) : (
@@ -84,30 +93,44 @@ export function HabitsCard({ userId }: Props) {
             // Günde N kez: dolana kadar her dokunuş +1. Tek işaretlide dokunuş aç/kapa. Sayaç
             // dokunuş anında store'dan okunur: hızlı ikinci dokunuş eski render'ın değerini yazmasın.
             const tap = () => {
-              const current = useRoutineStore.getState().completions
-                .find((c) => c.routine_id === h.id && c.completed_on === today)?.count ?? 0
-              void write(h.id, perDay ? current + 1 : current >= 1 ? 0 : 1)
+              const mine = useRoutineStore.getState().completions.filter((c) => c.routine_id === h.id)
+              const current = mine.find((c) => c.completed_on === today)?.count ?? 0
+              const next = perDay ? current + 1 : current >= 1 ? 0 : 1
+              const goal = perDay ?? 1
+              if (current < goal && next >= goal) {
+                // Haftalık hedef bu dokunuşla ilk kez dolduysa kutlama büyür.
+                const target = h.times_per_week ?? 1
+                const after = [...mine.filter((c) => c.completed_on !== today), { completed_on: today, count: next }]
+                const weekFilled = !habitWeekProgress(habitDoneDays(mine, perDay), target, today).met
+                  && habitWeekProgress(habitDoneDays(after, perDay), target, today).met
+                celebrate('root', weekFilled ? 'medium' : 'small')
+              }
+              void write(h.id, next)
             }
-            const counter = perDay ? `${count}/${perDay}` : `${week.done}/${week.target} ${t.habits_week}`
+            // Hafta dolunca sayaç "Hafta tamam" der; günde N kezlik alışkanlıkta gün içi sayım sürerken sayı kalır.
+            const showWeekDone = week.met && (!perDay || count === 0 || doneToday)
+            const counter = showWeekDone ? t.habits_week_done : perDay ? `${count}/${perDay}` : `${week.done}/${week.target} ${t.habits_week}`
+            const hint = linkedHint(h)
             return (
               <TouchableOpacity key={h.id} onPress={tap} onLongPress={() => showActions(h, count)} delayLongPress={400}
-                accessibilityRole="button" accessibilityState={{ checked: doneToday }}
+                accessibilityRole="button" accessibilityState={{ checked: doneToday }} accessibilityHint={hint}
                 style={{
-                  flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingVertical: spacing[2], paddingLeft: spacing[2], paddingRight: spacing[3],
+                  minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingVertical: spacing[2], paddingLeft: spacing[2], paddingRight: spacing[3],
                   borderRadius: radius.full, borderWidth: 1,
-                  backgroundColor: doneToday ? `${palette.success}1A` : colors.glassSolid,
-                  borderColor: doneToday ? `${palette.success}55` : colors.border,
+                  backgroundColor: doneToday ? tintOf(colors, colors.success) : colors.glassSolid,
+                  borderColor: doneToday ? colors.success : colors.border,
                 }}>
                 {perDay && !doneToday ? (
-                  <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: count > 0 ? `${palette.accent}22` : 'transparent', borderWidth: 1.5, borderColor: count > 0 ? palette.accent : colors.textSubtle }}>
-                    <Ionicons name="add" size={14} color={count > 0 ? palette.accent : colors.textSubtle} />
+                  <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: count > 0 ? tintOf(colors, colors.domain.plan) : 'transparent', borderWidth: 1.5, borderColor: count > 0 ? colors.domain.plan : colors.textSubtle }}>
+                    <Ionicons name="add" size={14} color={count > 0 ? colors.domain.plan : colors.textSubtle} />
                   </View>
                 ) : (
-                  <Ionicons name={doneToday ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={doneToday ? palette.success : colors.textSubtle} />
+                  <Ionicons name={doneToday ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={doneToday ? colors.success : colors.textSubtle} />
                 )}
                 <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textPrimary, maxWidth: 160 }} numberOfLines={1}>{h.title}</Text>
+                {hint !== undefined && <Ionicons name="link" size={14} color={colors.textSubtle} accessibilityElementsHidden importantForAccessibility="no" />}
                 {!h.is_untracked && (
-                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: doneToday || week.met ? palette.success : colors.textSubtle, fontVariant: ['tabular-nums'] }}>
+                  <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: doneToday || week.met ? colors.success : colors.textMuted, fontVariant: ['tabular-nums'] }}>
                     {counter}
                   </Text>
                 )}

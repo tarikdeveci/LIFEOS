@@ -4,11 +4,14 @@ import type {
   CreateRoutineInput,
   Routine,
   RoutineCompletion,
+  RoutineDayOverride,
   UpdateRoutineInput,
 } from '../types/routine'
 import {
   getRoutines,
   createRoutine,
+  insertRoutine,
+  generateRoutineInstancesFor,
   updateRoutineSeries,
   deleteRoutine,
   getRoutineCompletions,
@@ -37,12 +40,25 @@ interface RoutineState {
 
   // Actions
   fetchRoutines: (supabase: Supabase, userId: string, today?: string) => Promise<void>
-  addRoutine: (supabase: Supabase, userId: string, input: CreateRoutineInput) => Promise<Routine>
+  /**
+   * `onGenerated` verilirse yalnız şablon yazımı beklenir (1 istek); örnek üretimi arka planda
+   * koşar ve bitince `onGenerated` çağrılır. Verilmezse örnekler üretilmeden dönmez.
+   * `overrides`: güne göre farklı saat ve süreler (082).
+   */
+  addRoutine: (
+    supabase: Supabase,
+    userId: string,
+    input: CreateRoutineInput,
+    onGenerated?: () => void,
+    overrides?: RoutineDayOverride[],
+  ) => Promise<Routine>
+  /** `overrides` verilirse listeyi tümüyle değiştirir ([] = kaldır); verilmezse dokunmaz. */
   updateSeries: (
     supabase: Supabase,
     routineId: string,
     input: UpdateRoutineInput,
     fromDate?: string,
+    overrides?: RoutineDayOverride[],
   ) => Promise<void>
   removeRoutine: (supabase: Supabase, routineId: string) => Promise<void>
   /** Program sayaçlarını yeniden okur; RPC hata verirse mevcut değer kalır. */
@@ -90,8 +106,11 @@ export const useRoutineStore = create<RoutineState>((set, get) => ({
 
   // Örnekleri sunucu ürettiği için burada optimistic ekleme yok: satır id'si ve
   // üretilen bloklar ancak insert dönünce belli.
-  addRoutine: async (supabase, userId, input) => {
-    const routine = await createRoutine(supabase, userId, input)
+  addRoutine: async (supabase, userId, input, onGenerated, overrides) => {
+    const routine = onGenerated
+      ? await insertRoutine(supabase, userId, input)
+      : await createRoutine(supabase, userId, input, overrides)
+    if (onGenerated) void generateRoutineInstancesFor(supabase, routine.id, overrides).then(onGenerated)
     set((state) => ({
       routines: state.routines.some((r) => r.id === routine.id)
         ? state.routines
@@ -100,13 +119,13 @@ export const useRoutineStore = create<RoutineState>((set, get) => ({
     return routine
   },
 
-  updateSeries: async (supabase, routineId, input, fromDate) => {
+  updateSeries: async (supabase, routineId, input, fromDate, overrides) => {
     const previous = get().routines.find((r) => r.id === routineId)
     set((state) => ({
       routines: state.routines.map((r) => (r.id === routineId ? { ...r, ...input } as Routine : r)),
     }))
     try {
-      const updated = await updateRoutineSeries(supabase, routineId, input, fromDate)
+      const updated = await updateRoutineSeries(supabase, routineId, input, fromDate, overrides)
       set((state) => ({
         routines: state.routines.map((r) => (r.id === routineId ? updated : r)).sort(byStartTime),
       }))
@@ -148,7 +167,7 @@ export const useRoutineStore = create<RoutineState>((set, get) => ({
     const before = get().completions.find(isKey)
     const replace = (entry: RoutineCompletion | undefined) =>
       set((state) => ({ completions: [...state.completions.filter((c) => !isKey(c)), ...(entry ? [entry] : [])] }))
-    replace(count > 0 ? { routine_id: routineId, user_id: userId, completed_on: day, count, created_at: new Date().toISOString() } : undefined)
+    replace(count > 0 ? { routine_id: routineId, user_id: userId, completed_on: day, count, source_block_ids: before?.source_block_ids ?? [], created_at: new Date().toISOString() } : undefined)
 
     // Aynı sayaca yazmalar sırayla gider: art arda 1 ve 2 gönderilince sunucunun önce 2'yi
     // sonra 1'i işlemesi ekranda 2, veritabanında 1 bırakıyordu.

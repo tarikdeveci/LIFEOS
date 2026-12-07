@@ -3,8 +3,9 @@ import { View, Text, Pressable, type GestureResponderEvent, type LayoutChangeEve
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg'
 import { daysBetween, formatWeightKg, relativeDateLabel, shiftIsoDate, shortDateLabel, todayDate } from '@lifeos/shared'
 import type { WeightPoint } from '@lifeos/shared/supabase'
+import { useLang } from '../../contexts/LangContext'
 import { useTheme } from '../../contexts/ThemeContext'
-import { palette, fontSize, spacing } from '../../theme/tokens'
+import { fontSize, spacing } from '../../theme/tokens'
 
 interface Props {
   /** Tartılar, tarihe göre artan. */
@@ -31,6 +32,7 @@ const MIN_SPAN_KG = 2
  */
 export function WeightChart({ points, trend, days, endDate }: Props) {
   const { colors } = useTheme()
+  const { t, lang } = useLang()
   const [width, setWidth] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
 
@@ -99,14 +101,14 @@ export function WeightChart({ points, trend, days, endDate }: Props) {
 
   return (
     <View>
-      <Text style={{ fontSize: fontSize.xs, color: shown ? colors.textPrimary : colors.textSubtle, marginBottom: spacing[1] }}>
-        {shown ? `${relativeDateLabel(shown.date)}: ${formatWeightKg(shown.weightKg)} kg` : 'Ayrıntı için bir noktaya dokun'}
+      <Text style={{ fontSize: fontSize.xs, color: shown ? colors.textPrimary : colors.textMuted, marginBottom: spacing[1] }}>
+        {shown ? `${relativeDateLabel(shown.date, lang)}: ${formatWeightKg(shown.weightKg)} kg` : t.nut_weight_tap_hint}
       </Text>
 
       <View onLayout={handleLayout} style={{ height: HEIGHT, justifyContent: 'center' }}>
         {raw.length === 0 && (
           <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center' }}>
-            Son {days} günde tartı yok.
+            {t.nut_weight_no_data.replace('{n}', String(days))}
           </Text>
         )}
         {chart && (
@@ -114,8 +116,8 @@ export function WeightChart({ points, trend, days, endDate }: Props) {
             <Svg width={width} height={HEIGHT}>
               <Defs>
                 <LinearGradient id="weightArea" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={palette.accent} stopOpacity={0.22} />
-                  <Stop offset="1" stopColor={palette.accent} stopOpacity={0} />
+                  <Stop offset="0" stopColor={colors.domain.nutrition} stopOpacity={0.22} />
+                  <Stop offset="1" stopColor={colors.domain.nutrition} stopOpacity={0} />
                 </LinearGradient>
               </Defs>
 
@@ -130,7 +132,7 @@ export function WeightChart({ points, trend, days, endDate }: Props) {
 
               {chart.areaPath && <Path d={chart.areaPath} fill="url(#weightArea)" />}
               {chart.trendPath && (
-                <Path d={chart.trendPath} stroke={palette.accent} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+                <Path d={chart.trendPath} stroke={colors.domain.nutrition} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
               )}
 
               {shown && (
@@ -153,7 +155,7 @@ export function WeightChart({ points, trend, days, endDate }: Props) {
                     cx={chart.x(p.date)}
                     cy={chart.y(p.weightKg)}
                     r={isShown ? 6 : isLast ? 5 : 3.5}
-                    fill={isShown || isLast ? palette.accent : colors.textSubtle}
+                    fill={isShown || isLast ? colors.domain.nutrition : colors.textSubtle}
                     stroke={surface}
                     strokeWidth={isShown || isLast ? 2 : 1}
                   />
@@ -166,19 +168,19 @@ export function WeightChart({ points, trend, days, endDate }: Props) {
 
       {chart && (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing[1], paddingRight: AXIS_WIDTH }}>
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{shortDateLabel(chart.origin)}</Text>
+          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{shortDateLabel(chart.origin, lang)}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
               <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.textSubtle }} />
-              <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>Tartı</Text>
+              <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.nut_weight_weigh_in}</Text>
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: palette.accent }} />
-              <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>Trend</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
+              <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: colors.domain.nutrition }} />
+              <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.nut_weight_trend}</Text>
             </View>
           </View>
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>
-            {endDate === todayDate() ? 'Bugün' : shortDateLabel(endDate)}
+          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>
+            {endDate === todayDate() ? t.nut_weight_today : shortDateLabel(endDate, lang)}
           </Text>
         </View>
       )}

@@ -177,7 +177,7 @@ export function TaskDetailDrawer({
           ) : (
             <h2
               onClick={() => setEditingTitle(true)}
-              className="cursor-pointer rounded-lg px-1 py-0.5 text-xl font-bold text-primary transition-colors hover:bg-gray-50"
+              className="cursor-pointer rounded-lg px-1 py-0.5 text-xl font-bold text-primary transition-colors hover:bg-tint-neutral"
             >
               {task.title}
             </h2>
@@ -212,13 +212,13 @@ export function TaskDetailDrawer({
             <button
               onClick={() => void handleAiPriority()}
               disabled={aiLoading}
-              className="flex items-center gap-1.5 rounded-lg bg-purple-50 px-2.5 py-1 text-[11px] font-medium text-purple-700 hover:bg-purple-100 disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-lg bg-tint-tasks px-2.5 py-1 text-xs font-medium text-accent hover:bg-tint-tasks disabled:opacity-40"
             >
               {aiLoading ? t.tdetail_ai_loading : t.tdetail_ai_suggest}
             </button>
           </div>
           {aiReasoning && (
-            <div className="mb-3 rounded-lg bg-purple-50 px-3 py-2 text-xs text-purple-800">
+            <div className="mb-3 rounded-lg bg-tint-tasks px-3 py-2 text-xs text-accent">
               {aiReasoning}
             </div>
           )}
@@ -276,7 +276,7 @@ export function TaskDetailDrawer({
             {task.tags.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs text-primary"
+                className="inline-flex items-center gap-1 rounded-full bg-tint-neutral px-2.5 py-1 text-xs text-primary"
               >
                 #{tag}
                 <button
@@ -298,7 +298,7 @@ export function TaskDetailDrawer({
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 placeholder={t.tdetail_tag_add}
-                className="w-24 rounded-full bg-gray-50 px-2.5 py-1 text-xs outline-none focus:bg-gray-100"
+                className="w-24 rounded-full bg-tint-neutral px-2.5 py-1 text-xs outline-none focus:bg-tint-neutral"
               />
             </form>
           </div>
@@ -310,7 +310,7 @@ export function TaskDetailDrawer({
             <h3 className="mb-2 text-sm font-semibold text-primary">{t.tdetail_checklist}</h3>
             <div className="space-y-1">
               {(task.task_details.checklist ?? []).map((item) => (
-                <div key={item.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-gray-50">
+                <div key={item.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-tint-neutral">
                   <input
                     type="checkbox"
                     checked={item.checked}
@@ -321,7 +321,7 @@ export function TaskDetailDrawer({
                       )
                       void onUpdateChecklist(task.id, updated)
                     }}
-                    className="rounded border-gray-300"
+                    className="rounded border-border"
                   />
                   <span className={`flex-1 text-sm ${item.checked ? 'text-muted line-through' : 'text-primary'}`}>
                     {item.text}
@@ -361,14 +361,14 @@ export function TaskDetailDrawer({
                 value={checklistText}
                 onChange={(e) => setChecklistText(e.target.value)}
                 placeholder={t.tdetail_item_add}
-                className="w-full rounded-lg bg-gray-50 px-3 py-2 text-sm outline-none focus:bg-gray-100"
+                className="w-full rounded-lg bg-tint-neutral px-3 py-2 text-sm outline-none focus:bg-tint-neutral"
               />
             </form>
           </div>
         )}
 
         {/* Meta bilgi */}
-        <div className="border-t border-gray-100 pt-4 text-xs text-muted">
+        <div className="border-t border-border pt-4 text-xs text-muted">
           <p>{t.tdetail_created.replace('{date}', new Date(task.created_at).toLocaleDateString(locale))}</p>
           <p>{t.tdetail_updated.replace('{date}', new Date(task.updated_at).toLocaleDateString(locale))}</p>
           {task.completed_at && (
@@ -377,7 +377,7 @@ export function TaskDetailDrawer({
         </div>
 
         {/* Sil */}
-        <div className="border-t border-gray-100 pt-4">
+        <div className="border-t border-border pt-4">
           <Button variant="danger" size="sm" onClick={() => void handleDelete()}>
             {t.tdetail_delete}
           </Button>

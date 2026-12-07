@@ -21,11 +21,14 @@ import {
   middayCopy,
   morningCopy,
   weightCopy,
+  withAiTip,
   withWeightLine,
 } from './copy.ts'
+import { AI_TIP_KIND, aiTipAudience, loadAiTipFacts, type AiTipAudience, type AiTipDb } from './aiTip.ts'
 import { buildEveningReport } from './evening.ts'
 import { loadMorningBrief } from './morning.ts'
 import { morningBriefCopy } from './reportCopy.ts'
+import { isSecondDay, loadFirstDayFacts, secondDayCopy } from './secondDay.ts'
 
 const supabase = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -33,7 +36,7 @@ const supabase = createClient(
 )
 
 type Slot = 'morning' | 'midday' | 'evening'
-type Kind = Slot | 'weight'
+type Kind = Slot | 'weight' | typeof AI_TIP_KIND
 
 // Kullanıcının kendi saat diliminde şu anki tarih/saat.
 // Sunucu UTC'de çalıştığı için new Date().getHours() ve toISOString() kullanılamaz:
@@ -120,12 +123,30 @@ async function dayMeals(uid: string, date: string): Promise<Array<{ total_calori
   return (data ?? []) as Array<{ total_calories: number | null; total_protein: number | null }>
 }
 
-async function buildMorning(uid: string, date: string, time: string, ctx: DayContext): Promise<Copy> {
+/** Kullanıcı o günü asgari gün yaptı mı (081). Okunamazsa normal gün sayılır. */
+async function isMinimumDay(uid: string, date: string): Promise<boolean> {
+  const { data } = await supabase
+    .from('daily_plans')
+    .select('minimum_mode')
+    .eq('user_id', uid)
+    .eq('date', date)
+    .maybeSingle()
+  return data?.minimum_mode === true
+}
+
+async function buildMorning(uid: string, date: string, time: string, ctx: DayContext, secondDay: boolean): Promise<Copy> {
+  // Asgari günde öncelik listesi ve blok sayısı yerine tek, hafif bir cümle.
+  if (await isMinimumDay(uid, date)) {
+    return morningCopy({ blockCount: 0, firstBlock: null, topTask: null, streak: null, minimum: true }, ctx)
+  }
   // Önce günlük özet: 3 öncelik + bakım + manevi/sosyal. Seri cümlesi bilerek yok:
   // sabah yalnızca bunlar söylenir. Öncelik yoksa aşağıdaki mevcut metne düşülür.
   const brief = await loadMorningBrief(supabase, uid, date)
   const briefCopy = brief ? morningBriefCopy(brief, ctx) : null
   if (briefCopy) return briefCopy
+  // Hesabın ikinci sabahı: dünkü kayıtlar ve tek bir sonraki adım. Bugüne blok varsa ilk blok söylenir.
+  const firstDay = secondDay ? await loadFirstDayFacts(supabase, uid, date, time) : null
+  if (firstDay && firstDay.blocksToday === 0) return secondDayCopy(firstDay, ctx)
 
   const { count } = await supabase
     .from('time_blocks')
@@ -195,13 +216,14 @@ async function buildEvening(uid: string, date: string, ctx: DayContext): Promise
   // Hiç öğün yoksa akşam özeti göndermenin anlamı yok
   if (meals.length === 0) return null
 
-  const [target, tomorrow] = await Promise.all([
+  const [target, tomorrow, minimum] = await Promise.all([
     activeTarget(uid),
     supabase
       .from('time_blocks')
       .select('*', { count: 'exact', head: true })
       .eq('user_id', uid)
       .eq('date', shiftDate(date, 1)),
+    isMinimumDay(uid, date),
   ])
 
   return eveningCopy(
@@ -212,6 +234,7 @@ async function buildEvening(uid: string, date: string, ctx: DayContext): Promise
       targetKcal: target?.calories ?? null,
       targetProtein: target?.protein_g ?? null,
       tomorrowBlocks: tomorrow.count ?? 0,
+      minimum,
     },
     ctx,
   )
@@ -308,7 +331,7 @@ Deno.serve(async () => {
   }
 
   const pushMessages: PushMessage[] = []
-  const bySlot: Record<Kind, number> = { morning: 0, midday: 0, evening: 0, weight: 0 }
+  const bySlot: Record<Kind, number> = { morning: 0, midday: 0, evening: 0, weight: 0, ai_tip: 0 }
   // Kilit push'tan önce yazılıyor; gönderim tutmazsa geri alınabilmesi için
   // kimin hangi türleri kilitlediği ve hangi token'lara yazıldığı saklanır.
   // Bir kullanıcı koşu başına tek bildirim alır, uid anahtar olarak yeterli.
@@ -353,7 +376,7 @@ Deno.serve(async () => {
     if (slot) {
       try {
         if (slot === 'morning') {
-          content = await buildMorning(uid, date, time, ctx)
+          content = await buildMorning(uid, date, time, ctx, isSecondDay(pref.created_at as string | null, tz, date))
         } else if (slot === 'midday') {
           content = await buildMidday(uid, date, time, ctx)
         } else {
@@ -382,11 +405,25 @@ Deno.serve(async () => {
     const mainLocked = slot !== null && content !== null && (await acquireLock(uid, slot, date))
     const weightLocked = weight !== null && (await acquireLock(uid, 'weight', date))
 
+    // AI tanıtım satırı yalnız ana bildirime eklenir (ek push yok), haftada en çok bir.
+    // Okuma ya da kilit hatası satırı atlar, özetin kendisi yine gider.
+    let aiTipLocked = false
+    let aiTipAudienceKind: AiTipAudience | null = null
+    if (mainLocked) {
+      try {
+        aiTipAudienceKind = aiTipAudience(await loadAiTipFacts(supabase as unknown as AiTipDb, uid), date)
+        aiTipLocked = aiTipAudienceKind !== null && (await acquireLock(uid, AI_TIP_KIND, date))
+      } catch (err) {
+        console.error(`ai tanitim satiri atlandi (${uid}):`, err instanceof Error ? err.message : err)
+      }
+    }
+
     let message: Copy
     let data: Record<string, string>
     if (mainLocked && slot && content) {
       // Aynı saatte iki push yerine tek push: tartı satırı özetin sonuna eklenir.
       message = weightLocked && weight ? withWeightLine(content, weight, ctx) : content
+      if (aiTipLocked && aiTipAudienceKind) message = withAiTip(message, aiTipAudienceKind, ctx)
       // Tür aynı kalır (eski istemcide tıklama aynı yere düşer); yeni istemci raporu açar.
       data = slot === 'evening' && reportDate
         ? { type: 'daily_digest_evening', report_date: reportDate }
@@ -411,6 +448,7 @@ Deno.serve(async () => {
     const kinds: Kind[] = []
     if (mainLocked && slot) kinds.push(slot)
     if (weightLocked) kinds.push('weight')
+    if (aiTipLocked) kinds.push(AI_TIP_KIND)
     locked.set(uid, { kinds, date, tokens: uniqueTokens })
     for (const kind of kinds) bySlot[kind]++
   }
@@ -422,7 +460,8 @@ Deno.serve(async () => {
 
   // Teslim edilemeyen digest'in kilidi kalırsa o tür bugün bir daha denenmez ve
   // bildirim büsbütün kaybolur. Bütün token'ları başarısız olan kullanıcının
-  // kilitleri geri alınır; saat başı koşan cron aynı saat içinde tekrar dener.
+  // kilitleri geri alınır. Saatlik cron o saate bir daha dönmez: geri alma ancak
+  // aynı saatte elle koşuda işe yarar, asıl yeniden deneme sendExpoPush içindedir.
   // Silme kullanıcı bazında yapılır: `in()` yalnızca o kullanıcının türlerini
   // kapsar, başka kullanıcıların aynı gün/tür satırlarına dokunmaz.
   const failedTokens = new Set(failed)

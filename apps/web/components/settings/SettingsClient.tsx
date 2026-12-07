@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/Button'
@@ -8,11 +8,25 @@ import { Input } from '@/components/ui/Input'
 import { useToast } from '@/components/ui/Toast'
 import {
   APP_DEFAULTS,
+  BODY_LIMITS,
+  ageFromBirthYear,
+  birthYearFromPreferences,
+  birthYearLimits,
   calculateTDEE,
+  caloriesFromMacros,
+  normalizeFitnessGoal,
+  normalizeGender,
+  parseBodyMetrics,
   suggestMacrosFromTDEE,
+  deviceTimeZone,
+  todayDate,
   type ActivityLevel,
   type FitnessGoal,
+  type Gender,
 } from '@lifeos/shared'
+import {
+  DISPLAY_NAME_MAX, getLatestWeightKg, getUserTimezone, patchProfilePreferences, updateDisplayName, updateUserTimezone, upsertWeightLog,
+} from '@lifeos/shared/supabase'
 import { useLang } from '@/lib/contexts/LangContext'
 import { useTheme } from '@/lib/contexts/ThemeContext'
 import { useSubscription } from '@/lib/hooks/useSubscription'
@@ -22,12 +36,14 @@ import { CalendarFeedSection } from './CalendarFeedSection'
 import { IntegrationsSection } from './IntegrationsSection'
 import { DeleteAccountSection } from './DeleteAccountSection'
 import { NotificationSettings } from './NotificationSettings'
+import { TimezoneSelect } from './TimezoneSelect'
+import { PlanningRulesSection } from './PlanningRulesSection'
 
 interface UserProfile {
   display_name: string
   timezone: string
+  // Tema burada değil: ThemeContext yerelde ve preferences.theme'de tutar (seçildiği an uygulanır).
   preferences: {
-    theme: string
     morning_briefing_time: string
     evening_summary_time: string
     daily_effort_limit: number
@@ -35,13 +51,23 @@ interface UserProfile {
   }
 }
 
+/** Boy, kilo ve doğum yılı metin; cinsiyet ve hedef boş olabilir (null). Bilinmeyen değer boş kalır, sahte varsayılan yazılmaz. */
 interface BodyForm {
-  weight_kg: number
-  height_cm: number
-  age: number
-  gender: 'male' | 'female'
+  weight: string
+  height: string
+  birthYear: string
+  gender: Gender | null
   activity_level: ActivityLevel
-  fitness_goal: FitnessGoal
+  fitness_goal: FitnessGoal | null
+}
+
+/** Yalnız değişen anahtarlar yazılır; karşılaştırma son yüklenen ya da kaydedilen forma göredir. */
+function changedKeys<T extends object>(now: T, saved: T): Partial<T> {
+  const out: Partial<T> = {}
+  for (const key of Object.keys(now) as Array<keyof T>) {
+    if (now[key] !== saved[key]) out[key] = now[key]
+  }
+  return out
 }
 
 interface NutritionTargetForm {
@@ -88,20 +114,20 @@ export default function SettingsClient({ userId }: { userId: string }) {
 
   // Body / fitness state
   const [bodyForm, setBodyForm] = useState<BodyForm>({
-    weight_kg: 75,
-    height_cm: 175,
-    age: 25,
-    gender: 'male',
+    weight: '',
+    height: '',
+    birthYear: '',
+    gender: null,
     activity_level: 'moderately_active',
-    fitness_goal: 'general',
+    fitness_goal: null,
   })
+  const savedRef = useRef<{ prefs: UserProfile['preferences'] | null; body: BodyForm | null; timezone: string | null; name: string }>({ prefs: null, body: null, timezone: null, name: '' })
 
   // Profile state
   const [profile, setProfile] = useState<UserProfile>({
     display_name: '',
-    timezone: APP_DEFAULTS.TIMEZONE,
+    timezone: deviceTimeZone(),
     preferences: {
-      theme: 'light',
       morning_briefing_time: APP_DEFAULTS.MORNING_BRIEFING_TIME,
       evening_summary_time: APP_DEFAULTS.EVENING_SUMMARY_TIME,
       daily_effort_limit: APP_DEFAULTS.DAILY_EFFORT_LIMIT,
@@ -117,6 +143,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
     fat_g: APP_DEFAULTS.DEFAULT_FAT_G,
     fiber_g: APP_DEFAULTS.DEFAULT_FIBER_G,
   })
+  const derivedCalories = caloriesFromMacros(nutritionTarget.protein_g, nutritionTarget.carbs_g, nutritionTarget.fat_g)
 
   // Check 2FA status on mount
   useEffect(() => {
@@ -136,9 +163,13 @@ export default function SettingsClient({ userId }: { userId: string }) {
         const newEmailPending = (user as unknown as Record<string, unknown>)['new_email'] as string | undefined
         if (newEmailPending) setPendingEmail(newEmailPending)
 
-        const [profileRes, targetRes] = await Promise.all([
+        const [profileRes, targetRes, latestKg, timezone] = await Promise.all([
           supabase.from('user_profiles').select('*').eq('id', userId).single(),
           supabase.from('nutrition_targets').select('*').eq('user_id', userId).eq('is_active', true).maybeSingle(),
+          // Güncel kilo son tartıdır; profildeki kopya yalnız hiç tartı yokken kullanılır.
+          getLatestWeightKg(supabase, userId).catch(() => null),
+          // Saat dilimi bildirimlerin okuduğu tek kaynaktan gelir (notification_preferences).
+          getUserTimezone(supabase, userId),
         ])
 
         if (profileRes.error) throw profileRes.error
@@ -146,25 +177,27 @@ export default function SettingsClient({ userId }: { userId: string }) {
         if (profileRes.data) {
           const p = profileRes.data
           const prefs = (p.preferences as Record<string, unknown>) ?? {}
+          const loadedPrefs: UserProfile['preferences'] = {
+            morning_briefing_time: prefs['morning_briefing_time'] as string ?? APP_DEFAULTS.MORNING_BRIEFING_TIME,
+            evening_summary_time: prefs['evening_summary_time'] as string ?? APP_DEFAULTS.EVENING_SUMMARY_TIME,
+            daily_effort_limit: prefs['daily_effort_limit'] as number ?? APP_DEFAULTS.DAILY_EFFORT_LIMIT,
+            week_start: prefs['week_start'] as string ?? APP_DEFAULTS.WEEK_START,
+          }
+          const loadedBody: BodyForm = {
+            weight: String(latestKg ?? prefs['body_weight_kg'] ?? ''),
+            height: String(prefs['height_cm'] ?? ''),
+            birthYear: String(birthYearFromPreferences(prefs) ?? ''),
+            gender: normalizeGender(prefs['gender']),
+            activity_level: (prefs['activity_level'] as ActivityLevel) ?? 'moderately_active',
+            fitness_goal: normalizeFitnessGoal(prefs['fitness_goal']),
+          }
+          savedRef.current = { prefs: loadedPrefs, body: loadedBody, timezone, name: (p.display_name ?? '').trim() }
           setProfile({
             display_name: p.display_name ?? '',
-            timezone: p.timezone ?? APP_DEFAULTS.TIMEZONE,
-            preferences: {
-              theme: prefs['theme'] as string ?? 'light',
-              morning_briefing_time: prefs['morning_briefing_time'] as string ?? APP_DEFAULTS.MORNING_BRIEFING_TIME,
-              evening_summary_time: prefs['evening_summary_time'] as string ?? APP_DEFAULTS.EVENING_SUMMARY_TIME,
-              daily_effort_limit: prefs['daily_effort_limit'] as number ?? APP_DEFAULTS.DAILY_EFFORT_LIMIT,
-              week_start: prefs['week_start'] as string ?? APP_DEFAULTS.WEEK_START,
-            },
+            timezone,
+            preferences: loadedPrefs,
           })
-          setBodyForm({
-            weight_kg: (prefs['body_weight_kg'] as number) ?? 75,
-            height_cm: (prefs['height_cm'] as number) ?? 175,
-            age: (prefs['age'] as number) ?? 25,
-            gender: (prefs['gender'] as 'male' | 'female') ?? 'male',
-            activity_level: (prefs['activity_level'] as ActivityLevel) ?? 'moderately_active',
-            fitness_goal: (prefs['fitness_goal'] as FitnessGoal) ?? 'general',
-          })
+          setBodyForm(loadedBody)
         }
 
         if (targetRes.error) throw targetRes.error
@@ -191,22 +224,34 @@ export default function SettingsClient({ userId }: { userId: string }) {
   const handleSaveProfile = useCallback(async () => {
     setSaving(true)
     try {
-      const { error } = await supabase
-        .from('user_profiles')
-        .update({
-          display_name: profile.display_name,
-          timezone: profile.timezone,
-          preferences: profile.preferences,
-        })
-        .eq('id', userId)
-      if (error) throw error
+      // Ad tek kaynakta (user_profiles) tutulur, auth metadata aynası da güncellenir.
+      if (profile.display_name.trim() !== savedRef.current.name) {
+        if (!profile.display_name.trim()) {
+          showToast(t.settings_name_required, 'error')
+          return
+        }
+        const name = await updateDisplayName(supabase, userId, profile.display_name)
+        savedRef.current.name = name
+        setProfile((prev) => ({ ...prev, display_name: name }))
+      }
+      if (profile.timezone !== savedRef.current.timezone) {
+        await updateUserTimezone(supabase, userId, profile.timezone)
+        savedRef.current.timezone = profile.timezone
+      }
+      // preferences tek JSONB: mobilin yazdığı anahtarlar silinmesin diye yalnız değişenler yamalanır.
+      const saved = savedRef.current.prefs
+      const patch = saved ? changedKeys(profile.preferences, saved) : profile.preferences
+      if (Object.keys(patch).length > 0) {
+        await patchProfilePreferences(supabase, userId, patch)
+        savedRef.current.prefs = profile.preferences
+      }
       showToast('Profil güncellendi', 'success')
     } catch {
       showToast('Profil güncellenemedi', 'error')
     } finally {
       setSaving(false)
     }
-  }, [profile, showToast, userId])
+  }, [profile, showToast, t, userId])
 
   const handleSaveNutrition = useCallback(async () => {
     setSaving(true)
@@ -216,6 +261,8 @@ export default function SettingsClient({ userId }: { userId: string }) {
         .insert({
           user_id: userId,
           ...nutritionTarget,
+          // Kalori makrolardan gelir, tek doğruluk kaynağı makrolardır (#11).
+          calories: caloriesFromMacros(nutritionTarget.protein_g, nutritionTarget.carbs_g, nutritionTarget.fat_g),
           is_active: true,
         })
         .select('id')
@@ -368,44 +415,63 @@ export default function SettingsClient({ userId }: { userId: string }) {
     }
   }, [userId, showToast, router])
 
+  const bodyMetrics = parseBodyMetrics({ height: bodyForm.height, weight: bodyForm.weight, birthYear: bodyForm.birthYear })
+  const bodyError = (field: 'height' | 'weight' | 'birthYear', limits: { min: number; max: number }) =>
+    bodyMetrics.invalid.includes(field)
+      ? t.settings_range_error.replace('{min}', String(limits.min)).replace('{max}', String(limits.max))
+      : undefined
+  const { height_cm, body_weight_kg, birth_year } = bodyMetrics.values
+  const tdee = height_cm !== null && body_weight_kg !== null && birth_year !== null && bodyForm.gender !== null
+    ? calculateTDEE({ weight_kg: body_weight_kg, height_cm, age: ageFromBirthYear(birth_year), gender: bodyForm.gender, activity_level: bodyForm.activity_level })
+    : null
+
   const handleSaveFitness = useCallback(async () => {
+    const { values, invalid } = parseBodyMetrics({ height: bodyForm.height, weight: bodyForm.weight, birthYear: bodyForm.birthYear })
+    if (invalid.length > 0) {
+      showToast('Fitness ayarları güncellenemedi', 'error')
+      return
+    }
     setSaving(true)
     try {
-      const { error } = await supabase
-        .from('user_profiles')
-        .update({
-          preferences: {
-            ...profile.preferences,
-            body_weight_kg: bodyForm.weight_kg,
-            height_cm: bodyForm.height_cm,
-            age: bodyForm.age,
-            gender: bodyForm.gender,
-            activity_level: bodyForm.activity_level,
-            fitness_goal: bodyForm.fitness_goal,
-          },
-        })
-        .eq('id', userId)
-      if (error) throw error
+      // Yalnız kullanıcının değiştirdiği alanlar yazılır; dokunulmayan ve boş alanlar kayda girmez.
+      const saved = savedRef.current.body
+      const changed = saved ? changedKeys(bodyForm, saved) : bodyForm
+      const patch: Record<string, unknown> = {}
+      if ('weight' in changed) {
+        // Kilo son tartıdır: değiştiyse bugüne elle tartı yazılır, boş bırakılan kilo tartı üretmez.
+        const latestKg = await getLatestWeightKg(supabase, userId)
+        if (values.body_weight_kg !== null && values.body_weight_kg !== latestKg) {
+          await upsertWeightLog(supabase, userId, { date: todayDate(), weight_kg: values.body_weight_kg, source: 'manual' })
+        }
+        patch['body_weight_kg'] = values.body_weight_kg ?? latestKg
+        patch['weight_kg'] = null // eski anahtar: kalırsa silinen kilo geri döner
+      }
+      if ('height' in changed) patch['height_cm'] = values.height_cm
+      if ('birthYear' in changed) {
+        patch['birth_year'] = values.birth_year
+        patch['age'] = null // eski sabit yaş; yerini birth_year aldı
+      }
+      if ('gender' in changed && changed.gender !== null) patch['gender'] = changed.gender
+      if ('activity_level' in changed) patch['activity_level'] = changed.activity_level
+      if ('fitness_goal' in changed && changed.fitness_goal !== null) patch['fitness_goal'] = changed.fitness_goal
+      if (Object.keys(patch).length > 0) {
+        await patchProfilePreferences(supabase, userId, patch)
+        savedRef.current.body = bodyForm
+      }
       showToast('Fitness ayarları güncellendi', 'success')
     } catch {
       showToast('Fitness ayarları güncellenemedi', 'error')
     } finally {
       setSaving(false)
     }
-  }, [profile.preferences, bodyForm, showToast, userId])
+  }, [bodyForm, showToast, userId])
 
+  // Hedef seçilmediyse 'general' sayılır (mobil ve TDEE ile aynı varsayım).
   const handleApplyTDEE = useCallback(() => {
-    const tdee = calculateTDEE({
-      weight_kg: bodyForm.weight_kg,
-      height_cm: bodyForm.height_cm,
-      age: bodyForm.age,
-      gender: bodyForm.gender,
-      activity_level: bodyForm.activity_level,
-    })
-    const suggested = suggestMacrosFromTDEE(tdee, bodyForm.fitness_goal)
-    setNutritionTarget(suggested)
+    if (tdee === null) return
+    setNutritionTarget(suggestMacrosFromTDEE(tdee, bodyForm.fitness_goal ?? 'general'))
     setActiveSection('nutrition')
-  }, [bodyForm])
+  }, [tdee, bodyForm.fitness_goal])
 
   if (loading) {
     return (
@@ -429,7 +495,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
       <h1 className="text-2xl font-bold text-primary">{t.settings_title}</h1>
 
       {/* Section tabs */}
-      <div className="flex gap-2 rounded-xl bg-border/50 p-1 dark:bg-border/30">
+      <div className="flex gap-2 rounded-xl bg-border/50 p-1">
         {sections.map((s) => (
           <button
             key={s.key}
@@ -453,6 +519,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
           <Input
             label={t.settings_display_name}
             value={profile.display_name}
+            maxLength={DISPLAY_NAME_MAX}
             onChange={(e) => setProfile({ ...profile, display_name: e.target.value })}
           />
 
@@ -467,7 +534,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                   onClick={() => handleLangChange(l)}
                   className={`px-5 py-2 text-sm font-semibold transition-colors ${
                     lang === l
-                      ? 'bg-accent text-white'
+                      ? 'bg-tint-tasks text-accent'
                       : 'bg-surface text-muted hover:bg-background'
                   }`}
                 >
@@ -493,7 +560,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                   onClick={() => setTheme(value)}
                   className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-all ${
                     theme === value
-                      ? 'border-accent bg-accent/10 text-accent shadow-sm'
+                      ? 'border-accent/30 bg-tint-tasks text-accent shadow-sm'
                       : 'border-border bg-surface text-muted hover:bg-background'
                   }`}
                 >
@@ -504,20 +571,11 @@ export default function SettingsClient({ userId }: { userId: string }) {
             </div>
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-primary">{t.settings_timezone}</label>
-            <select
-              value={profile.timezone}
-              onChange={(e) => setProfile({ ...profile, timezone: e.target.value })}
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-primary outline-none focus:border-accent dark:bg-surface"
-            >
-              <option value="Europe/Istanbul">Europe/Istanbul (UTC+3)</option>
-              <option value="Europe/London">Europe/London (UTC+0/+1)</option>
-              <option value="Europe/Berlin">Europe/Berlin (UTC+1/+2)</option>
-              <option value="America/New_York">America/New_York (UTC-5/-4)</option>
-              <option value="Asia/Tokyo">Asia/Tokyo (UTC+9)</option>
-            </select>
-          </div>
+          <TimezoneSelect
+            label={t.settings_timezone}
+            value={profile.timezone}
+            onChange={(timezone) => setProfile({ ...profile, timezone })}
+          />
 
           <div className="grid grid-cols-2 gap-4">
             <Input
@@ -546,7 +604,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                     preferences: { ...profile.preferences, week_start: e.target.value },
                   })
                 }
-                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-primary outline-none focus:border-accent dark:bg-surface"
+                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-primary outline-none focus:border-accent"
               >
                 <option value="monday">{t.settings_week_mon}</option>
                 <option value="sunday">{t.settings_week_sun}</option>
@@ -554,7 +612,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-accent/20 bg-accent/5 p-4">
+          <div className="rounded-lg border border-accent/20 bg-tint-tasks p-4">
             <h3 className="mb-2 text-sm font-semibold text-accent">{t.settings_calendar}</h3>
             <p className="text-sm text-muted">{t.settings_calendar_note}</p>
           </div>
@@ -566,6 +624,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
           </div>
         </div>
       )}
+      {activeSection === 'profile' && <PlanningRulesSection userId={userId} />}
 
       {/* Beslenme Hedefleri */}
       {activeSection === 'nutrition' && (
@@ -575,13 +634,11 @@ export default function SettingsClient({ userId }: { userId: string }) {
 
           <div className="grid grid-cols-2 gap-4">
             <Input
-              label={t.settings_calories}
+              label={t.settings_calories_derived}
               type="number"
-              value={nutritionTarget.calories}
-              onChange={(e) => setNutritionTarget({ ...nutritionTarget, calories: parseInt(e.target.value) || 0 })}
-              min={500}
-              max={10000}
-              step={50}
+              value={derivedCalories}
+              readOnly
+              aria-readonly="true"
             />
             <Input
               label={t.settings_protein}
@@ -626,18 +683,18 @@ export default function SettingsClient({ userId }: { userId: string }) {
             <p className="mb-2 text-xs font-medium text-muted">{t.nutr_macro_breakdown}</p>
             <div className="flex gap-4 text-xs">
               <span className="text-primary">
-                Protein: <b>{nutritionTarget.protein_g * 4} kcal</b> ({nutritionTarget.calories > 0 ? Math.round((nutritionTarget.protein_g * 4 / nutritionTarget.calories) * 100) : 0}%)
+                Protein: <b>{nutritionTarget.protein_g * 4} kcal</b> ({derivedCalories > 0 ? Math.round((nutritionTarget.protein_g * 4 / derivedCalories) * 100) : 0}%)
               </span>
               <span className="text-primary">
-                Karb: <b>{nutritionTarget.carbs_g * 4} kcal</b> ({nutritionTarget.calories > 0 ? Math.round((nutritionTarget.carbs_g * 4 / nutritionTarget.calories) * 100) : 0}%)
+                Karb: <b>{nutritionTarget.carbs_g * 4} kcal</b> ({derivedCalories > 0 ? Math.round((nutritionTarget.carbs_g * 4 / derivedCalories) * 100) : 0}%)
               </span>
               <span className="text-primary">
-                Yağ: <b>{nutritionTarget.fat_g * 9} kcal</b> ({nutritionTarget.calories > 0 ? Math.round((nutritionTarget.fat_g * 9 / nutritionTarget.calories) * 100) : 0}%)
+                Yağ: <b>{nutritionTarget.fat_g * 9} kcal</b> ({derivedCalories > 0 ? Math.round((nutritionTarget.fat_g * 9 / derivedCalories) * 100) : 0}%)
               </span>
             </div>
           </div>
 
-          <p className="text-[11px] leading-relaxed text-muted">
+          <p className="text-xs leading-relaxed text-muted">
             {lang === 'tr'
               ? 'Kalori ve makro hedefleri Harris-Benedict (BMR) denklemi ve Atwater faktörlerine göre tahmin edilir; yalnızca bilgilendirme amaçlıdır, tıbbi tavsiye değildir. '
               : 'Calorie and macro targets are estimated using the Harris-Benedict (BMR) equation and Atwater factors; for informational purposes only, not medical advice. '}
@@ -675,7 +732,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                   onClick={() => setBodyForm({ ...bodyForm, gender: val })}
                   className={`flex-1 rounded-lg border px-4 py-2 text-sm font-medium transition-all ${
                     bodyForm.gender === val
-                      ? 'border-accent bg-accent/10 text-accent'
+                      ? 'border-accent/30 bg-tint-tasks text-accent'
                       : 'border-border text-muted hover:border-border'
                   }`}
                 >
@@ -689,28 +746,31 @@ export default function SettingsClient({ userId }: { userId: string }) {
             <Input
               label={t.settings_weight}
               type="number"
-              value={bodyForm.weight_kg}
-              onChange={(e) => setBodyForm({ ...bodyForm, weight_kg: parseInt(e.target.value) || 75 })}
-              min={30}
-              max={200}
-              step={1}
+              value={bodyForm.weight}
+              onChange={(e) => setBodyForm({ ...bodyForm, weight: e.target.value })}
+              error={bodyError('weight', BODY_LIMITS.weightKg)}
+              min={BODY_LIMITS.weightKg.min}
+              max={BODY_LIMITS.weightKg.max}
+              step={0.1}
             />
             <Input
               label={t.settings_height}
               type="number"
-              value={bodyForm.height_cm}
-              onChange={(e) => setBodyForm({ ...bodyForm, height_cm: parseInt(e.target.value) || 175 })}
-              min={100}
-              max={250}
+              value={bodyForm.height}
+              onChange={(e) => setBodyForm({ ...bodyForm, height: e.target.value })}
+              error={bodyError('height', BODY_LIMITS.heightCm)}
+              min={BODY_LIMITS.heightCm.min}
+              max={BODY_LIMITS.heightCm.max}
               step={1}
             />
             <Input
-              label={t.settings_age}
+              label={t.settings_birth_year}
               type="number"
-              value={bodyForm.age}
-              onChange={(e) => setBodyForm({ ...bodyForm, age: parseInt(e.target.value) || 25 })}
-              min={10}
-              max={100}
+              value={bodyForm.birthYear}
+              onChange={(e) => setBodyForm({ ...bodyForm, birthYear: e.target.value })}
+              error={bodyError('birthYear', birthYearLimits())}
+              min={birthYearLimits().min}
+              max={birthYearLimits().max}
               step={1}
             />
           </div>
@@ -731,7 +791,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                   onClick={() => setBodyForm({ ...bodyForm, activity_level: val })}
                   className={`flex w-full items-center gap-3 rounded-lg border px-4 py-2.5 text-sm transition-all ${
                     bodyForm.activity_level === val
-                      ? 'border-accent bg-accent/10 text-accent font-medium'
+                      ? 'border-accent/30 bg-tint-tasks text-accent font-medium'
                       : 'border-border text-primary hover:border-border'
                   }`}
                 >
@@ -746,13 +806,13 @@ export default function SettingsClient({ userId }: { userId: string }) {
           <div>
             <label className="mb-2 block text-sm font-medium text-primary">{t.settings_fitness_goal}</label>
             <div className="flex gap-3">
-              {([['general', t.settings_goal_general], ['muscle_gain', t.settings_goal_muscle], ['fat_loss', t.settings_goal_fat]] as const).map(([val, label]) => (
+              {([['fat_loss', t.settings_goal_fat], ['muscle_gain', t.settings_goal_muscle], ['general', t.settings_goal_general], ['endurance', t.settings_goal_endurance]] as const).map(([val, label]) => (
                 <button
                   key={val}
                   onClick={() => setBodyForm({ ...bodyForm, fitness_goal: val })}
                   className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
                     bodyForm.fitness_goal === val
-                      ? 'border-accent bg-accent/10 text-accent'
+                      ? 'border-accent/30 bg-tint-tasks text-accent'
                       : 'border-border text-muted hover:border-border'
                   }`}
                 >
@@ -763,11 +823,12 @@ export default function SettingsClient({ userId }: { userId: string }) {
           </div>
 
           {/* TDEE Hesaplama */}
-          {(() => {
-            const tdee = calculateTDEE({ weight_kg: bodyForm.weight_kg, height_cm: bodyForm.height_cm, age: bodyForm.age, gender: bodyForm.gender, activity_level: bodyForm.activity_level })
-            const suggested = suggestMacrosFromTDEE(tdee, bodyForm.fitness_goal)
+          {tdee === null ? (
+            <p className="rounded-xl border border-border p-4 text-sm text-muted">{t.settings_tdee_needs_body}</p>
+          ) : (() => {
+            const suggested = suggestMacrosFromTDEE(tdee, bodyForm.fitness_goal ?? 'general')
             return (
-              <div className="rounded-xl bg-accent/5 border border-accent/20 p-4">
+              <div className="rounded-xl bg-tint-tasks border border-accent/20 p-4">
                 <p className="text-sm font-semibold text-accent">{t.settings_tdee}</p>
                 <p className="mt-1 text-2xl font-bold text-accent">{tdee} kcal</p>
                 <p className="mt-0.5 text-xs text-muted">Harris-Benedict — {suggested.calories} kcal</p>
@@ -778,11 +839,11 @@ export default function SettingsClient({ userId }: { userId: string }) {
                 </div>
                 <button
                   onClick={handleApplyTDEE}
-                  className="mt-3 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent/90"
+                  className="mt-3 rounded-lg min-h-11 bg-ink px-4 py-2 text-sm font-semibold text-on-ink hover:bg-ink/90"
                 >
                   {t.settings_apply_nutrition}
                 </button>
-                <p className="mt-3 text-[11px] leading-relaxed text-muted">
+                <p className="mt-3 text-xs leading-relaxed text-muted">
                   {lang === 'tr'
                     ? 'Kalori ve makro değerleri Harris-Benedict (BMR) denklemi ve Atwater faktörlerine göre tahmin edilir; yalnızca bilgilendirme amaçlıdır, tıbbi tavsiye değildir. '
                     : 'Calorie and macro values are estimated using the Harris-Benedict (BMR) equation and Atwater factors; for informational purposes only, not medical advice. '}
@@ -824,19 +885,19 @@ export default function SettingsClient({ userId }: { userId: string }) {
 
             {/* Adım 1 — Mevcut e-posta */}
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">Mevcut E-posta</p>
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Mevcut E-posta</p>
               <div className="flex items-center gap-2.5 rounded-xl border border-border bg-border/20 px-3.5 py-2.5">
                 <svg className="h-4 w-4 shrink-0 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
                 <span className="flex-1 text-sm text-primary">{currentEmail || '—'}</span>
-                <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-semibold text-success">✓ Doğrulandı</span>
+                <span className="rounded-full bg-tint-nutrition px-2 py-0.5 text-xs font-semibold text-success">✓ Doğrulandı</span>
               </div>
             </div>
 
             {/* Onay bekliyor banner */}
             {pendingEmail && (
-              <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/5 px-4 py-3">
+              <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-tint-warning px-4 py-3">
                 <span className="mt-0.5 text-base">⏳</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-warning">Onay Bekleniyor</p>
@@ -850,7 +911,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
 
             {/* Adım 2 — Yeni e-posta */}
             <div>
-              <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">Yeni E-posta</p>
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Yeni E-posta</p>
               <input
                 type="email"
                 value={newEmail}
@@ -861,7 +922,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
             </div>
 
             <p className="text-xs text-muted">{t.settings_sec_email_hint}</p>
-            {secError && <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-danger">{secError}</p>}
+            {secError && <p className="rounded-xl bg-tint-danger px-4 py-2.5 text-sm text-danger">{secError}</p>}
             <Button size="sm" onClick={() => void handleEmailChange()} loading={secSaving} disabled={!newEmail.trim()}>
               {t.settings_sec_email_btn}
             </Button>
@@ -890,7 +951,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                 placeholder="••••••••"
               />
             </div>
-            {secError && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-danger">{secError}</p>}
+            {secError && <p className="rounded-lg bg-tint-danger px-4 py-2 text-sm text-danger">{secError}</p>}
             <Button size="sm" onClick={() => void handlePasswordChange()} loading={secSaving} disabled={!newPassword}>
               {t.settings_sec_pw_btn}
             </Button>
@@ -903,7 +964,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                 <h2 className="text-lg font-semibold text-primary">{t.settings_sec_2fa_title}</h2>
                 <p className="mt-0.5 text-xs text-muted">{t.settings_sec_2fa_desc}</p>
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${twoFaEnabled ? 'bg-success/10 text-success' : 'bg-border/40 text-muted'}`}>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${twoFaEnabled ? 'bg-tint-nutrition text-success' : 'bg-border/40 text-muted'}`}>
                 {twoFaEnabled ? t.settings_sec_2fa_enabled : t.settings_sec_2fa_disabled}
               </span>
             </div>
@@ -912,12 +973,12 @@ export default function SettingsClient({ userId }: { userId: string }) {
               /* QR code enrollment flow */
               <div className="space-y-4">
                 <p className="text-xs text-muted">{t.settings_sec_2fa_scan}</p>
-                <div className="flex justify-center rounded-xl border border-border bg-white p-4">
+                <div className="flex justify-center rounded-xl border border-border bg-surface p-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={enrollData.qrCode} alt="2FA QR Code" className="h-40 w-40" />
                 </div>
                 <div className="rounded-lg bg-border/20 px-3 py-2">
-                  <p className="text-[10px] text-muted">{t.settings_sec_2fa_backup}</p>
+                  <p className="text-xs text-muted">{t.settings_sec_2fa_backup}</p>
                   <p className="mt-0.5 font-mono text-xs text-primary break-all">{enrollData.secret}</p>
                 </div>
                 <div>
@@ -933,7 +994,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                     placeholder="123456"
                   />
                 </div>
-                {secError && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-danger">{secError}</p>}
+                {secError && <p className="rounded-lg bg-tint-danger px-4 py-2 text-sm text-danger">{secError}</p>}
                 <div className="flex gap-2">
                   <Button size="sm" onClick={() => void handleVerify2FA()} loading={twoFaLoading} disabled={totpCode.length !== 6}>
                     {t.settings_sec_2fa_verify}
@@ -982,7 +1043,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
             </div>
             <Link
               href="/billing"
-              className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent/90"
+              className="rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink hover:bg-ink/90"
             >
               {t.settings_sub_upgrade}
             </Link>
@@ -990,7 +1051,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
         ) : subscription?.cancel_at_period_end ? (
           /* İptal edilmiş, dönem sonuna kadar aktif */
           <div className="space-y-3">
-            <div className="rounded-xl border border-warning/30 bg-warning/5 px-4 py-3">
+            <div className="rounded-xl border border-warning/30 bg-tint-warning px-4 py-3">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-sm font-medium text-warning">
@@ -1005,7 +1066,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                     </p>
                   )}
                 </div>
-                <span className="shrink-0 rounded-full bg-warning/20 px-2 py-0.5 text-[10px] font-semibold text-warning">
+                <span className="shrink-0 rounded-full bg-tint-warning px-2 py-0.5 text-xs font-semibold text-warning">
                   İptal Edildi
                 </span>
               </div>
@@ -1022,7 +1083,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
         ) : (
           /* Aktif Pro */
           <div className="space-y-3">
-            <div className="rounded-xl border border-accent/30 bg-accent/5 px-4 py-3">
+            <div className="rounded-xl border border-accent/30 bg-tint-tasks px-4 py-3">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-sm font-medium text-accent">
@@ -1037,7 +1098,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                     </p>
                   )}
                 </div>
-                <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-semibold text-accent">
+                <span className="shrink-0 rounded-full bg-tint-tasks px-2 py-0.5 text-xs font-semibold text-accent">
                   Pro ✨
                 </span>
               </div>
@@ -1051,7 +1112,7 @@ export default function SettingsClient({ userId }: { userId: string }) {
                 {t.settings_sub_cancel}
               </button>
             ) : (
-              <div className="rounded-xl border border-danger/20 bg-danger/5 p-4 space-y-3">
+              <div className="rounded-xl border border-danger/20 bg-tint-danger p-4 space-y-3">
                 <p className="text-sm font-medium text-primary">Aboneliği iptal etmek istediğinize emin misiniz?</p>
                 <p className="text-xs text-muted">{t.settings_sub_cancel_hint}</p>
                 <div className="flex gap-2">

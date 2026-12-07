@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback } from 'react'
 import { View, Text, ScrollView, RefreshControl, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { useFocusEffect } from 'expo-router'
 import { supabase } from '@/src/lib/supabase'
-import { isExerciseAvailable, todayDate, fromDateString, useWorkoutStore } from '@lifeos/shared'
+import { findProgramProgress, isExerciseAvailable, todayDate, fromDateString, useWorkoutStore } from '@lifeos/shared'
 import type { Exercise } from '@lifeos/shared'
 import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
 import { EquipmentSheet } from '@/src/components/workout/EquipmentSheet'
@@ -10,16 +11,21 @@ import { AdaptProgramView } from '@/src/components/workout/AdaptProgramView'
 import { MuscleInsightsCard } from '@/src/components/workout/MuscleInsightsCard'
 import { AddSetSheet } from '@/src/components/workout/AddSetSheet'
 import { TodayTab } from '@/src/components/workout/TodayTab'
+import { FinishWorkoutView } from '@/src/components/workout/FinishWorkoutView'
 import { LibraryTab } from '@/src/components/workout/LibraryTab'
 import { ProgramsTab } from '@/src/components/workout/ProgramsTab'
 import { HistoryTab } from '@/src/components/workout/HistoryTab'
 import { ProgramDaysView } from '@/src/components/workout/ProgramDaysView'
+import { programDayDisplay, programDayLabel, programTitle } from '@/src/components/workout/programDays'
+import { exerciseName } from '@/src/components/workout/labels'
+import { useTodayProgramDay } from '@/src/hooks/useTodayProgramDay'
 import { ProgramExercisePickerView } from '@/src/components/workout/ProgramExercisePickerView'
 import { ProgramPlannerView } from '@/src/components/workout/ProgramPlannerView'
 import { CreateProgramSheet } from '@/src/components/workout/CreateProgramSheet'
 import { Input } from '@/src/components/ui/Input'
 import { Button } from '@/src/components/ui/Button'
 import { BottomSheet } from '@/src/components/ui/BottomSheet'
+import { ScreenHeader } from '@/src/components/ui/ScreenHeader'
 import { AiChatSheet } from '@/src/components/ai/AiChatSheet'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
@@ -28,20 +34,26 @@ import { useProGate } from '@/src/hooks/useProGate'
 import { useWorkoutSession } from '@/src/hooks/useWorkoutSession'
 import { useWorkoutPrograms } from '@/src/hooks/useWorkoutPrograms'
 import { useProgramPlanner } from '@/src/hooks/useProgramPlanner'
+import { useProgramEditor } from '@/src/hooks/useProgramEditor'
+import { ProgramEditView } from '@/src/components/workout/ProgramEditView'
 import { useWorkoutCoach } from '@/src/hooks/useWorkoutCoach'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH, tintOf } from '@/src/theme/tokens'
 
 type WorkoutTab = 'today' | 'library' | 'programs' | 'history'
 
 export default function WorkoutScreen() {
   const { colors } = useTheme()
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const bottomPadding = useBottomTabPadding()
-  const { exercises, muscleGroups, todayWorkout, workoutHistory, streak, equipment, equipmentLoaded, analyticsSets, analyticsLoaded, analyticsError, analyticsBodyWeightKg, analyticsGender, fetchLibrary, fetchTodayWorkout, fetchHistory, fetchStreak, fetchPrograms, fetchEquipment, fetchAnalytics, saveEquipment } = useWorkoutStore()
+  const { exercises, muscleGroups, todayWorkout, workoutHistory, programs: allPrograms, streak, equipment, equipmentLoaded, analyticsSets, analyticsLoaded, analyticsError, analyticsBodyWeightKg, analyticsGender, fetchLibrary, fetchTodayWorkout, fetchHistory, fetchStreak, fetchPrograms, fetchEquipment, fetchAnalytics, saveEquipment, todayError, loading: todayLoading, historyStatus, programsStatus } = useWorkoutStore()
   const [userId, setUserId] = useState<string | null>(null)
   const { isPro, isCheckingPro, requirePro } = useProGate(userId)
   const [tab, setTab] = useState<WorkoutTab>('today')
   const [refreshing, setRefreshing] = useState(false)
+  /** Bugünkü plan (rutin ve bloklar) başka ekranda değişebilir: odakta, yenilemede ve planlamada yeniden okunur. */
+  const [planTick, setPlanTick] = useState(0)
+  const bumpPlan = useCallback(() => setPlanTick((n) => n + 1), [])
+  useFocusEffect(bumpPlan)
   const [setsExpanded, setSetsExpanded] = useState(false)
   /** Canlı ekrandaki hareketin ana kası; kas haritası onu seçili gösterir. */
   const [liveMuscleId, setLiveMuscleId] = useState<number | null>(null)
@@ -66,10 +78,11 @@ export default function WorkoutScreen() {
 
   const programs = useWorkoutPrograms(userId)
   const { liveProgram } = programs
+  const editor = useProgramEditor(userId, liveProgram)
   const planner = useProgramPlanner({
     userId,
     liveProgram,
-    onScheduled: () => programs.setSelectedProgram(null),
+    onScheduled: () => { programs.setSelectedProgram(null); bumpPlan() },
   })
   const session = useWorkoutSession({
     userId,
@@ -100,7 +113,15 @@ export default function WorkoutScreen() {
   async function handleRefresh() {
     if (!userId) return
     // Aşağı çekince katalog da tazelenir (yeni görseller, düzeltilen adlar); açılışta önbellek yeter.
-    setRefreshing(true); await Promise.all([load(userId), fetchLibrary(supabase, { force: true })]); setRefreshing(false)
+    setRefreshing(true)
+    bumpPlan()
+    try {
+      await Promise.all([load(userId), fetchLibrary(supabase, { force: true })])
+    } catch {
+      // Bir okuma düşse de spinner durur; bugünkü antrenman hatası todayError ile görünür.
+    } finally {
+      setRefreshing(false)
+    }
   }
 
   // Süzgeç yalnızca seçim varken anlamlı; seçim yokken hiçbir şey elenmez.
@@ -134,6 +155,22 @@ export default function WorkoutScreen() {
     />
   )
 
+  // Aktif program: en son programdan başlatılan antrenman; hareketi olmayan gün başlatılamaz.
+  const progress = findProgramProgress(allPrograms, workoutHistory, todayStr, (d) => programDayLabel(d, t))
+  const nextReady = progress && (progress.nextDay.exercises?.length ?? 0) > 0 ? progress : null
+  // Bugüne planlı gün (rutin bağı ya da blok adı) varsa o, yoksa sıradaki gün.
+  const planned = useTodayProgramDay(userId, `${todayWorkout?.id ?? ''}:${planTick}`)
+  const plannedReady = planned && (planned.day.exercises?.length ?? 0) > 0 ? planned : null
+  const startTarget = plannedReady
+    ? { program: plannedReady.program, day: plannedReady.day, planned: true }
+    : nextReady ? { program: nextReady.program, day: nextReady.nextDay, planned: false } : null
+  const targetNames = [...(startTarget?.day.exercises ?? [])]
+    .sort((a, b) => a.order_index - b.order_index)
+    .map((e) => exerciseName(e.exercise, lang, t))
+  const targetSummary = targetNames.length > 3
+    ? `${targetNames.slice(0, 3).join(', ')} ${t.wkf_more_n.replace('{n}', String(targetNames.length - 3))}`
+    : targetNames.join(', ')
+
   const weekCount = workoutHistory.filter((w) => {
     const diff = (Date.now() - fromDateString(w.date).getTime()) / 86400000
     return diff <= 7
@@ -148,26 +185,26 @@ export default function WorkoutScreen() {
 
   return (
     <ScreenBackground>
+      <ScreenHeader
+        title={t.work_title}
+        right={
+          tab === 'today' && todayWorkout && todayWorkout.status !== 'completed' ? (
+            <TouchableOpacity onPress={() => setTab('library')} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingHorizontal: spacing[4], borderRadius: radius.full, backgroundColor: tintOf(colors, colors.workout), borderWidth: 1, borderColor: colors.border }}>
+              <Ionicons name="search-outline" size={14} color={colors.workout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>{t.wk_add_exercise_btn}</Text>
+            </TouchableOpacity>
+          ) : undefined
+        }
+      />
       <ScrollView
         contentContainerStyle={{ padding: spacing[5], paddingBottom: bottomPadding }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={palette.workout} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.workout} />}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing[5] }}>
-          <Text style={{ fontSize: fontSize['3xl'], fontWeight: fontWeight.bold, color: colors.textPrimary }}>{t.work_title}</Text>
-          {tab === 'today' && todayWorkout && todayWorkout.status !== 'completed' && (
-            <TouchableOpacity onPress={() => setTab('library')} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing[4], paddingVertical: 10, borderRadius: radius.full, backgroundColor: `${palette.workout}18`, borderWidth: 1, borderColor: `${palette.workout}30` }}>
-              <Ionicons name="search-outline" size={14} color={palette.workout} />
-              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: palette.workout }}>{t.wk_add_exercise_btn}</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-
         {/* Tabs */}
-        <View style={{ flexDirection: 'row', backgroundColor: colors.glassInner, borderRadius: radius.lg, padding: 4, marginBottom: spacing[5] }}>
+        <View style={{ flexDirection: 'row', backgroundColor: colors.glassInner, borderRadius: radius.lg, padding: spacing[1], marginBottom: spacing[5] }}>
           {TABS.map((t) => (
-            <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} style={{ flex: 1, paddingVertical: 8, borderRadius: radius.md, alignItems: 'center', backgroundColor: tab === t.key ? colors.bgSurface : 'transparent', ...(tab === t.key ? colors.shadowCard : {}) }}>
+            <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} accessibilityRole="tab" accessibilityState={{ selected: tab === t.key }} style={{ flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center', borderRadius: radius.md, alignItems: 'center', backgroundColor: tab === t.key ? colors.bgSurface : 'transparent', ...(tab === t.key ? colors.shadowCard : {}) }}>
               <Text style={{ fontSize: fontSize.sm, fontWeight: tab === t.key ? fontWeight.semibold : fontWeight.regular, color: tab === t.key ? colors.textPrimary : colors.textMuted }}>{t.label}</Text>
             </TouchableOpacity>
           ))}
@@ -177,12 +214,18 @@ export default function WorkoutScreen() {
         {tab === 'today' && (
           <TodayTab
             workout={todayWorkout}
+            todayStr={todayStr}
+            loadError={todayError}
+            loading={todayLoading}
+            onRetry={() => { if (userId) void fetchTodayWorkout(supabase, userId, todayStr) }}
             userId={userId}
             liveActive={liveActive}
             setsExpanded={setsExpanded}
             onToggleSets={() => setSetsExpanded((v) => !v)}
             onStart={() => session.setShowStart(true)}
-            onFinish={() => session.setShowFinish(true)}
+            nextProgramDay={startTarget ? { program: programTitle(startTarget.program, lang), day: programDayDisplay(startTarget.day, startTarget.program, t, lang), planned: startTarget.planned, summary: targetSummary } : null}
+            onStartNext={() => { if (startTarget) void session.handleStartFromProgramDay(startTarget.program, startTarget.day.id) }}
+            onFinish={session.openFinish}
             onDelete={session.handleDeleteWorkout}
             onAddSet={openSetModal}
             onFocusMuscle={setLiveMuscleId}
@@ -195,7 +238,7 @@ export default function WorkoutScreen() {
             totalCount={workoutHistory.length}
             isPro={isPro}
             isCheckingPro={isCheckingPro}
-            onOpenCoach={() => { if (requirePro()) coach.setShowCoach(true) }}
+            onOpenCoach={() => { if (requirePro('workout_coach')) coach.setShowCoach(true) }}
           />
         )}
 
@@ -221,36 +264,55 @@ export default function WorkoutScreen() {
         {tab === 'programs' && (
           <ProgramsTab
             programs={programs.sortedPrograms}
+            loading={programsStatus === 'idle' || programsStatus === 'loading'}
+            error={programsStatus === 'error' ? t.wkf_programs_error : null}
+            onRetry={async () => { if (userId) await fetchPrograms(supabase, userId) }}
             fitByProgram={programs.fitByProgram}
             equipment={equipment}
             equipmentLoaded={equipmentLoaded}
             onEditEquipment={() => setShowEquipment(true)}
             onCreate={programs.openCreateProgram}
             onOpen={(program) => { programs.setSelectedProgram(program); programs.setExpandedDay(null) }}
+            active={progress ? { programId: progress.program.id, nextDay: programDayDisplay(progress.nextDay, progress.program, t, lang) } : null}
           />
         )}
 
         {/* ── HISTORY ── */}
-        {tab === 'history' && <HistoryTab history={workoutHistory} />}
+        {tab === 'history' && (
+          <HistoryTab
+            history={workoutHistory}
+            loading={historyStatus === 'idle' || historyStatus === 'loading'}
+            error={historyStatus === 'error' ? t.wkf_history_error : null}
+            onRetry={async () => { if (userId) await fetchHistory(supabase, userId) }}
+          />
+        )}
       </ScrollView>
 
       {/* Start workout */}
       <BottomSheet visible={session.showStart} onClose={() => session.setShowStart(false)} title={t.work_start_modal}>
         <View style={{ gap: spacing[4] }}>
           <Input label={t.wk_workout_name} value={session.workoutName} onChangeText={session.setWorkoutName} placeholder={t.wk_workout_name_ph} autoFocus />
-          <Button label={session.starting ? t.wk_starting : t.wk_start} onPress={session.handleStart} loading={session.starting} fullWidth />
+          <Button tone="workout" label={session.starting ? t.wk_starting : t.wk_start} onPress={session.handleStart} loading={session.starting} fullWidth />
         </View>
       </BottomSheet>
 
       {/* Add set (exercise selected from library) */}
       {todayWorkout && <AddSetSheet exercise={selectedExercise} workout={todayWorkout} onClose={() => setSelectedExercise(null)} />}
 
-      {/* Finish */}
-      <BottomSheet visible={session.showFinish} onClose={() => session.setShowFinish(false)} title={t.wk_finish_title}>
-        <View style={{ gap: spacing[4] }}>
-          <Input label={t.wk_total_minutes} value={session.duration} onChangeText={session.setDuration} keyboardType="number-pad" placeholder="45" autoFocus />
-          <Button label={session.finishing ? t.wk_saving : t.wk_finish} onPress={session.handleFinish} loading={session.finishing} fullWidth />
-        </View>
+      {/* Finish: kayıttan sonra sheet'in içeriği özete döner (sheet içinde sheet yok) */}
+      <BottomSheet visible={session.showFinish} onClose={session.closeFinish} title={session.summary ? undefined : t.wk_finish_title}>
+        <FinishWorkoutView
+          unfinishedCount={(todayWorkout?.workout_sets ?? []).filter((s) => !s.completed).length}
+          choice={session.unfinishedChoice}
+          onChoice={session.setUnfinishedChoice}
+          duration={session.duration}
+          onChangeDuration={session.setDuration}
+          saving={session.finishing}
+          error={session.finishError}
+          onSave={() => void session.handleFinish()}
+          summary={session.summary}
+          onDone={session.closeFinish}
+        />
       </BottomSheet>
 
       {/*
@@ -261,11 +323,20 @@ export default function WorkoutScreen() {
       */}
       <BottomSheet
         visible={!!programs.selectedProgram}
-        onClose={() => { programs.setSelectedProgram(null); programs.setExpandedDay(null); programs.setAddingToDay(null); planner.setPlanningProgram(false); programs.setAdaptingProgram(false) }}
-        title={programs.addingToDay ? t.wk_add_movement : planner.planningProgram ? t.wk_plan_program : programs.adaptingProgram ? t.wk_adapt_title : (liveProgram ? liveProgram.name : t.wk_program)}
+        onClose={() => { programs.setSelectedProgram(null); programs.setExpandedDay(null); programs.setAddingToDay(null); planner.setPlanningProgram(false); programs.setAdaptingProgram(false); editor.close() }}
+        title={editor.mode?.kind === 'names' ? t.ux_wk_edit_names : editor.mode?.kind === 'exercise' ? t.ux_wk_edit_exercise : programs.addingToDay ? t.wk_add_movement : planner.planningProgram ? t.wk_plan_program : programs.adaptingProgram ? t.wk_adapt_title : (liveProgram ? programTitle(liveProgram, lang) : t.wk_program)}
         scrollable
+        onBack={
+          editor.open ? editor.close
+            : programs.adaptingProgram && liveProgram && equipment !== null ? () => programs.setAdaptingProgram(false)
+            : programs.addingToDay ? programs.closeExercisePicker
+              : planner.planningProgram ? () => planner.setPlanningProgram(false)
+                : undefined
+        }
       >
-        {programs.adaptingProgram && liveProgram && equipment !== null ? (
+        {editor.open ? (
+          <ProgramEditView editor={editor} />
+        ) : programs.adaptingProgram && liveProgram && equipment !== null ? (
           <AdaptProgramView
             program={liveProgram}
             catalog={exercises}
@@ -323,8 +394,12 @@ export default function WorkoutScreen() {
             onPlan={() => planner.openProgramPlanner()}
             onAddMovement={programs.openExercisePicker}
             onRemoveExercise={(rowId) => void programs.handleRemoveProgramExercise(rowId)}
+            onEditExercise={editor.openExercise}
+            onEditNames={editor.openNames}
             onStartDay={(program, dayId) => void session.handleStartFromProgramDay(program, dayId)}
             onDelete={programs.handleDeleteProgram}
+            onCopyTemplate={(program) => void programs.handleCopyTemplate(program)}
+            copying={programs.copyingTemplate}
           />
         )}
       </BottomSheet>
@@ -345,7 +420,7 @@ export default function WorkoutScreen() {
         visible={coach.showCoach}
         onClose={() => coach.setShowCoach(false)}
         title={t.coach_title}
-        accent={palette.accent}
+        accent={colors.workout}
         messages={coach.coachMsgs}
         loading={coach.coachLoading}
         input={coach.coachInput}

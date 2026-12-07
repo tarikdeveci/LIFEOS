@@ -19,8 +19,8 @@ export function Badge({ children, variant = 'default', className = '', color }: 
   }
 
   const styles = variant === 'outline'
-    ? 'border border-gray-200 text-muted bg-transparent'
-    : 'bg-gray-100 text-muted'
+    ? 'border border-border text-muted bg-transparent'
+    : 'bg-tint-neutral text-secondary'
 
   return <span className={`${base} ${styles} ${className}`}>{children}</span>
 }

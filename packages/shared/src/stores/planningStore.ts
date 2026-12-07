@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Database } from '../types/database'
 import type { TimeBlock, DailyPlan, CreateTimeBlockInput, UpdateTimeBlockInput } from '../types/planning'
 import type { Task } from '../types/task'
 import {
@@ -30,6 +29,8 @@ interface PlanningState {
   /** Bugünün blokları. Planlama başka güne bakarken widget ve canlı bildirim bunu okur. */
   todayBlocks: TimeBlock[]
   dailyPlan: DailyPlan | null
+  /** Bugünün planı. Asgari gün düğmesi Bugün ekranında; Planlama başka güne bakarken de doğru günü yazar. */
+  todayPlan: DailyPlan | null
   flexTasks: Task[]
   carryoverTasks: Task[]
   /** Google takvimindeki dolu aralıklar (gün içi dakika); bağlantı yoksa boş. */
@@ -44,6 +45,7 @@ interface PlanningState {
   removeTimeBlock: (supabase: Supabase, blockId: string) => Promise<void>
   setBlockDone: (supabase: Supabase, blockId: string, done: boolean) => Promise<void>
   setEnergyLevel: (supabase: Supabase, level: 1 | 2 | 3 | 4 | 5) => Promise<void>
+  toggleMinimumMode: (supabase: Supabase) => Promise<void>
   completeRitual: (supabase: Supabase) => Promise<void>
   /** autoPlace sonucunu o güne görev blokları olarak yazar, sonra günü yeniden okur. */
   placeTasks: (supabase: Supabase, userId: string, placements: Placement[], titles: Record<string, string>) => Promise<number>
@@ -81,6 +83,7 @@ export const usePlanningStore = create<PlanningState>((set, get) => ({
   timeBlocks: [],
   todayBlocks: [],
   dailyPlan: null,
+  todayPlan: null,
   flexTasks: [],
   carryoverTasks: [],
   busy: [],
@@ -117,20 +120,38 @@ export const usePlanningStore = create<PlanningState>((set, get) => ({
     }))
   },
 
+  // İyimser yazmalar hata verirse yerel önceki değer geri konur: çevrimdışıyken
+  // günü yeniden okumak da başarısız olacağından geri alma ağa bağlı olmamalı.
   updateTimeBlock: async (supabase, blockId, updates) => {
+    const prev = get().timeBlocks.find((b) => b.id === blockId)
     set((state) => ({
       timeBlocks: state.timeBlocks.map((b) =>
         b.id === blockId ? { ...b, ...updates } : b,
       ),
     }))
-    await updateTimeBlock(supabase, blockId, updates)
+    try {
+      await updateTimeBlock(supabase, blockId, updates)
+    } catch (err) {
+      if (prev) set((state) => ({ timeBlocks: state.timeBlocks.map((b) => (b.id === blockId ? prev : b)) }))
+      throw err
+    }
   },
 
   removeTimeBlock: async (supabase, blockId) => {
+    const prev = get().timeBlocks.find((b) => b.id === blockId)
     set((state) => ({
       timeBlocks: state.timeBlocks.filter((b) => b.id !== blockId),
     }))
-    await deleteTimeBlock(supabase, blockId)
+    try {
+      await deleteTimeBlock(supabase, blockId)
+    } catch (err) {
+      if (prev) {
+        set((state) => state.timeBlocks.some((b) => b.id === blockId) ? state : {
+          timeBlocks: [...state.timeBlocks, prev].sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time)),
+        })
+      }
+      throw err
+    }
   },
 
   /**
@@ -189,6 +210,20 @@ export const usePlanningStore = create<PlanningState>((set, get) => ({
       dailyPlan: state.dailyPlan ? { ...state.dailyPlan, energy_level: level } : null,
     }))
     await updateDailyPlan(supabase, dailyPlan.id, { energy_level: level })
+  },
+
+  toggleMinimumMode: async (supabase) => {
+    const { todayPlan, dailyPlan } = get()
+    if (!todayPlan) return
+    const next = { ...todayPlan, minimum_mode: !todayPlan.minimum_mode }
+    const mirror = dailyPlan?.id === todayPlan.id
+    set({ todayPlan: next, ...(mirror && { dailyPlan: next }) })
+    try {
+      await updateDailyPlan(supabase, todayPlan.id, { minimum_mode: next.minimum_mode })
+    } catch (err) {
+      set({ todayPlan, ...(mirror && { dailyPlan }) })
+      throw err
+    }
   },
 
   completeRitual: async (supabase) => {
@@ -296,9 +331,10 @@ onTaskDeleted((taskId) => {
   }
 })
 
-// Seçili gün bugünken her blok değişikliği bugünün aynasına yazılır.
+// Seçili gün bugünken her blok ve plan değişikliği bugünün aynasına yazılır.
 usePlanningStore.subscribe((state) => {
-  if (state.date === todayDate() && state.todayBlocks !== state.timeBlocks) {
-    usePlanningStore.setState({ todayBlocks: state.timeBlocks })
+  if (state.date !== todayDate()) return
+  if (state.todayBlocks !== state.timeBlocks || state.todayPlan !== state.dailyPlan) {
+    usePlanningStore.setState({ todayBlocks: state.timeBlocks, todayPlan: state.dailyPlan })
   }
 })

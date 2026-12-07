@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
+import { getDisplayName, metadataDisplayName } from '@lifeos/shared/supabase'
 import { createServerClient } from '@/lib/supabase/server'
 import DashboardClient from '@/components/tasks/DashboardClient'
 
@@ -13,7 +14,9 @@ export default async function DashboardPage() {
 
   if (!user) redirect('/login')
 
-  const displayName = (user.user_metadata?.['display_name'] as string) ?? null
+  // Ad tek kaynaktan (user_profiles) okunur; metadata yalnız eski hesaplarda yedek.
+  const displayName = await getDisplayName(supabase, user.id, user.user_metadata)
+    .catch(() => metadataDisplayName(user.user_metadata))
 
   return <DashboardClient userId={user.id} displayName={displayName} />
 }

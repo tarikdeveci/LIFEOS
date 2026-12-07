@@ -5,7 +5,7 @@ import { formatDuration, minutesToClock, type DayPosition } from '@lifeos/shared
 import { GlassCard } from '../ui/GlassCard'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, hitSlopFor, tintOf } from '../../theme/tokens'
 
 interface Props {
   position: DayPosition
@@ -26,18 +26,18 @@ export function NowCard({ position, blockColors, blockLabels, onJumpToNow, child
   const { t, lang } = useLang()
   const { activeBlock, activeTiming, nextBlock, nextTiming, nowMinute, afterLastBlock, allDone } = position
 
-  const accent = activeBlock ? blockColors[activeBlock.block_type] ?? palette.accent : palette.accent
+  const accent = activeBlock ? blockColors[activeBlock.block_type] ?? colors.domain.plan : colors.domain.plan
   const label = (b: NonNullable<DayPosition['nextBlock']>) => b.label ?? blockLabels[b.block_type] ?? b.block_type
 
   return (
     <GlassCard padding={0} style={{ marginBottom: spacing[4] }}>
-      <View style={{ padding: spacing[4], backgroundColor: `${accent}12` }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing[2] }}>
+      <View style={{ padding: spacing[4], backgroundColor: tintOf(colors, accent) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], marginBottom: spacing[2] }}>
           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: accent }} />
-          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: accent, letterSpacing: 0.6 }}>{t.plan_now_badge}</Text>
+          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: accent }}>{t.plan_now_badge}</Text>
           <Text style={{ flex: 1, fontSize: fontSize.xs, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>{minutesToClock(nowMinute)}</Text>
           {onJumpToNow && (activeBlock || nextBlock) ? (
-            <TouchableOpacity onPress={onJumpToNow} hitSlop={10} accessibilityLabel={t.plan_jump_to_now}>
+            <TouchableOpacity onPress={onJumpToNow} hitSlop={hitSlopFor(18)} accessibilityRole="button" accessibilityLabel={t.plan_jump_to_now}>
               <Ionicons name="locate-outline" size={18} color={colors.textMuted} />
             </TouchableOpacity>
           ) : null}
@@ -56,7 +56,7 @@ export function NowCard({ position, blockColors, blockLabels, onJumpToNow, child
                 {formatDuration(activeTiming.remainingMinutes, lang)} {t.plan_remaining}
               </Text>
             </View>
-            <View style={{ height: 6, borderRadius: radius.full, backgroundColor: `${accent}22`, overflow: 'hidden' }}>
+            <View style={{ height: 6, borderRadius: radius.full, backgroundColor: tintOf(colors, accent), overflow: 'hidden' }}>
               <View style={{ height: '100%', width: `${Math.round(activeTiming.progress * 100)}%`, backgroundColor: accent, borderRadius: radius.full }} />
             </View>
           </>
@@ -74,10 +74,10 @@ export function NowCard({ position, blockColors, blockLabels, onJumpToNow, child
 
       {nextBlock && nextTiming ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingHorizontal: spacing[4], paddingVertical: spacing[3] }}>
-          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.textSubtle, textTransform: 'uppercase', letterSpacing: 0.6 }}>
+          <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.textMuted }}>
             {t.plan_next}
           </Text>
-          <View style={{ width: 3, height: 14, borderRadius: 2, backgroundColor: blockColors[nextBlock.block_type] ?? palette.accent }} />
+          <View style={{ width: 3, height: 14, borderRadius: 2, backgroundColor: blockColors[nextBlock.block_type] ?? colors.domain.plan }} />
           <Text style={{ flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textSecondary }} numberOfLines={1}>
             {label(nextBlock)}
           </Text>

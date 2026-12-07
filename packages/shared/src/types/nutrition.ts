@@ -88,6 +88,8 @@ export interface FoodSearchResult extends QuestionChoice {
   default_grams: number
   /** Küratörlü satırlarda doğrulanma durumu. */
   verified?: boolean
+  /** Porsiyon tek parça mı (yumurta, dilim ekmek): miktar adetle girilebilir (#36). */
+  countable?: boolean
   /** Korpus satırlarında kaynak set: sr_legacy | survey | foundation. */
   dataset?: string
 }
@@ -171,20 +173,6 @@ export interface MacroProgress {
   target: number
   percentage: number
   status: 'low' | 'ok' | 'over'  // < 80%: low, 80-110%: ok, > 110%: over
-}
-
-export interface DailyNutritionSummary {
-  date: string
-  totals: Macros
-  target: NutritionTarget | null
-  progress: {
-    calories: MacroProgress
-    protein: MacroProgress
-    carbs: MacroProgress
-    fat: MacroProgress
-    fiber: MacroProgress
-  }
-  meals: Meal[]
 }
 
 // parse-meal edge function yanıtı

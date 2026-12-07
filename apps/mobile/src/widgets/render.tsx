@@ -6,7 +6,7 @@
  * arka planda (headless) render edildiği için tema tespiti güvenilir değil;
  * bu yüzden koyu kart + açık metin ile sabit, okunur bir görünüm veriyoruz.
  *
- * Android'de kilit ekranı widget'ı yoktur (API kaldırıldı) — kilit ekranı
+ * Android'de kilit ekranı widget'ı yoktur (API kaldırıldı), kilit ekranı
  * öğeleri sadece iOS tarafında üretilir.
  */
 
@@ -14,38 +14,45 @@ import { FlexWidget, TextWidget } from 'react-native-android-widget'
 import type { HexColor } from 'react-native-android-widget'
 import { resolveWidgetNow } from '@lifeos/shared'
 import type { WidgetSnapshot } from '@lifeos/shared'
+import { getCurrentT } from '../contexts/LangContext'
+import { dark } from '../theme/tokens'
+
+/** Widget her zaman koyu; uygulamanın koyu tema tokenları. */
+const hex = (value: string) => value as HexColor
 
 const COLORS = {
-  bg: '#171726',
-  card: '#20213A',
-  border: '#2E3050',
-  text: '#F5F6FF',
-  muted: '#A9ADC9',
-  subtle: '#6E7291',
-  accent: '#818CF8',
-  success: '#34D399',
-  warning: '#FBBF24',
-} satisfies Record<string, HexColor>
-
-const BLOCK_COLORS: Record<string, HexColor> = {
-  task: '#818CF8',
-  routine: '#34D399',
-  break: '#94A3B8',
-  focus: '#FBBF24',
-  meal: '#F472B6',
-  workout: '#F87171',
+  bg: hex(dark.bg),
+  card: hex(dark.bgSurface),
+  border: hex(dark.border),
+  text: hex(dark.textPrimary),
+  muted: hex(dark.textSecondary),
+  subtle: hex(dark.textSubtle),
+  accent: hex(dark.accent),
+  tasks: hex(dark.domain.tasks),
+  nutrition: hex(dark.domain.nutrition),
+  workout: hex(dark.domain.workout),
 }
 
-function fmtRemaining(minutes: number): string {
+const BLOCK_COLORS: Record<string, HexColor> = {
+  task: hex(dark.task),
+  routine: hex(dark.routine),
+  break: hex(dark.break),
+  focus: hex(dark.focus),
+  meal: hex(dark.meal),
+  workout: hex(dark.workout),
+}
+
+function fmtRemaining(minutes: number, t: any): string {
   const m = Math.max(0, Math.round(minutes))
   const h = Math.floor(m / 60)
   const rem = m % 60
-  if (h === 0) return `${rem}d`
-  if (rem === 0) return `${h}s`
-  return `${h}s ${rem}d`
+  if (h === 0) return `${rem}${t.misc_min_short}`
+  if (rem === 0) return `${h}${t.misc_hour_short}`
+  return `${h}${t.misc_hour_short} ${rem}${t.misc_min_short}`
 }
 
 export function renderLifeOSWidget(snapshot: WidgetSnapshot) {
+  const t = getCurrentT()
   // Aktif/sıradaki bloğu snapshot'taki donmuş alanlardan değil, ŞU ANA göre
   // yeniden seç. Uygulama kapalıyken de blok geçişleri doğru görünür.
   const state = resolveWidgetNow(snapshot, new Date())
@@ -78,11 +85,11 @@ export function renderLifeOSWidget(snapshot: WidgetSnapshot) {
           </FlexWidget>
           <FlexWidget style={{ flexDirection: 'row', alignItems: 'center', width: 'match_parent', marginTop: 4 }} clickAction="OPEN_APP">
             <TextWidget
-              text={`${block.startTime} – ${block.endTime}`}
+              text={`${block.startTime} - ${block.endTime}`}
               style={{ fontSize: 12, color: COLORS.muted }}
             />
             <TextWidget
-              text={`   ${fmtRemaining(state.remainingMinutes)} kaldı`}
+              text={`   ${fmtRemaining(state.remainingMinutes, t)} ${t.misc_remaining_suffix}`}
               style={{ fontSize: 12, fontWeight: '600', color: accent }}
             />
           </FlexWidget>
@@ -97,12 +104,12 @@ export function renderLifeOSWidget(snapshot: WidgetSnapshot) {
       ) : (
         <FlexWidget style={{ flexDirection: 'column', width: 'match_parent' }} clickAction="OPEN_APP">
           <TextWidget
-            text={state.dayOver ? 'Bugün blok kalmadı' : 'Şu an boş zaman'}
+            text={state.dayOver ? t.misc_no_blocks_today : t.misc_now_free_time}
             style={{ fontSize: 16, fontWeight: '700', color: COLORS.text }}
           />
           {next ? (
             <TextWidget
-              text={`Sıradaki: ${truncate(next.label, 18)} · ${fmtRemaining(state.minutesUntilStart)} sonra`}
+              text={`${t.misc_next}: ${truncate(next.label, 18)} · ${fmtRemaining(state.minutesUntilStart, t)} ${t.misc_after_suffix}`}
               style={{ fontSize: 12, color: COLORS.muted, marginTop: 4 }}
             />
           ) : (
@@ -113,18 +120,18 @@ export function renderLifeOSWidget(snapshot: WidgetSnapshot) {
 
       {/* Alt: özet satırı */}
       <FlexWidget style={{ flexDirection: 'row', width: 'match_parent', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }} clickAction="OPEN_APP">
-        <SummaryPill label="Görev" value={`${snapshot.pendingTasks}`} color={COLORS.accent} />
+        <SummaryPill label={t.misc_task} value={`${snapshot.pendingTasks}`} color={COLORS.accent} />
         {snapshot.calories ? (
-          <SummaryPill label="kcal" value={`${snapshot.calories.consumed}/${snapshot.calories.target}`} color={COLORS.warning} />
+          <SummaryPill label="kcal" value={`${snapshot.calories.consumed}/${snapshot.calories.target}`} color={COLORS.nutrition} />
         ) : (
-          <SummaryPill label="Biten" value={`${snapshot.doneTasks}`} color={COLORS.success} />
+          <SummaryPill label={t.misc_done} value={`${snapshot.doneTasks}`} color={COLORS.tasks} />
         )}
         {snapshot.steps ? (
-          <SummaryPill label="adım" value={compact(snapshot.steps.value)} color={COLORS.success} />
+          <SummaryPill label={t.misc_steps} value={compact(snapshot.steps.value)} color={COLORS.workout} />
         ) : next && block ? (
-          <SummaryPill label="Sıradaki" value={next.startTime} color={COLORS.muted} />
+          <SummaryPill label={t.misc_next} value={next.startTime} color={COLORS.muted} />
         ) : (
-          <SummaryPill label="Biten" value={`${snapshot.doneTasks}`} color={COLORS.success} />
+          <SummaryPill label={t.misc_done} value={`${snapshot.doneTasks}`} color={COLORS.tasks} />
         )}
       </FlexWidget>
     </FlexWidget>

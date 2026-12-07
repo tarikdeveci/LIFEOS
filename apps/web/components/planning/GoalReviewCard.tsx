@@ -35,8 +35,8 @@ export function GoalReviewCard({ goals, onReview }: GoalReviewCardProps) {
   }
 
   return (
-    <div className="mb-3 space-y-2 rounded-xl border border-accent/30 bg-accent/5 p-3">
-      <p className="text-[11px] font-semibold text-primary">{t.goal_review_title}</p>
+    <div className="mb-3 space-y-2 rounded-xl border border-accent/30 bg-tint-tasks p-3">
+      <p className="text-xs font-semibold text-primary">{t.goal_review_title}</p>
       {goals.map((goal) => (
         <div key={goal.id} className="space-y-1.5">
           <p className="text-xs font-medium text-primary">
@@ -59,7 +59,7 @@ export function GoalReviewCard({ goals, onReview }: GoalReviewCardProps) {
                 key={decision}
                 disabled={busyIds.has(goal.id)}
                 onClick={() => void decide(goal, decision)}
-                className="flex-1 rounded-lg border border-border py-1 text-[10px] font-medium text-primary hover:bg-border/30 disabled:opacity-40"
+                className="flex-1 rounded-lg border border-border py-1 text-xs font-medium text-primary hover:bg-border/30 disabled:opacity-40"
               >
                 {label}
               </button>

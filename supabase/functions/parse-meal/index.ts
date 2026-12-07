@@ -16,6 +16,7 @@
 import { serve } from 'https://deno.land/std@0.208.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.47.2'
 
+import { isAccountRequired } from '../_shared/accountGate.ts'
 import { createRulesExtractor, parseMeal } from '../_shared/nutrition/index.ts'
 import { createSupabaseFoodRepo, type SupabaseLike } from '../_shared/nutrition/repo.ts'
 import {
@@ -29,7 +30,7 @@ import type { ParseMealResult } from '../_shared/nutrition/types.ts'
 import { notifyFallbackOnce, type NoticeClient } from '../_shared/ai/fallbackNotice.ts'
 import { bindRoute, getRouter } from '../_shared/ai/llm/index.ts'
 import { AiLedger, resolveAiAccess } from '../_shared/ai/usage.ts'
-import { planMealAi } from './plan.ts'
+import { mealInputError, planMealAi } from './plan.ts'
 
 const ALLOWED_ORIGINS = [
   'http://localhost:3000',
@@ -94,6 +95,8 @@ serve(async (req: Request) => {
     const { raw_input, user_id }: ParseRequest = await req.json()
     if (!raw_input || !user_id) return json({ error: 'raw_input ve user_id gerekli' }, 400)
     if (user.id !== user_id) return json({ error: 'Yetkisiz erişim' }, 403)
+    const tooLong = mealInputError(raw_input)
+    if (tooLong) return json(tooLong, 400)
 
     // Service role: RLS'i aşar, sorgular yine user_id ile daraltılır.
     const supabase = createClient(
@@ -118,13 +121,17 @@ serve(async (req: Request) => {
     // Aylık bütçe aşımı modeli kapatmaz, ucuz yedek modele geçirir; yalnızca
     // sert sınır kural katmanına düşürür: öğün kaydı hiçbir koşulda durmaz.
     const access = await resolveAiAccess(authClient, user.id, 'parse_meal')
-    const { pro, useModel: modelTierAvailable, limited: budgetLimited } = planMealAi(access)
+    // Misafir ve onaysız e-posta: 403 yok, model katmanı kapalı, kural katmanı çalışır
+    // (misafir modu, spec bölüm 9). Ezme burada, planMealAi saf kalsın.
+    const mealPlan = isAccountRequired(user) ? { pro: false, useModel: false, limited: false } : planMealAi(access)
+    const { pro, useModel: modelTierAvailable, limited: budgetLimited } = mealPlan
     const overBudget = access.allowed && access.overBudget
 
     // Ölçüm: öğün parse en çok kullanılan AI özelliği. Bir öğün kalem sayısına
     // göre birkaç model çağrısı yapıyor; hepsi toplanıp tek `ai_used` satırı
     // olarak yazılır. Model katmanı çalışmadıysa satır yazılmaz.
-    const ledger = new AiLedger(authClient, user.id, 'parse_meal', access.tier)
+    // Satırı service role yazar (078: kullanıcı `ai_used` ekleyemez).
+    const ledger = new AiLedger(authClient, user.id, 'parse_meal', access.tier, supabase)
     let model: string | null = null
     const call = (route: 'meal_extract' | 'meal_verify' | 'meal_portion' | 'meal_estimate') =>
       bindRoute(getRouter(), route, {

@@ -99,9 +99,9 @@ export function FocusTimer({ userId }: FocusTimerProps) {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 w-64 rounded-2xl border border-border bg-surface p-4 shadow-2xl" role="timer" aria-live="polite">
+    <div className="fixed bottom-5 right-5 z-40 w-64 rounded-2xl border border-border bg-surface p-4 shadow-soft" role="timer" aria-live="polite">
       <p className="truncate text-xs text-muted">{active.label || t.focus_work}</p>
-      <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-accent">
+      <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-accent">
         {phase === 'work' ? t.focus_work : phase === 'break' ? t.focus_break : phase === 'ready' ? t.focus_ready : t.focus_stopped}
       </p>
       {running && <p className="mt-1 font-mono text-3xl font-bold tabular-nums text-primary">{clock(remaining)}</p>}
@@ -156,7 +156,7 @@ export function FocusBlockAction({ block, userId, onStarted }: FocusBlockActionP
         <button
           disabled={busy}
           onClick={() => { start(newFocusSessionId(), userId, block, Date.now(), focusWorkMinutes(block)); onStarted() }}
-          className="w-full rounded-xl bg-accent/10 py-2.5 text-sm font-medium text-accent hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full rounded-xl bg-tint-tasks py-2.5 text-sm font-medium text-accent hover:bg-tint-tasks disabled:cursor-not-allowed disabled:opacity-50"
           title={busy ? t.focus_busy : undefined}
         >
           ▶ {t.focus_start.replace('{n}', String(focusWorkMinutes(block)))}

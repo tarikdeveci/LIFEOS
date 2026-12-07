@@ -3,10 +3,12 @@
 import { useState, useEffect, useCallback } from 'react'
 import type { TimeBlock, DailyPlan } from '@lifeos/shared'
 import type { BlockType } from '@lifeos/shared'
-import { BLOCK_TYPE_COLORS, todayDate, shiftIsoDate } from '@lifeos/shared'
+import { fromDateString, minutesBetween, shiftIsoDate, todayDate, weekStartOf } from '@lifeos/shared'
+import { blockTimeText } from '@/lib/i18nFlex'
 import { useLang } from '@/lib/contexts/LangContext'
 import { getBlocksForDateRange, getPlansForDateRange } from '@lifeos/shared/supabase'
 import { supabase } from '@/lib/supabase/client'
+import { BLOCK_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 // Grid sabitleri
 const HOUR_START = 6          // 06:00
@@ -18,21 +20,6 @@ const ENERGY_EMOJI: Record<number, string> = { 1: '😴', 2: '😐', 3: '🙂', 
 /** Pazartesiden başlayan kısa gün adları; 1 Ocak 2024 pazartesi. */
 const weekdayLabels = (locale: string) =>
   Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: 'short' }))
-
-function localDateStr(d: Date): string {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
-
-function getWeekStart(dateStr: string): string {
-  const d = new Date(dateStr)
-  const dow = d.getDay()
-  const diff = dow === 0 ? -6 : 1 - dow
-  d.setDate(d.getDate() + diff)
-  return localDateStr(d)
-}
 
 function timeToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number) as [number, number]
@@ -54,7 +41,7 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
   const locale = lang === 'tr' ? 'tr-TR' : 'en-US'
   const typeLabel = (type: BlockType) => t[`review_type_${type}`]
   const dayLabels = weekdayLabels(locale)
-  const [weekStart, setWeekStart] = useState(() => getWeekStart(initialDate ?? todayDate()))
+  const [weekStart, setWeekStart] = useState(() => weekStartOf(initialDate ?? todayDate()))
   const [blocks, setBlocks] = useState<TimeBlock[]>([])
   const [plans, setPlans] = useState<DailyPlan[]>([])
   const [loading, setLoading] = useState(true)
@@ -84,7 +71,7 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
 
   const prevWeek = () => setWeekStart((s) => shiftIsoDate(s, -7))
   const nextWeek = () => setWeekStart((s) => shiftIsoDate(s, 7))
-  const goToday  = () => setWeekStart(getWeekStart(today))
+  const goToday  = () => setWeekStart(weekStartOf(today))
 
   // Saat ekseni etiketleri
   const hourLabels = Array.from({ length: TOTAL_HOURS + 1 }, (_, i) => HOUR_START + i)
@@ -93,13 +80,13 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
   const totalBlockedMinutes = weekDays.map((day) => {
     const dayBlocks = blocks.filter((b) => b.date === day)
     return dayBlocks.reduce((sum, b) => {
-      return sum + (timeToMinutes(b.end_time) - timeToMinutes(b.start_time))
+      return sum + minutesBetween(b.start_time, b.end_time)
     }, 0)
   })
 
   const weekLabel = (() => {
-    const start = new Date(weekStart)
-    const end = new Date(weekEnd)
+    const start = fromDateString(weekStart)
+    const end = fromDateString(weekEnd)
     const opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }
     if (start.getMonth() === end.getMonth()) {
       return `${start.getDate()}-${end.toLocaleDateString(locale, opts)}`
@@ -111,41 +98,41 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
     <div className="glass flex flex-col gap-0 rounded-2xl overflow-hidden">
 
       {/* ── Header ── */}
-      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-3">
-          <button onClick={prevWeek} className="rounded-lg p-1.5 text-muted hover:bg-gray-100 text-lg">‹</button>
+          <button onClick={prevWeek} className="rounded-lg p-1.5 text-muted hover:bg-tint-neutral text-lg">‹</button>
           <div>
             <h2 className="text-sm font-bold text-primary">{weekLabel}</h2>
-            <p className="text-[10px] text-muted">
+            <p className="text-xs text-muted">
               {t.cal_week_summary.replace('{blocks}', String(blocks.length)).replace('{hours}', String(Math.round(totalBlockedMinutes.reduce((a, b) => a + b, 0) / 60)))}
             </p>
           </div>
-          <button onClick={nextWeek} className="rounded-lg p-1.5 text-muted hover:bg-gray-100 text-lg">›</button>
+          <button onClick={nextWeek} className="rounded-lg p-1.5 text-muted hover:bg-tint-neutral text-lg">›</button>
         </div>
         <button
           onClick={goToday}
-          className="rounded-lg bg-accent/10 px-3 py-1 text-xs font-medium text-accent hover:bg-accent/20"
+          className="rounded-lg bg-tint-tasks px-3 py-1 text-xs font-medium text-accent hover:bg-tint-tasks"
         >
           {t.dash_this_week}
         </button>
       </div>
 
       {/* ── Gün başlıkları ── */}
-      <div className="flex border-b border-gray-100">
+      <div className="flex border-b border-border">
         <div className="w-12 shrink-0" /> {/* Saat ekseni boşluğu */}
         {weekDays.map((day, i) => {
           const isToday = day === today
           const plan = plans.find((p) => p.date === day)
-          const dayDate = new Date(day)
+          const dayDate = fromDateString(day)
           const plannedH = Math.round(totalBlockedMinutes[i]! / 60)
 
           return (
             <button
               key={day}
               onClick={() => onDayClick(day)}
-              className={`flex-1 border-l border-gray-50 py-2 text-center transition-colors hover:bg-gray-50 ${isToday ? 'bg-accent/5' : ''}`}
+              className={`flex-1 border-l border-border py-2 text-center transition-colors hover:bg-tint-neutral ${isToday ? 'bg-tint-tasks' : ''}`}
             >
-              <p className={`text-[10px] font-medium uppercase tracking-wide ${isToday ? 'text-accent' : 'text-muted'}`}>
+              <p className={`text-xs font-medium uppercase tracking-wide ${isToday ? 'text-accent' : 'text-muted'}`}>
                 {dayLabels[i]}
               </p>
               <p className={`text-lg font-bold leading-tight ${isToday ? 'text-accent' : 'text-primary'}`}>
@@ -153,10 +140,10 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
               </p>
               <div className="flex items-center justify-center gap-1 mt-0.5">
                 {plan?.energy_level && (
-                  <span className="text-[10px]">{ENERGY_EMOJI[plan.energy_level]}</span>
+                  <span className="text-xs">{ENERGY_EMOJI[plan.energy_level]}</span>
                 )}
                 {plannedH > 0 && (
-                  <span className="text-[9px] text-muted">{plannedH}s</span>
+                  <span className="text-xs text-muted">{plannedH}s</span>
                 )}
               </div>
             </button>
@@ -180,7 +167,7 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
             {hourLabels.map((h) => (
               <div
                 key={h}
-                className="absolute right-2 text-[9px] text-muted"
+                className="absolute right-2 text-xs text-muted"
                 style={{ top: (h - HOUR_START) * PX_PER_HOUR - 6 }}
               >
                 {h < 10 ? `0${h}` : h}:00
@@ -196,7 +183,7 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
             return (
               <div
                 key={day}
-                className={`relative flex-1 border-l border-gray-50 cursor-pointer ${isToday ? 'bg-accent/[0.02]' : ''}`}
+                className={`relative flex-1 border-l border-border cursor-pointer ${isToday ? 'bg-tint-tasks' : ''}`}
                 style={{ height: TOTAL_HOURS * PX_PER_HOUR }}
                 onClick={() => onDayClick(day)}
               >
@@ -204,7 +191,7 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
                 {hourLabels.map((h) => (
                   <div
                     key={h}
-                    className="absolute left-0 right-0 border-t border-gray-50"
+                    className="absolute left-0 right-0 border-t border-border"
                     style={{ top: (h - HOUR_START) * PX_PER_HOUR }}
                   />
                 ))}
@@ -213,7 +200,7 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
                 {hourLabels.slice(0, -1).map((h) => (
                   <div
                     key={`${h}-half`}
-                    className="absolute left-0 right-0 border-t border-dashed border-gray-50/60"
+                    className="absolute left-0 right-0 border-t border-dashed border-border/60"
                     style={{ top: (h - HOUR_START) * PX_PER_HOUR + PX_PER_HOUR / 2 }}
                   />
                 ))}
@@ -229,8 +216,8 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
                       className="absolute left-0 right-0 z-20 flex items-center"
                       style={{ top }}
                     >
-                      <div className="h-2 w-2 rounded-full bg-red-500 -ml-1" />
-                      <div className="flex-1 border-t-2 border-red-400" />
+                      <div className="h-2 w-2 rounded-full bg-plan -ml-1" />
+                      <div className="flex-1 border-t-2 border-plan" />
                     </div>
                   )
                 })()}
@@ -240,8 +227,10 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
                   const startMin = timeToMinutes(block.start_time)
                   const endMin = timeToMinutes(block.end_time)
                   const topPx = minutesToPx(startMin)
-                  const heightPx = Math.max(((endMin - startMin) / 60) * PX_PER_HOUR, 18)
-                  const color = block.color ?? BLOCK_TYPE_COLORS[block.block_type]
+                  // Gece yarısını geçen blok o günün sonuna kadar çizilir.
+                  const dayEndMin = endMin > startMin ? endMin : 24 * 60
+                  const heightPx = Math.max(((dayEndMin - startMin) / 60) * PX_PER_HOUR, 18)
+                  const color = block.color ?? BLOCK_COLORS[block.block_type]
 
                   if (topPx < 0) return null
 
@@ -252,7 +241,7 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
                       style={{
                         top: topPx + 1,
                         height: heightPx - 2,
-                        backgroundColor: color + '22',
+                        backgroundColor: tintOf(color, 13),
                         borderLeft: `3px solid ${color}`,
                       }}
                       onClick={(e) => {
@@ -262,14 +251,14 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
                     >
                       <div className="px-1 py-0.5">
                         <p
-                          className="text-[9px] font-semibold leading-tight truncate"
+                          className="text-xs font-semibold leading-tight truncate"
                           style={{ color }}
                         >
                           {block.label ?? typeLabel(block.block_type)}
                         </p>
                         {heightPx > 28 && (
-                          <p className="text-[8px] text-muted/80 leading-tight">
-                            {block.start_time.slice(0, 5)}–{block.end_time.slice(0, 5)}
+                          <p className="text-xs text-muted/80 leading-tight">
+                            {blockTimeText(block, t, '-')}
                           </p>
                         )}
                       </div>
@@ -285,34 +274,34 @@ export function WeekView({ userId, initialDate, onDayClick }: WeekViewProps) {
       {/* ── Tooltip ── */}
       {tooltip && (
         <div
-          className="fixed z-50 rounded-xl border border-gray-100 bg-white px-3 py-2 shadow-lg text-xs pointer-events-none"
+          className="fixed z-50 rounded-xl border border-border bg-surface px-3 py-2 shadow-soft text-xs pointer-events-none"
           style={{ left: Math.min(tooltip.x + 12, window.innerWidth - 200), top: tooltip.y - 10 }}
         >
           <p className="font-semibold text-primary">{tooltip.block.label ?? typeLabel(tooltip.block.block_type)}</p>
-          <p className="text-muted">{tooltip.block.start_time.slice(0,5)} – {tooltip.block.end_time.slice(0,5)}</p>
+          <p className="text-muted">{blockTimeText(tooltip.block, t)}</p>
           <p className="text-muted">{typeLabel(tooltip.block.block_type)}</p>
         </div>
       )}
 
       {/* ── Alt özet şeridi ── */}
-      <div className="flex border-t border-gray-100">
+      <div className="flex border-t border-border">
         <div className="w-12 shrink-0" />
         {weekDays.map((day, i) => {
           const dayBlocks = blocks.filter((b) => b.date === day)
           const types = [...new Set(dayBlocks.map((b) => b.block_type))]
           return (
-            <div key={day} className="flex-1 border-l border-gray-50 py-1.5 px-1">
+            <div key={day} className="flex-1 border-l border-border py-1.5 px-1">
               <div className="flex flex-wrap gap-0.5 justify-center">
                 {types.map((type) => (
                   <div
                     key={type}
                     className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: BLOCK_TYPE_COLORS[type] }}
+                    style={{ backgroundColor: BLOCK_COLORS[type] }}
                     title={typeLabel(type)}
                   />
                 ))}
               </div>
-              <p className="text-center text-[9px] text-muted mt-0.5">
+              <p className="text-center text-xs text-muted mt-0.5">
                 {dayBlocks.length > 0 ? t.cal_day_blocks.replace('{n}', String(dayBlocks.length)) : '-'}
               </p>
             </div>

@@ -130,8 +130,9 @@ export function useLifeSetup({ supabase, userId, lang, t, requirePro, onDone }: 
       const detail = info.detail ?? ''
       if (info.status === 400 && detail.includes('text_too_long')) setError(t.setup_err_too_long)
       else if (info.status === 400 && detail.includes('text_empty')) setError(t.setup_err_empty)
-      else if (info.kind === 'subscription') {
-        // Ücretsiz hak bitti: paywall uyarısı. Pro kullanıcıya düşerse genel mesaj.
+      else if (info.kind === 'subscription' || info.kind === 'account') {
+        // Ücretsiz hak bitti ya da misafir: mobilde requirePro önce hesap kapısını, sonra
+        // paywall'u açar. Hesabı hazır Pro kullanıcıya düşerse genel mesaj.
         setError(requirePro('life_setup') ? t.setup_err_generic : null)
       } else if (info.status === 502 || info.kind === 'unknown') setError(t.setup_err_generic)
       else setError(info.message)

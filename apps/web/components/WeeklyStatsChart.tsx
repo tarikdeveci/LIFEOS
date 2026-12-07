@@ -14,6 +14,7 @@ import {
   Cell,
   ReferenceLine,
 } from 'recharts'
+import { useLang } from '@/lib/contexts/LangContext'
 
 interface WeeklyStatsChartProps {
   data: WeeklyDayStat[]
@@ -33,18 +34,18 @@ interface CustomTooltipProps {
 }
 
 function getCalorieDotColor(calories: number, target: number): string {
-  if (target === 0 || calories === 0) return '#E5E7EB'
+  if (target === 0 || calories === 0) return 'rgb(var(--color-border))'
   const ratio = calories / target
-  if (ratio > 1.2) return '#EF4444'  // >120%: kırmızı
-  if (ratio > 1.0) return '#F59E0B'  // 100-120%: amber
-  if (ratio > 0.8) return '#34A853'  // 80-100%: yeşil
-  return '#4A90D9'                   // <80%: mavi (kalori açığı)
+  // Kirmizi yalniz hata icin (DESIGN 1): hedef asimi uyari rengi.
+  if (ratio > 1.0) return 'rgb(var(--color-warning))'  // >100%: uyari
+  if (ratio > 0.8) return 'rgb(var(--color-success))'  // 80-100%: hedefte
+  return 'rgb(var(--color-plan))'                      // <80%: kalori acigi
 }
 
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-xl border border-gray-100 bg-white px-3 py-2 shadow-lg text-xs">
+    <div className="rounded-xl border border-border bg-surface px-3 py-2 shadow-soft text-xs">
       <p className="mb-1 font-semibold text-primary">{label}</p>
       {payload.map((p) => (
         <p key={p.name} style={{ color: p.color }}>
@@ -56,18 +57,19 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 }
 
 export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps) {
+  const { t } = useLang()
   if (data.length === 0) {
     return (
       <div className="flex h-40 items-center justify-center">
-        <p className="text-xs text-muted">Bu hafta henüz veri yok</p>
+        <p className="text-xs text-muted">{t.chart_no_data}</p>
       </div>
     )
   }
 
   const chartData = data.map((d) => ({
     day: d.dayLabel,
-    'Görev %': d.taskPercent,
-    'Kalori': d.calories,
+    taskPercent: d.taskPercent,
+    calories: d.calories,
     workoutStatus: d.workoutStatus,
     caloriesBurned: d.caloriesBurned,
     _full: d,
@@ -79,17 +81,17 @@ export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps)
     <div className="space-y-1">
       <ResponsiveContainer width="100%" height={180}>
         <ComposedChart data={chartData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--color-tint-neutral))" vertical={false} />
           <XAxis
             dataKey="day"
-            tick={{ fontSize: 11, fill: '#9CA3AF' }}
+            tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             yAxisId="percent"
             domain={[0, 100]}
-            tick={{ fontSize: 10, fill: '#9CA3AF' }}
+            tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v: number) => `${v}%`}
@@ -98,14 +100,14 @@ export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps)
             yAxisId="kcal"
             orientation="right"
             domain={[0, kcalDomainMax]}
-            tick={{ fontSize: 10, fill: '#9CA3AF' }}
+            tick={{ fontSize: 12, fill: 'rgb(var(--color-muted))' }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v: number) => `${v}`}
           />
           <Tooltip content={<CustomTooltip />} />
           <Legend
-            wrapperStyle={{ fontSize: 11, paddingTop: 8 }}
+            wrapperStyle={{ fontSize: 12, paddingTop: 8 }}
             iconType="circle"
             iconSize={7}
           />
@@ -115,18 +117,18 @@ export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps)
             <ReferenceLine
               yAxisId="kcal"
               y={calorieTarget}
-              stroke="#9CA3AF"
+              stroke="rgb(var(--color-muted))"
               strokeDasharray="4 4"
               strokeWidth={1}
             />
           )}
 
           {/* Görev tamamlama % */}
-          <Bar yAxisId="percent" dataKey="Görev %" fill="#34A853" radius={[4, 4, 0, 0]} maxBarSize={28}>
+          <Bar yAxisId="percent" dataKey="taskPercent" name={t.dash_task_percent} fill="rgb(var(--color-accent))" radius={[4, 4, 0, 0]} maxBarSize={28}>
             {chartData.map((entry, i) => (
               <Cell
                 key={i}
-                fill={entry['Görev %'] >= 80 ? '#34A853' : entry['Görev %'] >= 40 ? '#F59E0B' : '#E5E7EB'}
+                fill={entry.taskPercent >= 80 ? 'rgb(var(--color-accent))' : entry.taskPercent >= 40 ? 'rgb(var(--color-muted))' : 'rgb(var(--color-border))'}
               />
             ))}
           </Bar>
@@ -135,13 +137,14 @@ export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps)
           <Line
             yAxisId="kcal"
             type="monotone"
-            dataKey="Kalori"
-            stroke="#4A90D9"
+            dataKey="calories"
+            name={t.dash_calories}
+            stroke="rgb(var(--color-plan))"
             strokeWidth={2}
             dot={(props) => {
               const { cx = 0, cy = 0, index = 0 } = props as { cx?: number; cy?: number; index?: number }
               const d = chartData[index]
-              const color = d ? getCalorieDotColor(d['Kalori'], calorieTarget) : '#9CA3AF'
+              const color = d ? getCalorieDotColor(d.calories, calorieTarget) : 'rgb(var(--color-muted))'
               return (
                 <circle
                   key={index}
@@ -149,7 +152,7 @@ export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps)
                   cy={cy}
                   r={5}
                   fill={color}
-                  stroke="#fff"
+                  stroke="rgb(var(--color-surface))"
                   strokeWidth={1.5}
                 />
               )
@@ -160,24 +163,20 @@ export function WeeklyStatsChart({ data, calorieTarget }: WeeklyStatsChartProps)
       </ResponsiveContainer>
 
       {/* Kalori durum renk açıklaması */}
-      <div className="flex flex-wrap gap-3 px-1 text-[10px] text-muted">
+      <div className="flex flex-wrap gap-3 px-1 text-xs text-muted">
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2 w-2 rounded-full bg-red-400" />
-          %120+ aşıldı
+          <span className="inline-block h-2 w-2 rounded-full bg-warning" />
+          {t.chart_over}
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: '#F59E0B' }} />
-          %100–120
+          <span className="inline-block h-2 w-2 rounded-full bg-success" />
+          {t.chart_on_target}
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2 w-2 rounded-full bg-green-400" />
-          %80–100
+          <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: 'rgb(var(--color-plan))' }} />
+          {t.chart_under}
         </span>
-        <span className="flex items-center gap-1">
-          <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: '#4A90D9' }} />
-          %80 altı açık
-        </span>
-        <span className="ml-auto opacity-60">--- hedef</span>
+        <span className="ml-auto opacity-60">--- {t.chart_target}</span>
       </div>
     </div>
   )

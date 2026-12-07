@@ -11,14 +11,27 @@ export type ActivityLevel =
   | 'very_active'
   | 'extra_active'
 
-export type FitnessGoal = 'general' | 'muscle_gain' | 'fat_loss'
+/** Web ve mobilin tek hedef anahtarı kümesi; user_profiles.preferences.fitness_goal bunlardan birini taşır. */
+export const FITNESS_GOALS = ['fat_loss', 'muscle_gain', 'general', 'endurance'] as const
+export type FitnessGoal = (typeof FITNESS_GOALS)[number]
 
-export const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
-  sedentary: '🪑 Hareketsiz (Masabaşı)',
-  lightly_active: '🚶 Hafif Aktif (1-3 gün)',
-  moderately_active: '🏃 Orta Aktif (3-5 gün)',
-  very_active: '💪 Çok Aktif (6-7 gün)',
-  extra_active: '🔥 Ekstra Aktif (2x/gün)',
+export type Gender = 'male' | 'female'
+
+/**
+ * Kayıtlı hedefi kanonik anahtara çevirir. Eski mobil değerler ('weight_loss',
+ * 'maintenance') okunurken eşlenir; boş ya da tanınmayan değer null döner,
+ * yani "seçilmedi". Yazarken yalnız kanonik anahtar yazılır.
+ */
+export function normalizeFitnessGoal(raw: unknown): FitnessGoal | null {
+  if (raw === 'weight_loss' || raw === 'fat_loss') return 'fat_loss'
+  if (raw === 'maintenance' || raw === 'general') return 'general'
+  if (raw === 'muscle_gain' || raw === 'endurance') return raw
+  return null
+}
+
+/** Cinsiyeti 'male' | 'female' olarak okur; boş ya da tanınmayan değer null (seçilmedi). */
+export function normalizeGender(raw: unknown): Gender | null {
+  return raw === 'male' || raw === 'female' ? raw : null
 }
 
 const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {
@@ -52,27 +65,43 @@ export function calculateTDEE(params: {
   return Math.round(bmr * ACTIVITY_MULTIPLIERS[activity_level])
 }
 
+/** Hedefin harcamaya oranı: yağ yakımında açık, kas kazanımında fazla. */
+export function goalCalorieFactor(goal: FitnessGoal): number {
+  if (goal === 'fat_loss') return 0.8
+  if (goal === 'muscle_gain') return 1.1
+  return 1
+}
+
 /**
- * TDEE ve hedefe göre makro önerisi üret
+ * Makrolardan kalori (Atwater): 4 x protein + 4 x karbonhidrat + 9 x yağ.
+ * Kalori hedefinin tek doğruluk kaynağı makrolardır (#11).
+ */
+export function caloriesFromMacros(protein_g: number, carbs_g: number, fat_g: number): number {
+  return Math.round(4 * protein_g + 4 * carbs_g + 9 * fat_g)
+}
+
+/**
+ * TDEE ve hedefe göre makro önerisi üret. Dönen kalori yuvarlanmış makrolardan
+ * hesaplanır, böylece kaydedilen hedef makrolarla birebir tutar.
  */
 export function suggestMacrosFromTDEE(
   tdee: number,
   goal: FitnessGoal,
 ): { calories: number; protein_g: number; carbs_g: number; fat_g: number; fiber_g: number } {
-  let calories = tdee
-
-  if (goal === 'fat_loss') calories = Math.round(tdee * 0.8)
-  if (goal === 'muscle_gain') calories = Math.round(tdee * 1.1)
+  const target = Math.round(tdee * goalCalorieFactor(goal))
 
   const proteinRatio = goal === 'fat_loss' ? 0.35 : goal === 'muscle_gain' ? 0.30 : 0.25
   const fatRatio = 0.25
   const carbRatio = 1 - proteinRatio - fatRatio
 
+  const protein_g = Math.round((target * proteinRatio) / 4)
+  const carbs_g = Math.round((target * carbRatio) / 4)
+  const fat_g = Math.round((target * fatRatio) / 9)
   return {
-    calories,
-    protein_g: Math.round((calories * proteinRatio) / 4),
-    carbs_g: Math.round((calories * carbRatio) / 4),
-    fat_g: Math.round((calories * fatRatio) / 9),
+    calories: caloriesFromMacros(protein_g, carbs_g, fat_g),
+    protein_g,
+    carbs_g,
+    fat_g,
     fiber_g: goal === 'fat_loss' ? 35 : 25,
   }
 }
@@ -110,39 +139,6 @@ export function compareMacrosToTarget(
     fiber: calculateMacroProgress(totals.fiber, target.fiber),
   }
 }
-
-/**
- * Kalori kalan hesapla
- */
-export function remainingCalories(currentCalories: number, targetCalories: number): number {
-  return Math.max(0, targetCalories - currentCalories)
-}
-
-/**
- * Makro değerlerini topla
- */
-export function sumMacros(items: Macros[]): Macros {
-  return items.reduce(
-    (acc, item) => ({
-      calories: acc.calories + item.calories,
-      protein: acc.protein + item.protein,
-      carbs: acc.carbs + item.carbs,
-      fat: acc.fat + item.fat,
-      fiber: acc.fiber + item.fiber,
-    }),
-    { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
-  )
-}
-
-/**
- * Gram → kalori dönüştürücüler (Atwater faktörleri)
- */
-export const KCAL_PER_G = {
-  protein: 4,
-  carbs: 4,
-  fat: 9,
-  fiber: 2,
-} as const
 
 // ============================
 // Kalem miktarını elle değiştirme

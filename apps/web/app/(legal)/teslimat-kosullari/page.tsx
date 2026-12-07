@@ -22,7 +22,7 @@ export default function TeslimatPage() {
 
       <Section title="Teslimat / Erişim Süresi">
         <p>
-          Ödemeniz PayTR üzerinden onaylandığı <strong className="text-white/80">anda</strong>, satın aldığınız
+          Ödemeniz PayTR üzerinden onaylandığı <strong className="text-primary">anda</strong>, satın aldığınız
           plana ait tüm özellikler hesabınıza otomatik olarak tanımlanır. Herhangi bir bekleme süresi yoktur.
         </p>
         <p>

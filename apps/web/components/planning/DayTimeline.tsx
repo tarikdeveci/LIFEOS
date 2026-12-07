@@ -13,12 +13,14 @@ import {
 import { useDraggable } from '@dnd-kit/core'
 import type { TimeBlock } from '@lifeos/shared'
 import {
-  BLOCK_TYPE_COLORS,
   minutesBetween,
   parseClockParts,
   APP_DEFAULTS,
 } from '@lifeos/shared'
+import { blockTimeText } from '@/lib/i18nFlex'
+import { withProgramDay } from '@/lib/hooks/useProgramDays'
 import { useLang } from '@/lib/contexts/LangContext'
+import { BLOCK_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 interface DayTimelineProps {
   timeBlocks: TimeBlock[]
@@ -30,6 +32,8 @@ interface DayTimelineProps {
   onBlockDrop?: (blockId: string, newStartTime: string, newEndTime: string) => void
   /** Google takvimindeki dolu aralıklar (gün içi dakika); gri, tıklanamaz. */
   busy?: { start: number; end: number }[]
+  /** Programa bağlı blokların o günkü program günü (blok id'si → gün adı). */
+  programDays?: Record<string, string>
 }
 
 /** Dakikayı "HH:MM" stringe çevirir (0-1439 arası) */
@@ -56,14 +60,15 @@ interface DraggableBlockProps {
   top: number
   height: number
   isDragging: boolean
+  programDay?: string
   onClick?: (block: TimeBlock) => void
 }
 
-function DraggableBlock({ block, top, height, isDragging, onClick }: DraggableBlockProps) {
+function DraggableBlock({ block, top, height, isDragging, programDay, onClick }: DraggableBlockProps) {
   const { t } = useLang()
   const { attributes, listeners, setNodeRef, transform } = useDraggable({ id: block.id })
-  const color = block.color ?? BLOCK_TYPE_COLORS[block.block_type]
-  const label = block.label ?? t[`review_type_${block.block_type}`]
+  const color = block.color ?? BLOCK_COLORS[block.block_type]
+  const label = withProgramDay(block.label ?? t[`review_type_${block.block_type}`], programDay)
   const duration = minutesBetween(block.start_time, block.end_time)
 
   const style: React.CSSProperties = {
@@ -76,7 +81,7 @@ function DraggableBlock({ block, top, height, isDragging, onClick }: DraggableBl
     opacity: isDragging ? 0.4 : 1,
     transform: transform ? `translate(0px, ${transform.y}px)` : undefined,
     borderLeftColor: color,
-    backgroundColor: `${color}15`,
+    backgroundColor: tintOf(color, 8),
     cursor: 'grab',
   }
 
@@ -99,8 +104,8 @@ function DraggableBlock({ block, top, height, isDragging, onClick }: DraggableBl
         {label}
       </p>
       {height > 36 && (
-        <p className="text-[10px] text-muted">
-          {block.start_time.slice(0, 5)}-{block.end_time.slice(0, 5)} ({duration} {t.unit_min_short})
+        <p className="text-xs text-muted">
+          {blockTimeText(block, t, '-')}{block.day_part ? '' : ` (${duration} ${t.unit_min_short})`}
         </p>
       )}
     </div>
@@ -110,7 +115,7 @@ function DraggableBlock({ block, top, height, isDragging, onClick }: DraggableBl
 // ---------- Overlay (sürüklenen klon) ----------
 function BlockOverlay({ block, height }: { block: TimeBlock; height: number }) {
   const { t } = useLang()
-  const color = block.color ?? BLOCK_TYPE_COLORS[block.block_type]
+  const color = block.color ?? BLOCK_COLORS[block.block_type]
   const label = block.label ?? t[`review_type_${block.block_type}`]
   return (
     <div
@@ -118,10 +123,10 @@ function BlockOverlay({ block, height }: { block: TimeBlock; height: number }) {
         width: 'max(200px, 60%)',
         height: Math.max(height, 24),
         borderLeftColor: color,
-        backgroundColor: `${color}25`,
+        backgroundColor: tintOf(color, 15),
         opacity: 0.9,
       }}
-      className="overflow-hidden rounded-lg border-l-4 px-3 py-1.5 shadow-xl"
+      className="overflow-hidden rounded-lg border-l-4 px-3 py-1.5 shadow-soft"
     >
       <p className="truncate text-xs font-semibold" style={{ color }}>{label}</p>
     </div>
@@ -138,6 +143,7 @@ export function DayTimeline({
   onSlotClick,
   onBlockDrop,
   busy = [],
+  programDays,
 }: DayTimelineProps) {
   const hours = useMemo(
     () => Array.from({ length: endHour - startHour }, (_, i) => startHour + i),
@@ -160,7 +166,11 @@ export function DayTimeline({
     const s = parseClockParts(block.start_time)
     const e = parseClockParts(block.end_time)
     const top = (s.h - startHour) * hourHeight + (s.m / 60) * hourHeight
-    const bottom = (e.h - startHour) * hourHeight + (e.m / 60) * hourHeight
+    // Gece yarısını geçen blok (bitiş < başlangıç) çizelgenin sonuna kadar uzar.
+    const crosses = e.h * 60 + e.m < s.h * 60 + s.m
+    const bottom = crosses
+      ? (endHour - startHour) * hourHeight
+      : (e.h - startHour) * hourHeight + (e.m / 60) * hourHeight
     return { top, height: Math.max(bottom - top, 24) }
   }
 
@@ -183,7 +193,7 @@ export function DayTimeline({
 
       const startMin = timeToMinutes(block.start_time)
       const endMin = timeToMinutes(block.end_time)
-      const durationMin = endMin - startMin
+      const durationMin = minutesBetween(block.start_time, block.end_time)
 
       // pixel → dakika
       const deltaMinutes = (delta.y / hourHeight) * 60
@@ -211,16 +221,16 @@ export function DayTimeline({
         {hours.map((hour) => (
           <div
             key={hour}
-            className="absolute left-0 right-0 border-t border-gray-100"
+            className="absolute left-0 right-0 border-t border-border"
             style={{ top: (hour - startHour) * hourHeight }}
           >
-            <span className="absolute -top-2.5 left-0 text-[10px] font-medium text-muted">
+            <span className="absolute -top-2.5 left-0 text-xs font-medium text-muted">
               {String(hour).padStart(2, '0')}:00
             </span>
             {/* Boş slot tıklama */}
             <button
               onClick={() => onSlotClick?.(`${String(hour).padStart(2, '0')}:00`)}
-              className="absolute left-10 right-0 opacity-0 hover:bg-accent/5 hover:opacity-100"
+              className="absolute left-10 right-0 opacity-0 hover:bg-tint-tasks hover:opacity-100"
               style={{ height: hourHeight }}
             />
           </div>
@@ -232,8 +242,8 @@ export function DayTimeline({
             className="absolute left-8 right-0 z-20 flex items-center"
             style={{ top: nowOffset }}
           >
-            <div className="h-2.5 w-2.5 rounded-full bg-danger" />
-            <div className="h-[2px] flex-1 bg-danger" />
+            <div className="h-2.5 w-2.5 rounded-full bg-plan" />
+            <div className="h-[2px] flex-1 bg-plan" />
           </div>
         )}
 
@@ -243,7 +253,7 @@ export function DayTimeline({
           const height = ((b.end - b.start) / 60) * hourHeight
           if (top + height <= 0 || top >= (endHour - startHour) * hourHeight) return null
           return (
-            <div key={`busy-${b.start}`} className="pointer-events-none absolute left-10 right-1 z-0 rounded-lg border border-dashed border-border bg-border/30 px-2 py-0.5 text-[10px] text-muted"
+            <div key={`busy-${b.start}`} className="pointer-events-none absolute left-10 right-1 z-0 rounded-lg border border-dashed border-border bg-border/30 px-2 py-0.5 text-xs text-muted"
               style={{ top: Math.max(0, top), height: Math.max(12, height) }}>
               Meşgul
             </div>
@@ -260,6 +270,7 @@ export function DayTimeline({
               top={pos.top}
               height={pos.height}
               isDragging={draggingId === block.id}
+              programDay={programDays?.[block.id]}
               onClick={onBlockClick}
             />
           )

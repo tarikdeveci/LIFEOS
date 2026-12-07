@@ -47,10 +47,10 @@ export function CarryoverList({ tasks, onOpen, onChanged }: CarryoverListProps) 
                 {task.title}
               </button>
               {task.effort_score > 0 && (
-                <span className="shrink-0 rounded-md bg-border/40 px-1.5 py-0.5 text-[10px] font-medium text-muted">{task.effort_score}h</span>
+                <span className="shrink-0 rounded-md bg-border/40 px-1.5 py-0.5 text-xs font-medium text-muted">{task.effort_score}h</span>
               )}
               <button onClick={() => void run(setStatus(supabase, task.id, 'done'), t.plan_task_done_toast)}
-                className="shrink-0 rounded-lg p-1 text-muted opacity-0 transition-all hover:bg-success/10 hover:text-success group-hover:opacity-100"
+                className="shrink-0 rounded-lg p-1 text-muted opacity-0 transition-all hover:bg-tint-nutrition hover:text-success group-hover:opacity-100"
                 title={t.plan_mark_done}>
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -66,11 +66,11 @@ export function CarryoverList({ tasks, onOpen, onChanged }: CarryoverListProps) 
             </div>
             {shouldAskStillImportant(task) && (
               <div className="mt-2 border-t border-border/40 pt-2">
-                <p className="mb-1.5 text-[10px] text-muted">{t.plan_still_important.replace('{n}', String(task.carry_count))}</p>
+                <p className="mb-1.5 text-xs text-muted">{t.plan_still_important.replace('{n}', String(task.carry_count))}</p>
                 <div className="flex gap-1.5">
-                  <button onClick={() => keepToday(task)} className="rounded-lg bg-accent/10 px-2 py-1 text-[10px] font-medium text-accent hover:bg-accent/20">{t.plan_keep_today}</button>
-                  <button onClick={() => toBacklog(task)} className="rounded-lg bg-border/40 px-2 py-1 text-[10px] font-medium text-muted hover:bg-border/60">{t.plan_to_backlog}</button>
-                  <button onClick={() => void run(deleteTask(supabase, task.id), t.plan_delete)} className="rounded-lg px-2 py-1 text-[10px] font-medium text-muted hover:text-danger">{t.plan_delete}</button>
+                  <button onClick={() => keepToday(task)} className="rounded-lg bg-tint-tasks px-2 py-1 text-xs font-medium text-accent hover:bg-tint-tasks">{t.plan_keep_today}</button>
+                  <button onClick={() => toBacklog(task)} className="rounded-lg bg-border/40 px-2 py-1 text-xs font-medium text-muted hover:bg-border/60">{t.plan_to_backlog}</button>
+                  <button onClick={() => void run(deleteTask(supabase, task.id), t.plan_delete)} className="rounded-lg px-2 py-1 text-xs font-medium text-muted hover:text-danger">{t.plan_delete}</button>
                 </div>
               </div>
             )}

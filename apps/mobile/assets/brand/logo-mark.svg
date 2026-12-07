@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="plan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1BBEF4"/><stop offset="1" stop-color="#159DCA"/></linearGradient>
+    <linearGradient id="workout" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FD8B4B"/><stop offset="1" stop-color="#DF6711"/></linearGradient>
+    <linearGradient id="nutrition" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1CCF6D"/><stop offset="1" stop-color="#15AB59"/></linearGradient>
+    <linearGradient id="tasks" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BA5FD"/><stop offset="1" stop-color="#787EFC"/></linearGradient>
+  </defs>
+  <rect x="31" y="14.5" width="33" height="22" rx="5" fill="url(#plan)"/>
+  <rect x="31" y="39.5" width="33" height="15" rx="5" fill="url(#workout)"/>
+  <rect x="31" y="57.5" width="33" height="21" rx="5" fill="url(#nutrition)"/>
+  <rect x="31" y="81.5" width="66" height="19" rx="5" fill="url(#tasks)"/>
+</svg>

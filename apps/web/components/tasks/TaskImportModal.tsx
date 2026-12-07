@@ -15,7 +15,7 @@ interface TaskImportModalProps {
   onImport: (tasks: ImportedTask[], source?: 'ticktick') => Promise<void>
 }
 
-const FIELD_CLASS = 'w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-primary outline-none placeholder:text-muted/50 focus:border-accent focus:bg-white'
+const FIELD_CLASS = 'w-full rounded-xl border border-border bg-tint-neutral px-4 py-3 text-sm text-primary outline-none placeholder:text-muted/50 focus:border-accent focus:bg-elevated'
 
 /** Düz liste ya da CSV'den görevleri önizleyip backlog'a toplu ekler. */
 export function TaskImportModal({ open, onClose, onImport }: TaskImportModalProps) {
@@ -87,7 +87,7 @@ export function TaskImportModal({ open, onClose, onImport }: TaskImportModalProp
       ) : (
         <div className="space-y-4">
           {result.tasks.length === 0 ? (
-            <p className="rounded-xl bg-gray-50 px-4 py-6 text-center text-sm text-muted">{t.tasks_import_empty}</p>
+            <p className="rounded-xl bg-tint-neutral px-4 py-6 text-center text-sm text-muted">{t.tasks_import_empty}</p>
           ) : (
             <>
               <div className="flex items-center justify-between text-xs text-muted">
@@ -101,10 +101,10 @@ export function TaskImportModal({ open, onClose, onImport }: TaskImportModalProp
                   <button type="button" onClick={flow.selectNone} className="font-medium hover:text-primary">{t.tasks_import_select_none}</button>
                 </div>
               </div>
-              <ul className="max-h-[50vh] divide-y divide-gray-100 overflow-y-auto rounded-xl border border-gray-200">
+              <ul className="max-h-[50vh] divide-y divide-border overflow-y-auto rounded-xl border border-border">
                 {result.tasks.map((task, index) => (
                   <li key={`${index}-${task.title}`}>
-                    <label className="flex cursor-pointer items-start gap-3 px-4 py-2.5 hover:bg-gray-50">
+                    <label className="flex cursor-pointer items-start gap-3 px-4 py-2.5 hover:bg-tint-neutral">
                       <input type="checkbox" checked={flow.selected.has(index)} onChange={() => flow.toggle(index)}
                         className="mt-0.5 h-4 w-4 shrink-0 accent-accent" />
                       <span className="min-w-0 flex-1">
@@ -122,7 +122,7 @@ export function TaskImportModal({ open, onClose, onImport }: TaskImportModalProp
                 ))}
               </ul>
               {result.overLimit > 0 && (
-                <p className="text-xs text-amber-600">
+                <p className="text-xs text-warning">
                   {t.tasks_import_over_limit
                     .replace('{n}', String(result.overLimit))
                     .replace('{limit}', String(TASK_IMPORT_LIMIT))}

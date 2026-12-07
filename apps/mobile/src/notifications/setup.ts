@@ -3,7 +3,10 @@ import * as Device from 'expo-device'
 import Constants from 'expo-constants'
 import { Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { isValidTimeZone } from '@lifeos/shared'
+import { getUserTimezone, updateUserTimezone } from '@lifeos/shared/supabase'
 import { supabase } from '../lib/supabase'
+import { getCurrentT } from '../contexts/LangContext'
 
 // Foreground notification handler
 Notifications.setNotificationHandler({
@@ -17,7 +20,8 @@ Notifications.setNotificationHandler({
 })
 
 /**
- * Cihazın saat dilimini notification_preferences'a yazar.
+ * Cihazın saat dilimini kullanıcının saat dilimi yapar (tek kaynak notification_preferences,
+ * user_profiles.timezone aynası birlikte yazılır: updateUserTimezone).
  *
  * Bildirim saatleri sunucuda bu kolona göre hesaplanıyor. Kayıt anında alınan
  * timezone yetmiyor: kullanıcı taşınabilir, seyahat edebilir, ya da kaydı bu
@@ -30,21 +34,12 @@ export async function syncTimezone(userId: string): Promise<void> {
   } catch {
     return
   }
-  if (!tz) return
+  // Cihaz dilimi çözülemezse kayıtlı değeri UTC ile ezme.
+  if (!isValidTimeZone(tz)) return
 
-  const { data } = await supabase
-    .from('notification_preferences')
-    .select('timezone')
-    .eq('user_id', userId)
-    .maybeSingle()
-
-  // Gereksiz yazma yapma — sadece gerçekten değiştiyse güncelle
-  if (data?.timezone === tz) return
-
-  await supabase
-    .from('notification_preferences')
-    .update({ timezone: tz })
-    .eq('user_id', userId)
+  // Gereksiz yazma yapma, sadece gerçekten değiştiyse güncelle
+  if ((await getUserTimezone(supabase, userId)) === tz) return
+  await updateUserTimezone(supabase, userId, tz)
 }
 
 /** Hesabı bu süreden yeni olan kullanıcı "yeni kullanıcı" sayılır. */
@@ -77,16 +72,26 @@ export async function enableReportOnce(userId: string, accountCreatedAt: string)
   }
 }
 
+export interface PushRegisterOptions {
+  /**
+   * false: izin penceresi açılmaz; yalnızca izin zaten verilmişse token kaydedilir.
+   * Misafir ilk açılışta ve onboarding sonunda false kullanır, izin anlamlı bir anda istenir.
+   */
+  prompt?: boolean
+}
+
 /**
  * Push notification izni iste ve token'ı Supabase'e kaydet
  */
-export async function registerForPushNotificationsAsync(): Promise<string | null> {
+export async function registerForPushNotificationsAsync(options: PushRegisterOptions = {}): Promise<string | null> {
+  const prompt = options.prompt ?? true
+  const t = getCurrentT()
   if (!Device.isDevice) {
     console.warn('Push notifications sadece fiziksel cihazda çalışır')
     return null
   }
 
-  // Expo Go SDK 53+ remote push notifications'ı desteklemiyor — development build gerekli
+  // Expo Go SDK 53+ remote push notifications'ı desteklemiyor, development build gerekli
   const isExpoGo = Constants.appOwnership === 'expo'
   if (isExpoGo) {
     console.warn('Push notifications Expo Go ile çalışmaz. Development build kullanın.')
@@ -96,6 +101,9 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
   // İzin kontrol
   const { status: existingStatus } = await Notifications.getPermissionsAsync()
   let finalStatus = existingStatus
+
+  // prompt: false iken izin yoksa sessizce çıkılır, kullanıcıya hiçbir şey gösterilmez.
+  if (existingStatus !== 'granted' && !prompt) return null
 
   if (existingStatus !== 'granted') {
     const { status } = await Notifications.requestPermissionsAsync()
@@ -156,18 +164,18 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
   // Android kanal ayarla
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
-      name: 'Varsayılan',
+      name: t.misc_channel_default,
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
     })
 
     await Notifications.setNotificationChannelAsync('task-reminders', {
-      name: 'Görev Hatırlatmaları',
+      name: t.misc_channel_tasks,
       importance: Notifications.AndroidImportance.HIGH,
     })
 
     await Notifications.setNotificationChannelAsync('nutrition', {
-      name: 'Beslenme Bildirimleri',
+      name: t.misc_channel_nutrition,
       importance: Notifications.AndroidImportance.DEFAULT,
     })
   }
@@ -180,7 +188,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
  *
  * Silinmezse hesap cihazda kalmaya devam eder. Aynı cihaza başka bir hesapla
  * girildiğinde token iki kullanıcıya birden bağlı olur; her ikisinin bildirimi
- * de aynı cihaza düşer — hem bildirim tekrarlanır hem de cihaz, o an giriş
+ * de aynı cihaza düşer, hem bildirim tekrarlanır hem de cihaz, o an giriş
  * yapmamış hesabın görev ve beslenme özetini gösterir.
  *
  * (user_id, platform) benzersiz olduğu için tek satır siler; token'ı ayrıca

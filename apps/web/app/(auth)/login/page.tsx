@@ -8,22 +8,22 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen">
       {/* Sol panel — Branding */}
-      <div className="relative hidden w-1/2 overflow-hidden bg-gradient-to-br from-[#1A1A2E] via-[#16213E] to-[#0F3460] lg:flex lg:flex-col lg:items-center lg:justify-center">
+      <div className="relative hidden w-1/2 overflow-hidden bg-tint-tasks lg:flex lg:flex-col lg:items-center lg:justify-center">
         {/* Dekoratif daireler */}
-        <div className="absolute -left-20 -top-20 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
-        <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-accent/8 blur-3xl" />
-        <div className="absolute left-1/3 top-1/4 h-48 w-48 rounded-full bg-purple-500/10 blur-3xl" />
+        <div className="absolute -left-20 -top-20 h-80 w-80 rounded-full bg-tint-tasks blur-3xl" />
+        <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-tint-tasks blur-3xl" />
+        <div className="absolute left-1/3 top-1/4 h-48 w-48 rounded-full bg-tint-tasks/10 blur-3xl" />
 
         <div className="z-10 max-w-sm text-center">
-          <div className="mb-6 inline-flex h-24 w-24 items-center justify-center overflow-hidden rounded-[28px] bg-white/10 backdrop-blur-sm">
+          <div className="mb-6 inline-flex h-24 w-24 items-center justify-center overflow-hidden rounded-[28px] bg-surface/10 backdrop-blur-sm">
             <Image src="/logo.png" alt="LifeOS" width={96} height={96} className="h-full w-full object-cover" priority />
           </div>
-          <h2 className="text-3xl font-bold text-white">
+          <h2 className="text-3xl font-bold text-primary">
             Life<span className="text-accent">OS</span>
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/60">
+          <p className="mt-3 text-sm leading-relaxed text-primary">
             Görevlerini akıllıca önceliklendir, günlerini planla, 
-            beslenmeni takip et — hepsi tek bir yerde.
+            beslenmeni takip et; hepsi tek bir yerde.
           </p>
 
           {/* Feature badges */}
@@ -36,7 +36,7 @@ export default function LoginPage() {
             ].map((f) => (
               <span
                 key={f.label}
-                className="inline-flex items-center rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white/80 backdrop-blur-sm"
+                className="inline-flex items-center rounded-full bg-surface/10 px-3 py-1.5 text-xs font-medium text-primary backdrop-blur-sm"
               >
                 {f.label}
               </span>
@@ -50,7 +50,7 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="mb-8 text-center lg:hidden">
-            <div className="mb-3 inline-flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-accent/10">
+            <div className="mb-3 inline-flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-tint-tasks">
               <Image src="/logo.png" alt="LifeOS" width={64} height={64} className="h-full w-full object-cover" priority />
             </div>
             <h1 className="text-2xl font-bold text-primary">

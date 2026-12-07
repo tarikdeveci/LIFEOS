@@ -73,7 +73,7 @@ export function Vitals({ facts }: VitalsProps) {
                 <div className="h-full rounded-full bg-accent" style={{ width: `${ratio * 100}%` }} />
               </div>
             )}
-            {sub !== null && <p className="mt-1 text-[11px] text-subtle">{sub}</p>}
+            {sub !== null && <p className="mt-1 text-xs text-subtle">{sub}</p>}
           </div>
         ))}
       </div>

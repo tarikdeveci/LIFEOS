@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import type { CreateRoutineInput, Routine } from '@lifeos/shared'
+import type { CreateRoutineInput, Routine, RoutineDayOverride } from '@lifeos/shared'
 import { useRoutineStore } from '@lifeos/shared'
 import { supabase } from '@/src/lib/supabase'
 import { GlassCard } from '@/src/components/ui/GlassCard'
@@ -9,7 +9,8 @@ import { CollapsibleTitle } from '@/src/components/planning/CollapsibleTitle'
 import { RoutineSheet, WEEKDAY_ORDER } from '@/src/components/planning/RoutineSheet'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, tintOf } from '@/src/theme/tokens'
+import { dayPartKey } from '@/src/planning/dayPart'
 
 interface Props {
   userId: string
@@ -52,15 +53,19 @@ export function WeeklyRoutines({ userId, blockColors, onChanged }: Props) {
       return r.times_per_week === 7 ? t.routines_habit_daily : t.routines_habit_target.replace('{n}', String(r.times_per_week ?? 1))
     }
     const days = WEEKDAY_ORDER.filter((d) => r.days_of_week.includes(d)).map((d) => names[d]).join(' ')
-    const time = r.start_time ? ` · ${r.start_time.slice(0, 5)}` : ''
+    const time = r.start_time ? ` · ${r.start_time.slice(0, 5)}` : r.day_part ? ` · ${t[dayPartKey(r.day_part)]}` : ''
     const every = r.every_n_weeks > 1 ? ` · ${t.routines_biweekly}` : ''
     return `${days}${time}${every}`
   }
 
-  const handleSave = async (input: CreateRoutineInput) => {
-    if (editing) await updateSeries(supabase, editing.id, input)
-    else await addRoutine(supabase, userId, input)
-    onChanged()
+  const handleSave = async (input: CreateRoutineInput, overrides?: RoutineDayOverride[]) => {
+    if (editing) {
+      await updateSeries(supabase, editing.id, input, undefined, overrides)
+      onChanged()
+    } else {
+      // Kaydet yalnız şablon yazımını bekler; örnekler arka planda üretilir, bitince gün yenilenir.
+      await addRoutine(supabase, userId, input, onChanged, overrides)
+    }
   }
 
   const handleDelete = async () => {
@@ -73,31 +78,32 @@ export function WeeklyRoutines({ userId, blockColors, onChanged }: Props) {
 
   return (
     <GlassCard style={{ marginBottom: spacing[3] }}>
-      <CollapsibleTitle title={t.routines_title} open={expanded} onToggle={() => setExpanded((v) => !v)}
-        summary={active.length === 0 ? t.routines_none_yet : t.routines_count.replace('{n}', String(active.length))}
+      <CollapsibleTitle title={t.routines_title} open={expanded} onToggle={() => { if (!loading && active.length === 0) open(null); else setExpanded((v) => !v) }}
+        summary={active.length === 0 ? t.routines_none_yet : active.length === 1 ? t.routines_count_one : t.routines_count.replace('{n}', String(active.length))}
+
         onAdd={() => open(null)} addLabel={t.routines_add} />
 
       {expanded && (!loading && active.length === 0 ? (
-        <TouchableOpacity onPress={() => open(null)} style={{ alignItems: 'center', gap: spacing[2], paddingVertical: spacing[3] }}>
-          <Ionicons name="repeat-outline" size={26} color={colors.textSubtle} />
+        <TouchableOpacity onPress={() => open(null)} accessibilityRole="button" style={{ alignItems: 'center', gap: spacing[2], paddingVertical: spacing[3] }}>
+          <Ionicons name="repeat-outline" size={26} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
           <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center' }}>{t.routines_empty}</Text>
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, textAlign: 'center' }}>{t.routines_subtitle}</Text>
+          <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, textAlign: 'center' }}>{t.routines_subtitle}</Text>
         </TouchableOpacity>
       ) : (
         <View>
           {active.map((r, i) => {
-            const color = r.kind === 'habit' ? palette.accent : (r.color ?? blockColors[r.block_type] ?? palette.accent)
+            const color = r.kind === 'habit' ? colors.domain.plan : (r.color ?? blockColors[r.block_type] ?? colors.domain.plan)
             return (
-              <TouchableOpacity key={r.id} onPress={() => open(r)}
+              <TouchableOpacity key={r.id} onPress={() => open(r)} accessibilityRole="button"
                 style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], paddingVertical: spacing[3], borderTopWidth: i === 0 ? 0 : 1, borderTopColor: colors.border }}>
-                <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: `${color}1F` }}>
+                <View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: tintOf(colors, color) }}>
                   <Ionicons name={kindIcon(r)} size={16} color={color} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }} numberOfLines={1}>{r.title}</Text>
-                  <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 1 }}>{describe(r)}</Text>
+                  <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary }} numberOfLines={1}>{r.title}</Text>
+                  <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>{describe(r)}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={14} color={colors.textSubtle} />
+                <Ionicons name="chevron-forward" size={14} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
               </TouchableOpacity>
             )
           })}

@@ -5,10 +5,11 @@
 // Prompt'lar ve yanıt ayrıştırma _shared/ai/coach.ts içinde. Buradaki iş:
 // yetkilendirme, erişim kararı ve yönlendirme. Veritabanından bağlam toplama,
 // modele gitme ve yanıtı döndürme rota modüllerinde: planning.ts, tasks.ts,
-// workout.ts, nutrition.ts, lifeSetup.ts, dailyReport.ts.
+// workout.ts, nutrition.ts, lifeSetup.ts, dailyReport.ts, yearReview.ts.
 
 import { serve } from 'https://deno.land/std@0.208.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.47.2'
+import { isAccountRequired } from '../_shared/accountGate.ts'
 import type { Lang } from '../_shared/ai/coach.ts'
 import { notifyFallbackOnce, type NoticeClient } from '../_shared/ai/fallbackNotice.ts'
 import { bindRoute, getRouter } from '../_shared/ai/llm/index.ts'
@@ -23,6 +24,7 @@ import { withAiMode, type RouteContext, type SuggestRequest } from './request.ts
 import { handleBrainDump, handleTaskPriority } from './tasks.ts'
 import { userTimeZone } from './time.ts'
 import { handleWorkoutPlan, handleWorkoutProgramChat } from './workout.ts'
+import { handleYearReview } from './yearReview.ts'
 
 serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(req)
@@ -53,6 +55,8 @@ serve(async (req: Request) => {
     } = await supabase.auth.getUser()
 
     if (!user) return json({ error: 'Unauthorized' }, 401)
+    // Misafir ve onaysız e-posta: ücretsiz AI haklarına da erişemez (misafir modu, spec bölüm 9).
+    if (isAccountRequired(user)) return json({ error: 'Account required', code: 'account_required' }, 403)
 
     const body: SuggestRequest = await req.json()
     const { type, language, today: clientToday, task_id } = body
@@ -65,14 +69,10 @@ serve(async (req: Request) => {
     // Ölçüm burada, istemcide değil: web'de AI çağrısı beş ayrı bileşene
     // dağılmış durumda ve mobil ayrı bir yoldan geliyor. Her rota tek model
     // çağrısı yapıyor; satır o çağrıdan hemen sonra token ve USD maliyetiyle
-    // yazılır. `supabase` kullanıcının JWT'siyle çalışıyor, RLS insert
-    // politikasından geçiyor.
-    // Ücretsiz katmanda rezervasyon satırını kapatmak için service role gerekir
-    // (events kullanıcıya yalnızca INSERT açık; satırı kullanıcı güncelleyemez).
-    const settleClient = access.tier === 'free'
-      ? createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-      : null
-    ledger = new AiLedger(supabase, user.id, type, access.tier, settleClient)
+    // yazılır. Satırı service role yazar (078: kullanıcı `ai_used` ekleyemez);
+    // ücretsiz katmanın rezervasyonu kullanıcının JWT'siyle (`supabase`) alınır.
+    const serviceClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
+    ledger = new AiLedger(supabase, user.id, type, access.tier, serviceClient)
 
     const lang: Lang = language === 'en' ? 'en' : 'tr'
 
@@ -103,6 +103,7 @@ serve(async (req: Request) => {
       if (type === 'nutrition_chat') return await handleNutritionChat(route)
       if (type === 'life_setup') return await handleLifeSetup(route)
       if (type === 'daily_report') return await handleDailyReport(route)
+      if (type === 'year_review') return await handleYearReview(route)
       return json({ error: 'Geçersiz istek tipi' }, 400)
     }
     const response = await dispatch()
@@ -123,10 +124,10 @@ serve(async (req: Request) => {
     await ledger?.abandon()
     await ledger?.flush()
     console.error('ai-suggest error:', error)
-    const message = error instanceof Error ? error.message : String(error)
     console.error('ai-suggest stack:', error instanceof Error ? error.stack : undefined)
+    // İç hata metni (model sağlayıcı yanıtı, SQL hatası) istemciye gitmez, yalnızca log'a yazılır.
     return new Response(
-      JSON.stringify({ error: 'AI öneri oluşturulurken hata oluştu', detail: message }),
+      JSON.stringify({ error: 'AI öneri oluşturulurken hata oluştu' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     )
   }

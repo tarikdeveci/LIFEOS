@@ -8,10 +8,9 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const baseInputClass = [
-  'w-full rounded-lg border px-3 py-2 text-sm text-primary outline-none transition-colors',
-  'placeholder:text-muted/60',
+  'w-full min-h-11 rounded-xl border px-3 py-2 text-sm text-primary outline-none transition-colors',
+  'placeholder:text-subtle',
   'bg-surface',
-  'dark:bg-surface dark:text-primary',
 ].join(' ')
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -34,7 +33,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           } ${className}`}
           {...props}
         />
-        {error && <p className="text-xs text-danger">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
       </div>
     )
   },
@@ -66,7 +65,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           } ${className}`}
           {...props}
         />
-        {error && <p className="text-xs text-danger">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
       </div>
     )
   },

@@ -69,8 +69,8 @@ function ItemCard({ item, onDone, onUndo, onMark, onReason }: ItemCardProps) {
   const choice = (label: string, active: boolean, primary: boolean, onClick: () => void) => (
     <button onClick={onClick} aria-pressed={active} aria-label={`${item.title}: ${label}`}
       className={`flex flex-1 items-center justify-center gap-1 rounded-lg border px-2 py-2 text-xs font-semibold transition-colors ${
-        active ? 'border-accent bg-accent/10 text-accent'
-          : primary ? 'border-transparent bg-accent/10 text-accent hover:bg-accent/20'
+        active ? 'border-accent/30 bg-tint-tasks text-accent'
+          : primary ? 'border-transparent bg-tint-tasks text-accent hover:bg-tint-tasks'
             : 'border-border text-muted hover:text-primary'}`}>
       {primary && <Check className="h-3.5 w-3.5" />}
       {label}
@@ -98,7 +98,7 @@ function ItemCard({ item, onDone, onUndo, onMark, onReason }: ItemCardProps) {
                 <button key={reason} onClick={() => onReason(item.key, reason)} aria-pressed={active}
                   aria-label={fill(t.report_reason_a11y, { reason: labels[reason] })}
                   className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-                    active ? 'border-accent bg-accent/10 font-semibold text-accent' : 'border-border text-muted hover:text-primary'}`}>
+                    active ? 'border-accent/30 bg-tint-tasks font-semibold text-accent' : 'border-border text-muted hover:text-primary'}`}>
                   {labels[reason]}
                 </button>
               )

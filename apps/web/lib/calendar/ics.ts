@@ -64,16 +64,6 @@ export function zonedToUtc(date: string, time: string, timeZone: string): Date {
   return new Date(wall - offsetMs(guess, timeZone))
 }
 
-/** Bir anın o saat dilimindeki takvim günü, YYYY-MM-DD. */
-export function localDate(instant: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(instant)
-}
-
-export function addDays(date: string, days: number): string {
-  const [year = 0, month = 1, day = 1] = date.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
-}
-
 function formatUtc(instant: Date): string {
   return instant.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 }
@@ -106,9 +96,17 @@ export function foldLine(line: string): string {
   return chunks.join('\r\n')
 }
 
+function nextDay(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 1)
+  return d.toISOString().slice(0, 10)
+}
+
 function eventLines(block: FeedBlock, input: CalendarInput, stamp: string): string[] {
   const start = zonedToUtc(block.date, block.start, input.timeZone)
-  const end = zonedToUtc(block.date, block.end, input.timeZone)
+  // Bitiş başlangıçtan küçük veya eşitse (23:00 - 07:00, 00:00) blok ertesi gün biter.
+  const endDate = block.end <= block.start ? nextDay(block.date) : block.date
+  const end = zonedToUtc(endDate, block.end, input.timeZone)
   const updated = block.updatedAt ? new Date(block.updatedAt) : null
   return [
     'BEGIN:VEVENT',

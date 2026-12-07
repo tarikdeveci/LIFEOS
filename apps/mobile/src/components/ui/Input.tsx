@@ -1,24 +1,26 @@
 import { TextInput, TouchableOpacity, View, Text, type TextInputProps, type ViewStyle, type StyleProp } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTheme } from '../../contexts/ThemeContext'
-import { radius, fontSize, spacing } from '../../theme/tokens'
+import { radius, fontSize, spacing, fontWeight } from '../../theme/tokens'
 
 interface BaseProps extends TextInputProps {
   label?: string
   containerStyle?: StyleProp<ViewStyle>
+  /** Doluysa alanın altında hata metni olarak gösterilir. */
+  error?: string
 }
 
 /** onClear verilirse kutu doluyken sağda bir temizle (×) düğmesi çıkar; ekran okuyucu etiketi zorunlu. */
 type Props = BaseProps & ({ onClear?: undefined; clearLabel?: undefined } | { onClear: () => void; clearLabel: string })
 
-export function Input({ label, containerStyle, style, onClear, clearLabel, ...props }: Props) {
+export function Input({ label, containerStyle, style, onClear, clearLabel, error, ...props }: Props) {
   const { colors } = useTheme()
   const showClear = !!onClear && !!props.value
 
   return (
     <View style={containerStyle}>
       {label && (
-        <Text style={{ fontSize: fontSize.sm, fontWeight: '500', color: colors.textMuted, marginBottom: spacing[1] }}>
+        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.textMuted, marginBottom: spacing[1] }}>
           {label}
         </Text>
       )}
@@ -29,7 +31,7 @@ export function Input({ label, containerStyle, style, onClear, clearLabel, ...pr
             {
               backgroundColor: colors.inputBg,
               borderWidth: 1,
-              borderColor: colors.inputBorder,
+              borderColor: error ? colors.danger : colors.inputBorder,
               borderRadius: radius.lg,
               paddingHorizontal: spacing[4],
               paddingVertical: 13,
@@ -53,6 +55,11 @@ export function Input({ label, containerStyle, style, onClear, clearLabel, ...pr
           </TouchableOpacity>
         )}
       </View>
+      {!!error && (
+        <Text accessibilityLiveRegion="polite" style={{ fontSize: fontSize.sm, color: colors.danger, marginTop: spacing[1] }}>
+          {error}
+        </Text>
+      )}
     </View>
   )
 }

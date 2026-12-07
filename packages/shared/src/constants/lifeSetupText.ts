@@ -4,6 +4,16 @@
 
 export const lifeSetupEn = {
   setup_link: 'Set up my life plan',
+  // İlk açılış adımı ve uygulama içindeki girişler (mobil).
+  setup_step_title: 'Describe your week',
+  setup_step_body: 'Write your routines, habits and goals in your own words, or speak with the keyboard mic. LifeOS turns them into a plan and you check it before anything is saved.',
+  setup_skip: 'Not now',
+  setup_chip_morning: 'My mornings:',
+  setup_chip_sport: 'My workout days:',
+  setup_chip_goal: 'My goal this month:',
+  setup_entry: 'Describe your plan',
+  setup_card_title: 'Set up your week in a minute',
+  setup_card_body: 'Describe your routines and goals, LifeOS builds the plan.',
   setup_title: 'Set up my life plan',
   setup_hint: 'Describe your routines, goals and how you like your days to run, in your own words. You review everything before anything is saved.',
   setup_placeholder: 'e.g. I work out Mon, Wed, Fri mornings, 42 day program, started 10 days ago. Prayers are not tracked. At most 3 heavy tasks a day. Learn English this quarter.',
@@ -63,6 +73,15 @@ export const lifeSetupEn = {
 
 export const lifeSetupTr: typeof lifeSetupEn = {
   setup_link: 'Hayat planımı kur',
+  setup_step_title: 'Haftanı anlat',
+  setup_step_body: 'Rutinlerini, alışkanlıklarını ve hedeflerini kendi cümlelerinle yaz ya da klavyenin mikrofonuyla söyle. LifeOS bunları plana çevirir, kaydetmeden önce sen bakarsın.',
+  setup_skip: 'Şimdilik geç',
+  setup_chip_morning: 'Sabahlarım:',
+  setup_chip_sport: 'Spor günlerim:',
+  setup_chip_goal: 'Bu ayki hedefim:',
+  setup_entry: 'Planını anlat',
+  setup_card_title: 'Haftanı bir dakikada kur',
+  setup_card_body: 'Rutinlerini ve hedeflerini anlat, planı LifeOS kursun.',
   setup_title: 'Hayat planımı kur',
   setup_hint: 'Rutinlerini, hedeflerini ve günlerinin nasıl işlemesini istediğini kendi cümlelerinle anlat. Hiçbir şey kaydedilmeden önce hepsini gözden geçirirsin.',
   setup_placeholder: 'Örn. Pzt, Çar, Cum sabahları spor yapıyorum, 42 günlük program, 10 gün önce başladım. Namazlar sayaçsız olsun. Günde en çok 3 ağır iş. Bu çeyrekte İngilizce öğren.',

@@ -3,9 +3,11 @@ import type {
   CreateRoutineInput,
   Routine,
   RoutineCompletion,
+  RoutineDayOverride,
   RoutineProgress,
   UpdateRoutineInput,
 } from '../types/routine'
+import type { Workout } from '../types/workout'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Supabase = SupabaseClient<any>
@@ -27,8 +29,8 @@ export async function getRoutines(supabase: Supabase, userId: string): Promise<R
   return data as unknown as Routine[]
 }
 
-/** Rutini kaydeder ve örneklerini hemen üretir (block 90 gün, task 7 gün). */
-export async function createRoutine(
+/** Sadece şablonu yazar (1 istek); örnekler `generateRoutineInstancesFor` ile üretilir. */
+export async function insertRoutine(
   supabase: Supabase,
   userId: string,
   input: CreateRoutineInput,
@@ -40,17 +42,89 @@ export async function createRoutine(
       user_id: userId,
       times_per_week: input.kind === 'habit' ? input.times_per_week : null,
       times_per_day: input.kind === 'habit' ? input.times_per_day ?? null : null,
+      habit_routine_id: input.kind === 'block' ? input.habit_routine_id ?? null : null,
     })
     .select()
     .single()
 
   if (error) throw error
-  // Rutin yazıldı: örnek üretimi başarısız diye hata fırlatılırsa kullanıcı tekrar dener ve
-  // ikinci seri oluşur. Bir kez daha denenir; yine olmazsa gece cron'u (00:10) üretir.
+  return data as unknown as Routine
+}
+
+/**
+ * Rutin yazıldıktan sonra örnekleri üretir (block 90 gün, task 7 gün). Başarısızlık hata
+ * fırlatmaz: fırlatılırsa kullanıcı tekrar dener ve ikinci seri oluşur. Bir kez daha denenir;
+ * yine olmazsa gece cron'u (00:10) üretir.
+ */
+async function generateRoutineInstances(supabase: Supabase): Promise<void> {
   await materializeMyRoutines(supabase)
     .catch(() => materializeMyRoutines(supabase))
     .catch(() => undefined)
-  return data as unknown as Routine
+}
+
+/** Rutinin güne göre farklı saat ve süreleri (082). */
+export async function getRoutineDayOverrides(supabase: Supabase, routineId: string): Promise<RoutineDayOverride[]> {
+  const { data, error } = await supabase
+    .from('routine_day_overrides')
+    .select('day_of_week, start_time, end_time, minutes')
+    .eq('routine_id', routineId)
+    .order('day_of_week')
+
+  if (error) throw error
+  return data as unknown as RoutineDayOverride[]
+}
+
+/**
+ * Override listesini tümüyle değiştirir ([] = hepsini kaldır) ve fromDate'den (en erken bugün)
+ * itibaren örnekleri yeniden üretir; elle düzenlenmiş ve bitmiş örnekler kalır.
+ */
+export async function setRoutineDayOverrides(
+  supabase: Supabase,
+  routineId: string,
+  overrides: RoutineDayOverride[],
+  fromDate?: string,
+): Promise<void> {
+  const { error } = await supabase.rpc('set_routine_day_overrides', {
+    p_routine: routineId,
+    p_overrides: overrides,
+    p_from: fromDate ?? null,
+  })
+  if (error) throw error
+}
+
+/**
+ * Override'lı yeni rutinin örneklerini üretir: RPC hem yazar hem üretir. Başarısızsa örnekler
+ * şablonla üretilir (rutin kayıtlı kalır, kullanıcı farklı günleri düzenlemede yeniden kurar).
+ */
+async function generateWithOverrides(
+  supabase: Supabase,
+  routineId: string,
+  overrides: RoutineDayOverride[] | undefined,
+): Promise<void> {
+  if (!overrides?.length) return generateRoutineInstances(supabase)
+  await setRoutineDayOverrides(supabase, routineId, overrides)
+    .catch(() => generateRoutineInstances(supabase))
+}
+
+/** Rutini kaydeder ve örneklerini hemen üretir: 2 ardışık istek (yazma, üretim). */
+export async function createRoutine(
+  supabase: Supabase,
+  userId: string,
+  input: CreateRoutineInput,
+  overrides?: RoutineDayOverride[],
+): Promise<Routine> {
+  const routine = await insertRoutine(supabase, userId, input)
+  await generateWithOverrides(supabase, routine.id, overrides)
+  return routine
+}
+
+/** Şablon yazıldıktan sonra arka planda üretim (store'un hızlı kayıt yolu). */
+export function generateRoutineInstancesFor(
+  supabase: Supabase,
+  routineId: string,
+  overrides?: RoutineDayOverride[],
+): Promise<void> {
+  return generateWithOverrides(supabase, routineId, overrides)
 }
 
 /**
@@ -71,12 +145,14 @@ export class RoutineRegenerateError extends Error {
  * "Bu ve sonrakiler": şablonu günceller, fromDate'den (en erken bugün) itibaren
  * elle düzenlenmemiş ve bitmemiş örnekleri yeni şablonla yeniden üretir.
  * Geçmiş ve "sadece bu" ile değiştirilmiş örnekler olduğu gibi kalır.
+ * overrides verilirse güne göre saatler de değişir; yeniden üretim tek RPC'de olur.
  */
 export async function updateRoutineSeries(
   supabase: Supabase,
   routineId: string,
   input: UpdateRoutineInput,
   fromDate?: string,
+  overrides?: RoutineDayOverride[],
 ): Promise<Routine> {
   const { data, error } = await supabase
     .from('routines')
@@ -86,10 +162,16 @@ export async function updateRoutineSeries(
     .single()
 
   if (error) throw error
-  const { error: rpcError } = await supabase.rpc('regenerate_routine', {
-    p_routine: routineId,
-    p_from: fromDate ?? null,
-  })
+  const { error: rpcError } = overrides
+    ? await supabase.rpc('set_routine_day_overrides', {
+        p_routine: routineId,
+        p_overrides: overrides,
+        p_from: fromDate ?? null,
+      })
+    : await supabase.rpc('regenerate_routine', {
+        p_routine: routineId,
+        p_from: fromDate ?? null,
+      })
   if (rpcError) throw new RoutineRegenerateError(data as unknown as Routine, rpcError)
   return data as unknown as Routine
 }
@@ -156,4 +238,36 @@ export async function setHabitCount(
     .eq('routine_id', routineId)
     .eq('completed_on', day)
   if (error) throw error
+}
+
+/** Programa bağlı rutinlerin bugünden sonraki blokları (program günü dağıtımı için). */
+export async function getUpcomingRoutineBlocks(
+  supabase: Supabase,
+  routineIds: string[],
+  fromDate: string,
+): Promise<Array<{ id: string; routine_id: string; date: string; start_time: string }>> {
+  if (routineIds.length === 0) return []
+  const { data, error } = await supabase
+    .from('time_blocks')
+    .select('id, routine_id, date, start_time')
+    .in('routine_id', routineIds)
+    .gte('date', fromDate)
+    .order('date')
+    .order('start_time')
+    .limit(1000)
+  if (error) throw error
+  return (data ?? []) as Array<{ id: string; routine_id: string; date: string; start_time: string }>
+}
+
+/** Programlardan yapılan son antrenmanlar; `fetchHistory`nin 14 kayıtlık penceresi başka programlarla dolabilir. */
+export async function getProgramWorkoutHistory(supabase: Supabase, userId: string): Promise<Workout[]> {
+  const { data, error } = await supabase
+    .from('workouts')
+    .select('*')
+    .eq('user_id', userId)
+    .like('name', '%·%')
+    .order('date', { ascending: false })
+    .limit(60)
+  if (error) throw error
+  return (data ?? []) as Workout[]
 }

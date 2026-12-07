@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import type { CreateRoutineInput, Routine } from '@lifeos/shared'
-import { todayDate, habitDoneDays, habitWeekProgress, isRoutineActiveOn, useRoutineStore } from '@lifeos/shared'
+import { blocksLinkedToHabit, todayDate, habitDoneDays, habitWeekProgress, isRoutineActiveOn, useRoutineStore } from '@lifeos/shared'
 import { supabase } from '@/lib/supabase/client'
 import { useLang } from '@/lib/contexts/LangContext'
 import { useToast } from '@/components/ui/Toast'
@@ -46,7 +46,7 @@ export function HabitsToday({ userId }: HabitsTodayProps) {
         <button onClick={() => openForm(null)}
           className="w-full rounded-xl border border-dashed border-border px-3 py-3 text-left transition-colors hover:border-accent">
           <span className="block text-xs font-semibold text-accent">+ {t.habits_add}</span>
-          <span className="mt-0.5 block text-[11px] text-muted">{t.habits_empty_hint}</span>
+          <span className="mt-0.5 block text-xs text-muted">{t.habits_empty_hint}</span>
         </button>
       ) : (
         <div className="space-y-1.5">
@@ -56,16 +56,23 @@ export function HabitsToday({ userId }: HabitsTodayProps) {
             const perDay = h.times_per_day
             const doneToday = count >= (perDay ?? 1)
             const week = habitWeekProgress(habitDoneDays(own, perDay), h.times_per_week ?? 1, today)
+            // Bağlı blok varsa (083) alışkanlık blok bitince kendiliğinden işaretlenir.
+            const linked = blocksLinkedToHabit(routines, h.id)
             return (
               <div key={h.id} className="flex items-center gap-2 rounded-xl bg-background/60 px-3 py-2">
                 {perDay === null && (
                   <input type="checkbox" checked={doneToday} className="rounded" aria-label={h.title}
                     onChange={(e) => write(h.id, e.target.checked ? 1 : 0)} />
                 )}
-                <button onClick={() => openForm(h)} className="flex-1 truncate text-left text-xs font-medium text-primary hover:text-accent">
-                  {h.title}
+                <button onClick={() => openForm(h)} className="min-w-0 flex-1 text-left text-xs font-medium text-primary hover:text-accent">
+                  <span className="block truncate">{h.title}</span>
+                  {linked.length > 0 && (
+                    <span className="block truncate text-xs font-normal text-muted">
+                      {t.ux_habit_linked_hint.replace('{title}', linked.map((b) => b.title).join(', '))}
+                    </span>
+                  )}
                 </button>
-                <span className={`shrink-0 text-[10px] font-medium tabular-nums ${doneToday || week.met ? 'text-success' : 'text-muted'}`}>
+                <span className={`shrink-0 text-xs font-medium tabular-nums ${doneToday || week.met ? 'text-success' : 'text-muted'}`}>
                   {perDay
                     ? t.habits_today.replace('{done}', String(count)).replace('{target}', String(perDay))
                     : t.habits_progress.replace('{done}', String(week.done)).replace('{target}', String(week.target))}
@@ -73,9 +80,9 @@ export function HabitsToday({ userId }: HabitsTodayProps) {
                 {perDay !== null && (
                   <div className="flex shrink-0 items-center gap-1">
                     <button onClick={() => write(h.id, count - 1)} disabled={count === 0} aria-label="-1"
-                      className="h-6 w-6 rounded-lg bg-surface text-xs font-bold text-muted hover:text-primary disabled:opacity-30">−</button>
+                      className="h-9 w-9 coarse:h-11 coarse:w-11 rounded-lg bg-surface text-sm font-bold text-muted hover:text-primary disabled:opacity-30">−</button>
                     <button onClick={() => write(h.id, count + 1)} aria-label="+1"
-                      className={`h-6 w-6 rounded-lg text-xs font-bold ${doneToday ? 'bg-success/15 text-success' : 'bg-accent/10 text-accent hover:bg-accent/20'}`}>+</button>
+                      className={`h-9 w-9 coarse:h-11 coarse:w-11 rounded-lg text-sm font-bold ${doneToday ? 'bg-tint-nutrition text-success' : 'bg-tint-tasks text-accent hover:bg-accent/20'}`}>+</button>
                   </div>
                 )}
               </div>

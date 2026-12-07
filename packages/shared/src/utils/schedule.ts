@@ -16,7 +16,7 @@ export interface BlockTiming {
   phase: BlockPhase
   /** Bloğun başlangıcı, gün içi dakika (0-1439) */
   startMinute: number
-  /** Bloğun bitişi, gün içi dakika. Gece yarısını aşan blok 1440'a sabitlenir. */
+  /** Bloğun başladığı gündeki bitişi, gün içi dakika. Gece yarısını aşan blok 1440'a sabitlenir. */
   endMinute: number
   /** Blok süresi (dakika). En az 1. */
   durationMinutes: number
@@ -50,15 +50,16 @@ export function minutesToClock(minutes: number): string {
 }
 
 /**
- * Dakikayı kısa süre etiketine çevirir: 95 → '1s 35d' (tr) / '1h 35m' (en).
+ * Dakikayı kısa süre etiketine çevirir: 95 → '1 sa 35 dk' (tr) / '1h 35m' (en).
  * 60'ın altında sadece dakika gösterir.
  */
 export function formatDuration(minutes: number, lang: 'tr' | 'en' = 'tr'): string {
   const total = Math.max(0, Math.round(minutes))
   const h = Math.floor(total / 60)
   const m = total % 60
-  const hourUnit = lang === 'tr' ? 's' : 'h'
-  const minuteUnit = lang === 'tr' ? 'd' : 'm'
+  // Türkçede tek harf ('1s', '48d') saniye ve gün gibi okunur; kısaltma boşlukla yazılır.
+  const hourUnit = lang === 'tr' ? ' sa' : 'h'
+  const minuteUnit = lang === 'tr' ? ' dk' : 'm'
 
   if (h === 0) return `${m}${minuteUnit}`
   if (m === 0) return `${h}${hourUnit}`
@@ -77,9 +78,11 @@ export function blockTiming(
 ): BlockTiming {
   const startMinute = clockToMinutes(block.start_time)
   const rawEnd = clockToMinutes(block.end_time)
-  // 00:00 bitiş veya ters aralık = gece yarısına kadar süren blok
-  const endMinute = rawEnd <= startMinute ? 1440 : rawEnd
-  const durationMinutes = Math.max(1, endMinute - startMinute)
+  // Bitiş başlangıçtan küçük (veya 00:00) = blok ertesi gün biter. `trueEnd` gerçek bitiş
+  // (1440'ı aşabilir), `endMinute` bloğun BAŞLADIĞI gündeki yerleşimi (1440'a sabit).
+  const trueEnd = rawEnd > startMinute ? rawEnd : 1440 + rawEnd
+  const endMinute = Math.min(trueEnd, 1440)
+  const durationMinutes = Math.max(1, trueEnd - startMinute)
 
   if (nowMinute < startMinute) {
     return {
@@ -94,7 +97,7 @@ export function blockTiming(
     }
   }
 
-  if (nowMinute >= endMinute) {
+  if (nowMinute >= trueEnd) {
     return {
       phase: 'past',
       startMinute,
@@ -114,7 +117,7 @@ export function blockTiming(
     endMinute,
     durationMinutes,
     progress: elapsedMinutes / durationMinutes,
-    remainingMinutes: endMinute - nowMinute,
+    remainingMinutes: trueEnd - nowMinute,
     minutesUntilStart: 0,
     elapsedMinutes,
   }
@@ -129,7 +132,11 @@ export function blockTimingForDate(
   now: Date = new Date(),
 ): BlockTiming {
   const today = toDateString(now)
-  if (block.date < today) return blockTiming(block, 1440)
+  if (block.date < today) {
+    // Dünden başlayıp bugün biten gece bloğu hâlâ sürüyor olabilir.
+    const yesterday = toDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))
+    return blockTiming(block, block.date === yesterday ? 1440 + minutesOfDay(now) : 2880)
+  }
   if (block.date > today) return blockTiming(block, -1)
   return blockTiming(block, minutesOfDay(now))
 }

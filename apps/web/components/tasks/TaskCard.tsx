@@ -1,7 +1,7 @@
 'use client'
 
 import type { Task, TaskStatus } from '@lifeos/shared'
-import { TASK_STATUS_COLORS, todayDate, wsjfToPriorityLabel } from '@lifeos/shared'
+import { TASK_STATUS_COLORS, todayDate, hasCustomPriority, wsjfToPriorityLabel } from '@lifeos/shared'
 import { useLang } from '@/lib/contexts/LangContext'
 import { Badge } from '@/components/ui/Badge'
 
@@ -18,26 +18,27 @@ function PriorityIndicator({ score }: { score: number }) {
   const { t } = useLang()
   const label = wsjfToPriorityLabel(score)
   const config = {
-    critical: { color: 'bg-danger', label: t.tcard_priority_critical },
-    high: { color: 'bg-warning', label: t.tcard_priority_high },
-    medium: { color: 'bg-accent', label: t.tcard_priority_medium },
-    low: { color: 'bg-gray-300', label: t.tcard_priority_low },
+    critical: { color: 'bg-tint-tasks text-accent', label: t.tcard_priority_critical },
+    high: { color: 'bg-tint-tasks text-accent', label: t.tcard_priority_high },
+    medium: { color: 'bg-tint-tasks text-accent', label: t.tcard_priority_medium },
+    low: { color: 'bg-tint-neutral text-muted', label: t.tcard_priority_low },
   }[label]
 
   return (
-    <span title={t.tcard_priority.replace('{score}', score.toFixed(2))} className={`rounded-full px-2 py-0.5 text-[10px] font-semibold text-white ${config.color}`}>
+    <span title={t.tcard_priority.replace('{score}', score.toFixed(2))} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${config.color}`}>
       {config.label}
     </span>
   )
 }
 
 function EffortBar({ effort }: { effort: number }) {
+  const { t } = useLang()
   return (
-    <div className="flex gap-0.5" title={`Efor: ${effort}/5`}>
+    <div className="flex gap-0.5" title={t.tcard_effort.replace('{n}', String(effort))}>
       {[1, 2, 3, 4, 5].map((i) => (
         <div
           key={i}
-          className={`h-1.5 w-2 rounded-full ${i <= effort ? 'bg-purple-400' : 'bg-gray-200'}`}
+          className={`h-1.5 w-2 rounded-full ${i <= effort ? 'bg-accent' : 'bg-border'}`}
         />
       ))}
     </div>
@@ -63,7 +64,7 @@ export function TaskCard({ task, onClick, onStatusChange, compact = false, repea
   return (
     <div
       onClick={() => onClick?.(task)}
-      className={`group rounded-xl border border-gray-100 bg-white p-3 transition-all duration-150 ${
+      className={`group rounded-xl border border-border bg-surface p-3 transition-all duration-150 ${
         onClick ? 'cursor-pointer hover:border-accent/30 hover:shadow-md' : ''
       } ${isDone ? 'opacity-60' : ''}`}
     >
@@ -73,8 +74,8 @@ export function TaskCard({ task, onClick, onStatusChange, compact = false, repea
           onClick={handleCheckbox}
           className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
             isDone
-              ? 'border-success bg-success text-white'
-              : 'border-gray-300 hover:border-accent'
+              ? 'border-success bg-success text-on-fill'
+              : 'border-border hover:border-accent'
           }`}
         >
           {isDone && (
@@ -87,7 +88,8 @@ export function TaskCard({ task, onClick, onStatusChange, compact = false, repea
         {/* Content */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <PriorityIndicator score={task.priority_score} />
+            {/* Varsayılan görev 1.5 ile "Yüksek" görünmesin: etiket yalnız öncelik ayarlanınca (mobildeki gibi). */}
+            {hasCustomPriority(task) && <PriorityIndicator score={task.priority_score} />}
             <h3 className={`text-sm font-medium ${isDone ? 'line-through text-muted' : 'text-primary'}`}>
               {task.title}
             </h3>
@@ -108,12 +110,12 @@ export function TaskCard({ task, onClick, onStatusChange, compact = false, repea
             <EffortBar effort={task.effort_score} />
 
             {task.estimated_minutes && (
-              <span className="text-xs text-muted">Sure: {task.estimated_minutes} dk</span>
+              <span className="text-xs text-muted">{t.tcard_duration.replace('{n}', String(task.estimated_minutes))}</span>
             )}
 
             {task.due_date && (
-              <span className={`text-xs ${isPastDue ? 'font-medium text-danger' : 'text-muted'}`}>
-                Son tarih: {task.due_date}
+              <span className={`text-xs ${isPastDue ? 'font-medium text-warning' : 'text-muted'}`}>
+                {t.tcard_due.replace('{date}', task.due_date)}
               </span>
             )}
 
@@ -125,11 +127,6 @@ export function TaskCard({ task, onClick, onStatusChange, compact = false, repea
               <span className="text-xs text-muted">+{task.tags.length - 3}</span>
             )}
           </div>
-        </div>
-
-        {/* Priority score */}
-        <div className="shrink-0 text-right">
-          <span className="text-xs font-semibold text-muted">{task.priority_score.toFixed(1)}</span>
         </div>
       </div>
     </div>

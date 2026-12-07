@@ -5,6 +5,8 @@ export type BlockType = 'task' | 'routine' | 'break' | 'focus' | 'meal' | 'worko
 /** Yaşam alanı (065): sabah özeti ve gün raporu işleri buna göre ayırır. */
 export type LifeArea = 'career' | 'health' | 'personal' | 'spiritual' | 'social'
 export type RecurrenceType = 'daily' | 'weekly' | 'biweekly' | 'monthly'
+/** 084: saat yerine gün bölümü; varsayılan başlangıçlar 08:00, 12:00, 15:00, 19:00. */
+export type DayPart = 'morning' | 'noon' | 'afternoon' | 'evening'
 
 export interface TimeBlock {
   id: string
@@ -34,6 +36,9 @@ export interface TimeBlock {
   /** Kullanıcı bloğu bitirdiğini işaretlediği an; NULL = tamamlanmadı. */
   completed_at: string | null
 
+  /** 084: doluysa blok yüzer, saati yer tutucudur ve hatırlatılmaz. Saat verilince NULL olur. */
+  day_part: DayPart | null
+
   created_at: string
   updated_at: string
 }
@@ -45,6 +50,7 @@ export interface DailyPlan {
   energy_level: 1 | 2 | 3 | 4 | 5 | null
   notes: string | null
   ai_suggestions: AiSuggestion[]
+  minimum_mode: boolean
   /** Sabah ritüeli bitti (055); doluysa o gün tekrar açılmaz. */
   ritual_completed_at: string | null
   created_at: string
@@ -80,14 +86,8 @@ export interface CreateTimeBlockInput {
  */
 export type UpdateTimeBlockInput = Partial<CreateTimeBlockInput> & {
   completed_at?: string | null
-}
-
-export interface DayStats {
-  total_tasks: number
-  completed_tasks: number
-  total_effort: number
-  total_minutes_planned: number
-  energy_level: DailyPlan['energy_level']
+  /** NULL = yüzen bloğu verilen saate sabitle. */
+  day_part?: DayPart | null
 }
 
 export interface WeeklyDayStat {

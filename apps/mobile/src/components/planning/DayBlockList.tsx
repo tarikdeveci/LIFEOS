@@ -1,5 +1,5 @@
 import { useCallback, useRef, type ReactNode } from 'react'
-import { View, Text, TouchableOpacity, Alert } from 'react-native'
+import { View, Text, TouchableOpacity, Alert, PixelRatio } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { TimeBlock } from '@lifeos/shared'
 import {
@@ -17,20 +17,26 @@ import { GlassCard } from '../ui/GlassCard'
 import { TaskCheckbox } from '../ui/TaskCheckbox'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, tintOf } from '../../theme/tokens'
 import type { LocalCalendarEvent } from '../../utils/calendarSync'
+import { withProgramDay } from '../../hooks/useProgramDays'
+import { dayPartKey } from '../../planning/dayPart'
 
 interface Props {
   blocks: TimeBlock[]
   events: LocalCalendarEvent[]
   /** Google takviminden dolu aralıklar (gün içi dakika); başlık okunmaz. */
   busy: Interval[]
-  /** Görüntülenen gün bugün mü — değilse hiçbir "şu an" işareti çizilmez */
+  /** Görüntülenen gün bugün mü, değilse hiçbir "şu an" işareti çizilmez */
   isToday: boolean
   now: Date
   blockColors: Record<string, string>
   blockLabels: Record<string, string>
+  /** Programa bağlı blokların o günkü program günü adı, blok id'siyle. */
+  programDays?: Record<string, string>
   onDelete: (blockId: string) => void
+  /** Bloğa dokunmak düzenleme sayfasını açar. */
+  onEdit: (block: TimeBlock) => void
   /** Bloğu tek dokunuşla tamamlandı/geri al. */
   onToggleDone: (blockId: string, done: boolean) => void
   /**
@@ -44,7 +50,8 @@ interface Props {
   emptyContent?: ReactNode
 }
 
-const TIME_COL = 44
+// Saat sütunu yazı büyütmesiyle genişler: sabit 44dp, "09:30" yazısını 1.3 ölçekte bölerdi.
+const TIME_COL = Math.round(44 * Math.min(Math.max(PixelRatio.getFontScale(), 1), 1.5))
 // Aralıklar ve uzun bloklar süreyle orantılı yükseklik alır; tavan, 6 saatlik bir
 // boşluğun ekranı tek başına doldurmasını engeller.
 const PX_PER_MIN = 0.6
@@ -69,7 +76,7 @@ const clockMinute = (iso: string) => {
  * araya "şu an" çizgisi girer.
  */
 export function DayBlockList({
-  blocks, events, busy, isToday, now, blockColors, blockLabels, onDelete, onToggleDone, onNowAnchorLayout, header, emptyContent,
+  blocks, events, busy, isToday, now, blockColors, blockLabels, programDays, onDelete, onEdit, onToggleDone, onNowAnchorLayout, header, emptyContent,
 }: Props) {
   const { colors } = useTheme()
   const { t } = useLang()
@@ -114,7 +121,7 @@ export function DayBlockList({
   ].sort((a, b) => a.start - b.start)
 
   const eventTime = (iso: string) => new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-  const rows: ReactNode[] = allDay.map((event) => <ExternalRow key={event.id} start="Tüm gün" title={event.title} source="Takvim" />)
+  const rows: ReactNode[] = allDay.map((event) => <ExternalRow key={event.id} start={t.misc_all_day} title={event.title} source={t.misc_calendar_source} />)
   // Boşluktaysak (aktif blok yok) çizgi şu andan sonra başlayan ilk satırın önüne,
   // hepsi geçtiyse en sona düşer.
   let nowLineDrawn = !isToday || activeIndex !== -1 || blocks.length === 0
@@ -137,7 +144,7 @@ export function DayBlockList({
     cursor = Math.max(cursor ?? item.end, item.end)
     if (item.kind === 'event') {
       const { event } = item
-      rows.push(<ExternalRow key={event.id} start={eventTime(event.startsAt)} end={eventTime(event.endsAt)} title={event.title} source="Takvim" minHeight={spanPx(item.end - item.start)} />)
+      rows.push(<ExternalRow key={event.id} start={eventTime(event.startsAt)} end={eventTime(event.endsAt)} title={event.title} source={t.misc_calendar_source} minHeight={spanPx(item.end - item.start)} />)
       return
     }
     if (item.kind === 'busy') {
@@ -152,9 +159,11 @@ export function DayBlockList({
         timing={timing}
         isToday={isToday}
         isNext={index === nextIndex && activeIndex === -1}
-        color={blockColors[block.block_type] ?? palette.accent}
+        color={blockColors[block.block_type] ?? colors.domain.plan}
         typeLabel={blockLabels[block.block_type] ?? block.block_type}
+        programDay={programDays?.[block.id]}
         onDelete={() => onDelete(block.id)}
+        onEdit={() => onEdit(block)}
         onToggleDone={() => onToggleDone(block.id, !block.completed_at)}
         onLayoutY={index === activeIndex ? reportAnchor : undefined}
         minHeight={spanPx(timing.endMinute - timing.startMinute)}
@@ -174,14 +183,17 @@ export function DayBlockList({
         <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: spacing[3] }}>
           <Text style={{ flex: 1, fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.textPrimary }}>{t.plan_agenda}</Text>
           {blocks.length > 0 && (
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: doneCount === blocks.length ? palette.success : colors.textSubtle }}>
-              ✓ {doneCount}/{blocks.length}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
+              <Ionicons name="checkmark" size={14} color={doneCount === blocks.length ? colors.success : colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+              <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: doneCount === blocks.length ? colors.success : colors.textMuted }}>
+                {doneCount}/{blocks.length}
+              </Text>
+            </View>
           )}
         </View>
         {header}
         {rows.length === 0 ? emptyContent : (
-          <View onLayout={(e) => track(listY)(e.nativeEvent.layout.y)} style={{ gap: 2 }}>{rows}</View>
+          <View onLayout={(e) => track(listY)(e.nativeEvent.layout.y)} style={{ gap: spacing[1] }}>{rows}</View>
         )}
       </GlassCard>
     </View>
@@ -194,9 +206,10 @@ function GapRow({ minutes }: { minutes: number }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', height: Math.max(spanPx(minutes), spacing[4]) }}>
       <View style={{ width: TIME_COL + spacing[2] }} />
+      {/* 1 dp: kesikli çizgi, BlockRow'daki 3 dp'lik şeridin ortasına hizalanır. */}
       <View style={{ width: 0, alignSelf: 'stretch', marginLeft: 1, borderLeftWidth: 1, borderStyle: 'dashed', borderColor: colors.border }} />
       {minutes >= LABEL_GAP_MIN && (
-        <Text style={{ marginLeft: spacing[3], fontSize: fontSize.xs, color: colors.textSubtle }}>
+        <Text style={{ marginLeft: spacing[3], fontSize: fontSize.xs, color: colors.textMuted }}>
           {t.plan_gap_free.replace('{d}', formatDuration(minutes, lang))}
         </Text>
       )}
@@ -205,16 +218,17 @@ function GapRow({ minutes }: { minutes: number }) {
 }
 
 function NowLine({ nowMinute, onLayoutY }: { nowMinute: number; onLayoutY?: (y: number) => void }) {
+  const { colors } = useTheme()
   return (
     <View
       onLayout={onLayoutY ? (e) => onLayoutY(e.nativeEvent.layout.y) : undefined}
       style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: spacing[1] }}
     >
-      <Text style={{ width: TIME_COL + spacing[2], fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: palette.accent, fontVariant: ['tabular-nums'] }}>
+      <Text style={{ width: TIME_COL + spacing[2], fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.domain.plan, fontVariant: ['tabular-nums'] }}>
         {minutesToClock(nowMinute)}
       </Text>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: palette.accent }} />
-      <View style={{ flex: 1, height: 2, borderRadius: 1, backgroundColor: palette.accent }} />
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.domain.plan }} />
+      <View style={{ flex: 1, height: 2, borderRadius: 1, backgroundColor: colors.domain.plan }} />
     </View>
   )
 }
@@ -226,14 +240,16 @@ interface BlockRowProps {
   isNext: boolean
   color: string
   typeLabel: string
+  programDay?: string
   onDelete: () => void
+  onEdit: () => void
   onToggleDone: () => void
   onLayoutY?: (y: number) => void
   /** Süreyle orantılı en küçük yükseklik. */
   minHeight: number
 }
 
-function BlockRow({ block, timing, isToday, isNext, color, typeLabel, onDelete, onToggleDone, onLayoutY, minHeight }: BlockRowProps) {
+function BlockRow({ block, timing, isToday, isNext, color, typeLabel, programDay, onDelete, onEdit, onToggleDone, onLayoutY, minHeight }: BlockRowProps) {
   const { colors } = useTheme()
   const { t, lang } = useLang()
 
@@ -245,10 +261,13 @@ function BlockRow({ block, timing, isToday, isNext, color, typeLabel, onDelete, 
   const focusMinutes = useFocusStore((s) => s.sessions.reduce((sum, x) => (x.block_id === block.id ? sum + x.minutes : sum), 0))
 
   const meta = [typeLabel, formatDuration(timing.endMinute - timing.startMinute, lang)]
-  if (focusMinutes > 0) meta.push(`🎯 ${formatDuration(focusMinutes, lang)}`)
+  if (focusMinutes > 0) meta.push(`${t.focus_work} ${formatDuration(focusMinutes, lang)}`)
   const status = isActive
     ? `${formatDuration(timing.remainingMinutes, lang)} ${t.plan_remaining}`
     : isNext ? t.plan_starts_in.replace('{d}', formatDuration(timing.minutesUntilStart, lang)) : null
+
+  // Yüzen blok (084) saatle değil gün bölümüyle gösterilir; saati yer tutucudur.
+  const partLabel = block.day_part ? t[dayPartKey(block.day_part)] : null
 
   const confirmDelete = () => {
     Alert.alert(t.plan_block_delete_q, block.label ?? typeLabel, [
@@ -260,20 +279,41 @@ function BlockRow({ block, timing, isToday, isNext, color, typeLabel, onDelete, 
   return (
     <TouchableOpacity
       activeOpacity={0.7}
+      onPress={onEdit}
       onLongPress={confirmDelete}
       delayLongPress={400}
+      accessibilityRole="button"
+      // Satır tek odak: tür, süre ve kalan süre de etikette okunur (simge olmadan).
+      accessibilityLabel={[
+        partLabel
+          ? `${block.label ?? typeLabel}, ${partLabel}`
+          : t.ux_plan_block_a11y.replace('{name}', block.label ?? typeLabel).replace('{start}', block.start_time.slice(0, 5)).replace('{end}', block.end_time.slice(0, 5)),
+        ...meta.slice(0, 2),
+        ...(status ? [status] : []),
+      ].join(', ')}
+      accessibilityHint={t.ux_plan_edit_block}
+      accessibilityState={{ checked: isDone }}
+      // Satır tek odak olduğu için içindeki onay kutusu ve uzun basış eylem olarak okunur.
+      accessibilityActions={[{ name: 'toggle', label: isDone ? t.ux_plan_mark_undone : t.ux_plan_mark_done }, { name: 'delete', label: t.delete }]}
+      onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'toggle') onToggleDone(); else if (e.nativeEvent.actionName === 'delete') confirmDelete() }}
       onLayout={onLayoutY ? (e) => onLayoutY(e.nativeEvent.layout.y) : undefined}
       style={{
         flexDirection: 'row', alignItems: 'center', gap: spacing[2], minHeight,
         paddingVertical: spacing[3], paddingHorizontal: spacing[2], marginHorizontal: -spacing[2],
-        borderRadius: radius.md, backgroundColor: isActive ? `${color}14` : 'transparent',
+        borderRadius: radius.md, backgroundColor: isActive ? tintOf(colors, color) : 'transparent',
       }}
     >
       <View style={{ width: TIME_COL, opacity: faded ? 0.5 : 1 }}>
-        <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: isActive ? color : colors.textPrimary, fontVariant: ['tabular-nums'] }}>
-          {block.start_time.slice(0, 5)}
-        </Text>
-        <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, fontVariant: ['tabular-nums'] }}>{block.end_time.slice(0, 5)}</Text>
+        {partLabel ? (
+          <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: colors.textSecondary }}>{partLabel}</Text>
+        ) : (
+          <>
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: isActive ? color : colors.textPrimary, fontVariant: ['tabular-nums'] }}>
+              {block.start_time.slice(0, 5)}
+            </Text>
+            <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>{block.end_time.slice(0, 5)}</Text>
+          </>
+        )}
       </View>
       <View style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: color, opacity: faded ? 0.35 : 1 }} />
       <View style={{ flex: 1, paddingLeft: spacing[1], opacity: faded ? 0.5 : 1 }}>
@@ -281,9 +321,9 @@ function BlockRow({ block, timing, isToday, isNext, color, typeLabel, onDelete, 
           style={{ fontSize: fontSize.base, fontWeight: isActive ? fontWeight.bold : fontWeight.semibold, color: colors.textPrimary, textDecorationLine: isDone ? 'line-through' : 'none' }}
           numberOfLines={1}
         >
-          {block.label ?? typeLabel}
+          {withProgramDay(block.label ?? typeLabel, programDay)}
         </Text>
-        <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }} numberOfLines={1}>
+        <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: spacing[1] }} numberOfLines={2}>
           {meta.join(' · ')}
           {status ? <Text style={{ fontWeight: fontWeight.semibold, color: isActive ? color : colors.textSecondary }}>{`  ${status}`}</Text> : null}
         </Text>
@@ -301,14 +341,14 @@ function ExternalRow({ start, end, title, source, minHeight = 0 }: { start: stri
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], paddingVertical: spacing[3], minHeight }}>
       <View style={{ width: TIME_COL }}>
         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>{start}</Text>
-        {end && <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle, fontVariant: ['tabular-nums'] }}>{end}</Text>}
+        {end && <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, fontVariant: ['tabular-nums'] }}>{end}</Text>}
       </View>
       <View style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colors.border }} />
       <View style={{ flex: 1, paddingLeft: spacing[1] }}>
         <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textSecondary }} numberOfLines={1}>{title}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
-          <Ionicons name="calendar-outline" size={11} color={colors.textSubtle} />
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{source}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1], marginTop: spacing[1] }}>
+          <Ionicons name="calendar-outline" size={11} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+          <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{source}</Text>
         </View>
       </View>
     </View>

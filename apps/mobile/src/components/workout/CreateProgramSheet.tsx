@@ -5,7 +5,7 @@ import { Input } from '../ui/Input'
 import { Button } from '../ui/Button'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius, MIN_TOUCH } from '../../theme/tokens'
 
 interface Props {
   visible: boolean
@@ -36,7 +36,7 @@ export function CreateProgramSheet({ visible, onClose, name, onChangeName, dayNa
         <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textSecondary }}>
           {t.wk_weekly_days.replace('{n}', String(dayNames.length))}
         </Text>
-        <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>
+        <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>
           {t.wk_create_hint}
         </Text>
 
@@ -49,8 +49,12 @@ export function CreateProgramSheet({ visible, onClose, name, onChangeName, dayNa
               containerStyle={{ flex: 1 }}
             />
             {dayNames.length > 1 && (
-              <TouchableOpacity onPress={() => onChangeDayNames((days) => days.filter((_, index) => index !== i))} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Ionicons name="close-circle" size={20} color={colors.textSubtle} />
+              <TouchableOpacity onPress={() => onChangeDayNames((days) => days.filter((_, index) => index !== i))}
+                style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' }}
+                accessibilityRole="button"
+                accessibilityLabel={t.wk_remove_day.replace('{name}', dayName.trim() || t.wk_day_n.replace('{n}', String(i + 1)))}
+              >
+                <Ionicons name="close-circle" size={20} color={colors.textMuted} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
               </TouchableOpacity>
             )}
           </View>
@@ -59,14 +63,15 @@ export function CreateProgramSheet({ visible, onClose, name, onChangeName, dayNa
         {dayNames.length < 7 && (
           <TouchableOpacity
             onPress={() => onChangeDayNames((days) => [...days, t.wk_day_n.replace('{n}', String(days.length + 1))])}
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1], paddingVertical: spacing[2], borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong }}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing[1], minHeight: MIN_TOUCH, borderRadius: radius.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.borderStrong }}
+            accessibilityRole="button"
           >
-            <Ionicons name="add" size={16} color={palette.accent} />
-            <Text style={{ fontSize: fontSize.xs, fontWeight: fontWeight.semibold, color: palette.accent }}>{t.wk_add_day}</Text>
+            <Ionicons name="add" size={16} color={colors.workout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+            <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.workout }}>{t.wk_add_day}</Text>
           </TouchableOpacity>
         )}
 
-        <Button
+        <Button tone="workout"
           label={saving ? t.wk_creating : t.wk_create_program}
           onPress={onSave}
           loading={saving}

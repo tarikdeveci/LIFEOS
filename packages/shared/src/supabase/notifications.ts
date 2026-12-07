@@ -9,6 +9,8 @@ import {
   type PushPreferences,
   type PushPreferencesUpdate,
 } from '../types/notifications'
+import { deviceTimeZone, isValidTimeZone } from '../utils/date'
+import { patchProfilePreferences } from './profile'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Supabase = SupabaseClient<any>
@@ -89,7 +91,7 @@ export async function getPushPreferences(
       DEFAULT_PUSH_PREFERENCES.block_reminder_enabled,
     ),
     block_reminder_minutes: asReminderMinutes(row['block_reminder_minutes']),
-    timezone: typeof row['timezone'] === 'string' ? row['timezone'] : 'Europe/Istanbul',
+    timezone: isValidTimeZone(row['timezone']) ? row['timezone'] : deviceTimeZone(),
   }
 }
 
@@ -97,9 +99,8 @@ export async function getPushPreferences(
  * Push tercihlerini yazar.
  *
  * upsert, çünkü satırın var olduğu garanti değil (yukarıdaki nota bakınız).
- * timezone'a DOKUNMUYOR: onu cihaz, token kaydı sırasında güncelliyor
- * (notifications/setup.ts → syncTimezone). Buradan da yazmak, iki kaynağın
- * birbirini ezmesi demek olurdu.
+ * timezone'a DOKUNMUYOR: onu yalnız updateUserTimezone yazar (mobil cihazdan
+ * syncTimezone, web ayarlar ekranı).
  */
 export async function updatePushPreferences(
   supabase: Supabase,
@@ -118,6 +119,40 @@ export async function updatePushPreferences(
     .upsert(row, { onConflict: 'user_id' })
 
   if (error) throw error
+}
+
+/**
+ * Kullanıcının saat dilimi. Tek kaynak notification_preferences.timezone: bütün bildirim
+ * cron'ları buradan okur. Kayıt yoksa cihazın dilimi.
+ */
+export async function getUserTimezone(supabase: Supabase, userId: string): Promise<string> {
+  const { data, error } = await supabase
+    .from('notification_preferences')
+    .select('timezone')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error) throw error
+  const tz = (data as { timezone?: unknown } | null)?.timezone
+  return isValidTimeZone(tz) ? tz : deviceTimeZone()
+}
+
+/**
+ * Saat dilimini yazar: önce tek kaynak (notification_preferences), sonra user_profiles.timezone
+ * aynası. Ayna 087 tetikleyicisiyle de eşitlenir; tetikleyici canlıda değilken bu yazma tutar.
+ */
+export async function updateUserTimezone(supabase: Supabase, userId: string, timezone: string): Promise<void> {
+  if (!isValidTimeZone(timezone)) throw new Error('invalid_timezone')
+
+  const { error } = await supabase
+    .from('notification_preferences')
+    .upsert({ user_id: userId, timezone }, { onConflict: 'user_id' })
+  if (error) throw error
+
+  const { error: mirrorError } = await supabase
+    .from('user_profiles')
+    .update({ timezone })
+    .eq('id', userId)
+  if (mirrorError) throw mirrorError
 }
 
 /**
@@ -151,38 +186,20 @@ export async function getEmailPreferences(
 }
 
 /**
- * E-posta tercihlerini yazar.
- *
- * JSONB'nin TAMAMINI okuyup üzerine yazıyoruz: preferences içinde tema, boy,
- * kilo, hedef gibi ilgisiz alanlar da var ve düz bir update onları siler.
- * Web ayarlar sayfası da aynı nesneyi yazıyor; iki istemcinin birbirinin
- * alanını silmemesi için okuma-birleştirme-yazma şart.
+ * E-posta tercihlerini yazar. Yalnız değişen anahtarlar sunucuda birleştirilir
+ * (patchProfilePreferences): preferences içindeki tema, boy, hedef gibi alanlar silinmez.
  */
 export async function updateEmailPreferences(
   supabase: Supabase,
   userId: string,
   patch: EmailPreferencesUpdate,
 ): Promise<void> {
-  const { data, error: readError } = await supabase
-    .from('user_profiles')
-    .select('preferences')
-    .eq('id', userId)
-    .maybeSingle()
-
-  if (readError) throw readError
-
-  const current = (data?.preferences ?? {}) as Record<string, unknown>
-  const next = { ...current }
-
+  const next: Record<string, unknown> = {}
   if (patch.morning_enabled !== undefined) next['email_morning_enabled'] = patch.morning_enabled
   if (patch.morning_time !== undefined) next['morning_briefing_time'] = patch.morning_time
   if (patch.evening_enabled !== undefined) next['email_evening_enabled'] = patch.evening_enabled
   if (patch.evening_time !== undefined) next['evening_summary_time'] = patch.evening_time
+  if (Object.keys(next).length === 0) return
 
-  const { error } = await supabase
-    .from('user_profiles')
-    .update({ preferences: next })
-    .eq('id', userId)
-
-  if (error) throw error
+  await patchProfilePreferences(supabase, userId, next)
 }

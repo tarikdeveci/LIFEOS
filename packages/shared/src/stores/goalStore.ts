@@ -128,8 +128,10 @@ export const useGoalStore = create<GoalState>((set, get) => ({
       // Geçen çeyrek de gelir: ay başında önceki ayın değerlendirmesi görünsün.
       const since = addMonths(quarter, -3)
       const until = goalPeriodEnd('quarter', quarter)
+      // Yıl planı: bu yılın başından itibaren yıl ve çeyrek hedefleri (Aralık'ta gelecek yılınki de).
+      const yearStart = goalPeriodStart('year', today)
       const [goals, tasks, entries, habitDays] = await Promise.all([
-        getGoals(supabase, userId, since),
+        getGoals(supabase, userId, since, yearStart),
         getGoalTasks(supabase, userId, since, until),
         getGoalEntries(supabase, userId, since, until),
         getHabitGoalDays(supabase, userId, since, until),

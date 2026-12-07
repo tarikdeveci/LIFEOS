@@ -1,7 +1,7 @@
 // Rutin domain types
 // Şema: supabase/migrations/054_routines.sql → routines, routine_exceptions, routine_completions
 
-import type { BlockType, LifeArea } from './planning'
+import type { BlockType, DayPart, LifeArea } from './planning'
 
 /**
  * block: saatli takvim bloğu. task: o güne planlanan görev (saat verilirse bağlı blok da).
@@ -49,6 +49,12 @@ export interface Routine {
   is_untracked: boolean
   /** 068: bağlı hedef (yalnızca task ve habit). Görev örnekleri ve alışkanlık günleri ilerlemeye sayılır. */
   goal_id: string | null
+  /** 079: bağlı antrenman programı (yalnızca workout bloğu). Program günü bloğun günlerine sırayla düşer. */
+  workout_program_id: string | null
+  /** 083: bağlı alışkanlık (yalnız block). Blok tamamlanınca alışkanlığın o günkü sayacına bir birim eklenir. */
+  habit_routine_id: string | null
+  /** 084: saat yerine gün bölümü (yalnız block, saat boşken). */
+  day_part: DayPart | null
   created_at: string
   updated_at: string
 }
@@ -59,7 +65,20 @@ export interface RoutineCompletion {
   completed_on: string
   /** O günkü işaret sayısı (günde N kez alışkanlıkta sayaç). */
   count: number
+  /** 083: bağlı bloklardan gelen birimler; blok geri alınınca yalnız onun birimi çıkar. */
+  source_block_ids: string[]
   created_at: string
+}
+
+/**
+ * 082: seçili bir gün için farklı saat aralığı ya da yalnız farklı süre (biri dolu).
+ * Süre satırında blok şablonun başlangıcında başlar. Yazma set_routine_day_overrides RPC'si ile.
+ */
+export interface RoutineDayOverride {
+  day_of_week: Weekday
+  start_time: string | null
+  end_time: string | null
+  minutes: number | null
 }
 
 export interface CreateRoutineInput {
@@ -70,8 +89,8 @@ export interface CreateRoutineInput {
   every_n_weeks?: number
   times_per_week?: number
   times_per_day?: number | null
-  start_time?: string
-  end_time?: string
+  start_time?: string | null
+  end_time?: string | null
   estimated_minutes?: number
   color?: string
   starts_on?: string
@@ -83,6 +102,9 @@ export interface CreateRoutineInput {
   is_protected?: boolean
   is_untracked?: boolean
   goal_id?: string | null
+  workout_program_id?: string | null
+  habit_routine_id?: string | null
+  day_part?: DayPart | null
 }
 
 /** my_routine_progress RPC satırı: sayaçlı rutinin biten oturum sayısı. */

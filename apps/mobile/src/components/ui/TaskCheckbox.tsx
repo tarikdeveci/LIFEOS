@@ -1,13 +1,14 @@
 import { TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTheme } from '../../contexts/ThemeContext'
-import { palette } from '../../theme/tokens'
+import { useLang } from '../../contexts/LangContext'
+
 
 /**
  * Görev kartındaki tek dokunuşluk "tamamlandı" kutucuğu.
  *
  * Mobilde bir görevi bitirmenin tek yolu karta basıp detay ekranını açmak,
- * oradan durum seçmekti — üç dokunuş ve bir ekran geçişi. Web tarafında bu
+ * oradan durum seçmekti, üç dokunuş ve bir ekran geçişi. Web tarafında bu
  * kutucuk baştan beri vardı (`components/tasks/TaskCard.tsx`), mobilde yoktu.
  *
  * Dokunma alanı görselden büyük: 24px'lik bir daire parmakla ıskalanıyor.
@@ -25,13 +26,14 @@ export function TaskCheckbox({
   disabled?: boolean
 }) {
   const { colors } = useTheme()
+  const { t } = useLang()
   return (
     <TouchableOpacity
       onPress={onToggle}
       disabled={disabled}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: done }}
-      accessibilityLabel={done ? 'Tamamlandı işaretini kaldır' : 'Tamamlandı olarak işaretle'}
+      accessibilityLabel={done ? t.misc_uncheck_done : t.misc_check_done}
       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       activeOpacity={0.6}
     >
@@ -41,14 +43,14 @@ export function TaskCheckbox({
           height: 24,
           borderRadius: 12,
           borderWidth: 2,
-          borderColor: done ? palette.success : colors.borderStrong,
-          backgroundColor: done ? palette.success : 'transparent',
+          borderColor: done ? colors.success : colors.borderStrong,
+          backgroundColor: done ? colors.success : 'transparent',
           alignItems: 'center',
           justifyContent: 'center',
           opacity: disabled ? 0.4 : 1,
         }}
       >
-        {done && <Ionicons name="checkmark" size={15} color="#fff" />}
+        {done && <Ionicons name="checkmark" size={15} color={colors.onFill} />}
       </View>
     </TouchableOpacity>
   )

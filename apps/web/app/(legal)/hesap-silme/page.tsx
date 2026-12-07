@@ -16,16 +16,16 @@ export default function HesapSilmePage() {
       <Section title="Uygulama içinden silme">
         <ol className="ml-5 list-decimal space-y-2">
           <li>LifeOS mobil uygulamasında hesabınıza giriş yapın.</li>
-          <li><strong className="text-white/80">Profil</strong> sekmesini açın.</li>
-          <li><strong className="text-white/80">Hesap ve Gizlilik</strong> bölümüne gidin.</li>
-          <li><strong className="text-red-300">Hesabı kalıcı olarak sil</strong> seçeneğine dokunun ve iki aşamalı onayı tamamlayın.</li>
+          <li><strong className="text-primary">Profil</strong> sekmesini açın.</li>
+          <li><strong className="text-primary">Hesap ve Gizlilik</strong> bölümüne gidin.</li>
+          <li><strong className="text-danger">Hesabı kalıcı olarak sil</strong> seçeneğine dokunun ve iki aşamalı onayı tamamlayın.</li>
         </ol>
       </Section>
       <Section title="Web panelinden silme">
         <ol className="ml-5 list-decimal space-y-2">
           <li>lifeos.tr adresinde hesabınıza giriş yapın.</li>
-          <li><strong className="text-white/80">Ayarlar</strong> sayfasında <strong className="text-white/80">Güvenlik</strong> sekmesini açın.</li>
-          <li><strong className="text-red-300">Hesabı kalıcı olarak sil</strong> bölümünde onay kelimesini yazıp silme düğmesine basın.</li>
+          <li><strong className="text-primary">Ayarlar</strong> sayfasında <strong className="text-primary">Güvenlik</strong> sekmesini açın.</li>
+          <li><strong className="text-danger">Hesabı kalıcı olarak sil</strong> bölümünde onay kelimesini yazıp silme düğmesine basın.</li>
         </ol>
       </Section>
       <Section title="Uygulamaya erişemiyorsanız">

@@ -131,7 +131,7 @@ export function usePlanningBlockEditor({ userId, refreshAfterRoutineChange }: Us
   // Sıradan blok tekrara çevrilirse blok silinir, aynı günden başlayan rutin kurulur.
   const handleSaveBlockEdit = useCallback(async () => {
     if (!selectedBlock) return
-    if (editBlockEnd <= editBlockStart) { showToast(t.plan_err_end_after_start, 'error'); return }
+    if (editBlockEnd === editBlockStart) { showToast(t.plan_err_end_after_start, 'error'); return }
     setSavingBlock(true)
     try {
       if (selectedBlock.routine_id && editScope === 'following') {
@@ -157,6 +157,10 @@ export function usePlanningBlockEditor({ userId, refreshAfterRoutineChange }: Us
       const updates: UpdateTimeBlockInput = {
         start_time: editBlockStart, end_time: editBlockEnd,
         block_type: editBlockType, label: editBlockLabel || undefined,
+        // Yüzen bloğa (084) saat verilince o gün için sabitlenir; yalnız ad değişirse yüzmeye devam eder.
+        ...(selectedBlock.day_part
+          && (editBlockStart !== selectedBlock.start_time.slice(0, 5) || editBlockEnd !== selectedBlock.end_time.slice(0, 5))
+          && { day_part: null }),
       }
       await updateTimeBlock(supabase, selectedBlock.id, updates)
       showToast(t.plan_block_updated, 'success')

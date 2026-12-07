@@ -19,11 +19,12 @@ const ToastContext = createContext<ToastContextValue | null>(null)
 
 let nextId = 0
 
+// Yuzey notr, anlam ikonun renginde ve ikonla birlikte (DESIGN 1: renk tek basina bilgi tasimaz).
 const TYPE_STYLES: Record<ToastType, string> = {
-  success: 'bg-green-600 text-white',
-  error: 'bg-red-600 text-white',
-  info: 'bg-accent text-white',
-  warning: 'bg-amber-500 text-white',
+  success: 'text-success',
+  error: 'text-danger',
+  info: 'text-accent',
+  warning: 'text-warning',
 }
 
 const TYPE_ICONS: Record<ToastType, string> = {
@@ -66,11 +67,17 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
 
   return (
     <div
-      className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-lg transition-all animate-in slide-in-from-right-5 ${TYPE_STYLES[toast.type]}`}
+      role={toast.type === 'error' ? 'alert' : 'status'}
+      className="flex items-center gap-2 rounded-xl border border-border bg-elevated py-1 pl-4 pr-1 text-sm font-medium text-primary shadow-soft"
     >
-      <span className="text-base">{TYPE_ICONS[toast.type]}</span>
-      <span className="max-w-xs">{toast.message}</span>
-      <button onClick={onDismiss} className="ml-2 opacity-70 hover:opacity-100">
+      <span className={`text-base ${TYPE_STYLES[toast.type]}`} aria-hidden="true">{TYPE_ICONS[toast.type]}</span>
+      <span className="max-w-xs py-2">{toast.message}</span>
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label="Kapat"
+        className="flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-tint-neutral hover:text-primary"
+      >
         ×
       </button>
     </div>

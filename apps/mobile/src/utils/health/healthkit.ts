@@ -1,10 +1,10 @@
 /**
- * Apple Health (HealthKit) okuyucu — sadece iOS.
+ * Apple Health (HealthKit) okuyucu, sadece iOS.
  *
  * Modül dinamik import ediliyor: Android'de ve Expo Go'da native taraf yok,
  * statik import metro bundle'ında patlıyor.
  *
- * Adım/mesafe/kalori için `queryStatisticsForQuantity` kullanılır — HealthKit
+ * Adım/mesafe/kalori için `queryStatisticsForQuantity` kullanılır, HealthKit
  * aynı veriyi hem iPhone hem Watch'tan alabildiği için örnekleri elle toplamak
  * çift sayıma yol açar; istatistik sorgusu kaynak tekilleştirmesini kendi yapar.
  */
@@ -12,7 +12,7 @@
 import type { HealthDailyInput } from '@lifeos/shared'
 import type { DayRange, HealthReadResult } from './types'
 
-// Okunacak veri tipleri — izin ekranında kullanıcıya gösterilen liste
+// Okunacak veri tipleri, izin ekranında kullanıcıya gösterilen liste
 const READ_IDENTIFIERS = [
   'HKQuantityTypeIdentifierStepCount',
   'HKQuantityTypeIdentifierDistanceWalkingRunning',
@@ -47,7 +47,7 @@ export async function isAvailable(): Promise<boolean> {
 
 /**
  * İzin ister. HealthKit okuma izinlerinde Apple gizlilik gereği "verdi mi"
- * bilgisini vermez — dönen `true` yalnızca ekranın gösterildiği anlamına gelir.
+ * bilgisini vermez, dönen `true` yalnızca ekranın gösterildiği anlamına gelir.
  * Gerçek kontrol: veri okunabiliyor mu (bkz. readDay).
  */
 export async function requestPermissions(): Promise<boolean> {
@@ -62,6 +62,11 @@ export async function requestPermissions(): Promise<boolean> {
 
 /** Uyku "asleep" sayılan kategori değerleri (inBed ve awake hariç) */
 const ASLEEP_VALUES = new Set([1, 3, 4, 5]) // asleepUnspecified, asleepCore, asleepDeep, asleepREM
+
+/** HealthKit okuma iznini gizlilik gereği açıklamaz; reddedilen tür boş veri döner. */
+export async function hasPermissions(): Promise<boolean> {
+  return true
+}
 
 export async function readDay(range: DayRange): Promise<HealthReadResult> {
   const hk = await loadHealthKit()
@@ -99,7 +104,7 @@ export async function readDay(range: DayRange): Promise<HealthReadResult> {
 
     return { ok: true, metrics }
   } catch {
-    // İzin verilmediyse sorgular hata fırlatır — "veri yok" ile karıştırmamak için
+    // İzin verilmediyse sorgular hata fırlatır, "veri yok" ile karıştırmamak için
     // ayrı bir sebep dönüyoruz.
     return { ok: false, reason: 'denied' }
   }

@@ -13,7 +13,6 @@ import {
   usePlanningStore,
   useNutritionStore,
   useWorkoutStore,
-  BLOCK_TYPE_COLORS,
   WORKOUT_STATUS_LABELS,
   APP_DEFAULTS,
 } from '@lifeos/shared'
@@ -25,12 +24,15 @@ import {
 } from '@lifeos/shared/supabase'
 import { supabase } from '@/lib/supabase/client'
 import { TaskCard } from '@/components/tasks/TaskCard'
+import { NextTaskRow } from '@/components/tasks/NextTaskRow'
 import { TaskDetailDrawer } from '@/components/tasks/TaskDetailDrawer'
 import { QuickTaskInput } from '@/components/tasks/QuickTaskInput'
 import { BrainDumpModal } from '@/components/tasks/BrainDumpModal'
 import { Button } from '@/components/ui/Button'
 import { WeeklyStatsChart } from '@/components/WeeklyStatsChart'
-import { CalendarDays, CheckSquare, BarChart2, Dumbbell, Salad, TrendingUp } from 'lucide-react'
+import { TodayPlanCard } from '@/components/planning/TodayPlanCard'
+import { useMinimumDay } from '@/lib/hooks/useMinimumDay'
+import { CheckSquare, BarChart2, Dumbbell, Salad, TrendingUp } from 'lucide-react'
 import { useLang } from '@/lib/contexts/LangContext'
 
 interface DashboardClientProps {
@@ -108,7 +110,10 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
     void fetchWeeklyStats()
   }, [fetchTasks, fetchDayData, fetchDayNutrition, fetchTodayWorkout, fetchWeeklyStats, userId, today])
 
-  const todayTasks = tasks.filter((t) => t.status !== 'done' && t.status !== 'deferred')
+  const openTasks = tasks.filter((t) => t.status !== 'done' && t.status !== 'deferred')
+  // Asgari günde korunmayan rutinlerin görevleri listeden çekilir (081).
+  const minDay = useMinimumDay(userId, openTasks, timeBlocks)
+  const todayTasks = minDay.active.tasks
   const completedTasks = tasks.filter((t) => t.status === 'done')
   const totalEffort = todayTasks.reduce((s, t) => s + t.effort_score, 0)
 
@@ -118,9 +123,9 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
   const caloriePercent = Math.round((calorieNet / calorieTarget) * 100)
   const calorieBarWidth = `${Math.min(100, Math.max(0, caloriePercent))}%`
   const calorieBarColor =
-    caloriePercent > 120 ? '#EF4444' :
-    caloriePercent > 100 ? '#F59E0B' :
-    caloriePercent > 80  ? '#34A853' : '#4A90D9'
+    caloriePercent > 120 ? 'rgb(var(--color-warning))' :
+    caloriePercent > 100 ? 'rgb(var(--color-warning))' :
+    caloriePercent > 80  ? 'rgb(var(--color-success))' : 'rgb(var(--color-plan))'
 
   const handleCreate = useCallback(
     async (input: CreateTaskInput) =>
@@ -136,10 +141,6 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
     [setStatus],
   )
 
-  // Bugünün blokları — sadece bugüne ait (saat sırasıyla)
-  const todayBlocks = [...timeBlocks].sort((a, b) =>
-    a.start_time.localeCompare(b.start_time),
-  )
 
   return (
     <div className="space-y-6">
@@ -161,64 +162,14 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
 
       {/* Dashboard grid */}
       <div className="grid grid-cols-12 gap-6">
-        {/* Zaman Çizelgesi — Sol */}
-        <div className="col-span-4 glass rounded-2xl p-4">
-          <h2 className="mb-4 flex items-center gap-2 font-semibold text-primary">
-            <CalendarDays size={15} className="text-accent" /> {t.dash_today_plan}
-            <span className="ml-auto text-xs font-normal text-muted">
-              {todayBlocks.length} {t.dash_blocks}
-            </span>
-          </h2>
-
-          {todayBlocks.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border py-8 text-center">
-              <p className="text-sm text-muted">{t.dash_no_blocks}</p>
-              <Link
-                href="/planning"
-                className="mt-2 block text-xs text-accent hover:underline"
-              >
-                {t.dash_go_planning}
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {todayBlocks.map((block) => {
-                const color = block.color ?? BLOCK_TYPE_COLORS[block.block_type]
-                const label = block.label ?? t[`review_type_${block.block_type}`]
-                return (
-                  <div
-                    key={block.id}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2"
-                    style={{ backgroundColor: `${color}15` }}
-                  >
-                    <div
-                      className="h-10 w-1 rounded-full shrink-0"
-                      style={{ backgroundColor: color }}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className="truncate text-sm font-medium"
-                        style={{ color }}
-                      >
-                        {label}
-                      </p>
-                      <p className="text-xs text-muted">
-                        {block.start_time.slice(0, 5)} – {block.end_time.slice(0, 5)}
-                      </p>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
+        <TodayPlanCard userId={userId} day={minDay} />
 
         {/* Bugünün görevleri — Orta */}
         <div className="col-span-5 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-semibold text-primary">
               <CheckSquare size={15} className="text-accent" /> {t.dash_todays_tasks}
-              <span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">
+              <span className="rounded-full bg-tint-tasks px-2 py-0.5 text-xs font-medium text-accent">
                 {todayTasks.length}
               </span>
             </h2>
@@ -234,6 +185,9 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
               <p className="mt-1 text-xs text-muted/60">
                 {t.dash_no_tasks_hint}
               </p>
+              <div className="px-4 text-left">
+                <NextTaskRow userId={userId} onOpen={(task) => { setSelectedTask(task); setDrawerOpen(true) }} />
+              </div>
             </div>
           ) : (
             <div className="space-y-2">
@@ -299,7 +253,7 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-muted">{t.dash_effort_total}</span>
-                <span className="font-medium text-primary">{totalEffort} puan</span>
+                <span className="font-medium text-primary">{t.dash_points.replace('{n}', String(totalEffort))}</span>
               </div>
               {dailyPlan?.energy_level && (
                 <div className="flex justify-between text-xs">
@@ -324,18 +278,18 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
                   className="inline-block rounded-full px-2 py-0.5 text-xs font-medium"
                   style={{
                     backgroundColor:
-                      todayWorkout.status === 'completed' ? '#34A85320' :
-                      todayWorkout.status === 'in_progress' ? '#F59E0B20' : '#6B728020',
+                      todayWorkout.status === 'completed' ? 'color-mix(in srgb, rgb(var(--color-success)) 13%, transparent)' :
+                      todayWorkout.status === 'in_progress' ? 'color-mix(in srgb, rgb(var(--color-workout)) 13%, transparent)' : 'color-mix(in srgb, rgb(var(--color-muted)) 13%, transparent)',
                     color:
-                      todayWorkout.status === 'completed' ? '#34A853' :
-                      todayWorkout.status === 'in_progress' ? '#F59E0B' : '#6B7280',
+                      todayWorkout.status === 'completed' ? 'rgb(var(--color-success))' :
+                      todayWorkout.status === 'in_progress' ? 'rgb(var(--color-workout))' : 'rgb(var(--color-muted))',
                   }}
                 >
                   {WORKOUT_STATUS_LABELS[todayWorkout.status]}
                 </span>
                 {todayWorkout.workout_sets && (
                   <p className="text-xs text-muted">
-                    {todayWorkout.workout_sets.length} set tamamlandı
+                    {t.dash_sets_done.replace('{n}', String(todayWorkout.workout_sets.length))}
                   </p>
                 )}
               </div>
@@ -356,7 +310,7 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
             <div className="space-y-3">
               <div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted">Kalori</span>
+                  <span className="text-muted">{t.dash_calories}</span>
                   <span className="font-medium text-primary">
                     {Math.round(calorieNet)} / {calorieTarget} kcal
                   </span>
@@ -369,23 +323,23 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
                 </div>
                 <div className="mt-1 flex items-center justify-between">
                   {calorieBurned > 0 && (
-                    <p className="text-[10px] text-success">
-                      -{Math.round(calorieBurned)} kcal antrenman
+                    <p className="text-xs text-success">
+                      {t.dash_kcal_workout.replace('{n}', String(Math.round(calorieBurned)))}
                     </p>
                   )}
                   {caloriePercent > 120 && (
-                    <p className="ml-auto text-[10px]" style={{ color: '#EF4444' }}>
-                      Hedef %{caloriePercent - 100} aşıldı
+                    <p className="ml-auto text-xs" style={{ color: 'rgb(var(--color-warning))' }}>
+                      {t.dash_cal_over.replace('{n}', String(caloriePercent - 100))}
                     </p>
                   )}
                   {caloriePercent > 100 && caloriePercent <= 120 && (
-                    <p className="ml-auto text-[10px]" style={{ color: '#F59E0B' }}>
-                      Hedef biraz aşıldı
+                    <p className="ml-auto text-xs" style={{ color: 'rgb(var(--color-warning))' }}>
+                      {t.dash_cal_slightly_over}
                     </p>
                   )}
                   {caloriePercent > 0 && caloriePercent < 80 && (
-                    <p className="ml-auto text-[10px]" style={{ color: '#4A90D9' }}>
-                      %{100 - caloriePercent} açık
+                    <p className="ml-auto text-xs" style={{ color: 'rgb(var(--color-plan))' }}>
+                      {t.dash_cal_left.replace('{n}', String(100 - caloriePercent))}
                     </p>
                   )}
                 </div>
@@ -393,9 +347,9 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
               {dailySummary && (
                 <div className="grid grid-cols-3 gap-1 text-center">
                   {[
-                    { label: 'P', value: dailySummary.protein, color: '#3B82F6' },
-                    { label: 'K', value: dailySummary.carbs, color: '#F59E0B' },
-                    { label: 'Y', value: dailySummary.fat, color: '#EF4444' },
+                    { label: t.dash_macro_p, value: dailySummary.protein, color: 'rgb(var(--color-plan))' },
+                    { label: t.dash_macro_c, value: dailySummary.carbs, color: 'rgb(var(--color-success))' },
+                    { label: t.dash_macro_f, value: dailySummary.fat, color: 'rgb(var(--color-success))' },
                   ].map((m) => (
                     <div key={m.label}>
                       <p
@@ -404,7 +358,7 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
                       >
                         {Math.round(m.value)}g
                       </p>
-                      <p className="text-[10px] text-muted">{m.label}</p>
+                      <p className="text-xs text-muted">{m.label}</p>
                     </div>
                   ))}
                 </div>
@@ -413,7 +367,7 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
                 href="/nutrition"
                 className="block text-center text-xs text-accent hover:underline"
               >
-                Beslenme sayfasına git →
+                {t.dash_go_nutrition}
               </Link>
             </div>
           </div>
@@ -424,14 +378,14 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
       <div className="glass rounded-2xl p-4">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="flex items-center gap-2 font-semibold text-primary"><TrendingUp size={15} /> {t.dash_this_week}</h3>
-          <div className="flex items-center gap-3 text-[10px] text-muted">
+          <div className="flex items-center gap-3 text-xs text-muted">
             <span className="flex items-center gap-1">
-              <span className="inline-block h-2 w-2 rounded-sm bg-green-400" />
-              Görev %
+              <span className="inline-block h-2 w-2 rounded-sm bg-success" />
+              {t.dash_task_percent}
             </span>
             <span className="flex items-center gap-1">
               <span className="inline-block h-0.5 w-4 bg-accent" />
-              Kalori
+              {t.dash_calories}
             </span>
           </div>
         </div>

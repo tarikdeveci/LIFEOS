@@ -1,7 +1,8 @@
 // Supabase workout query fonksiyonları
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { toDateString } from '../utils/date'
+import { shiftIsoDate, toDateString } from '../utils/date'
 import { EQUIPMENT } from '../constants/equipment'
+import { patchProfilePreferences } from './profile'
 import type {
   EquipmentKey,
   Exercise,
@@ -91,6 +92,28 @@ export async function getWorkoutByDate(
   return (data?.[0] ?? null) as Workout | null
 }
 
+/**
+ * Dünden kalan, bitirilmemiş antrenman (gece yarısını geçen seans). Yalnız bir gün
+ * öncesine bakar; bugünün kaydı yoksa canlı antrenman gibi gösterilir.
+ */
+export async function getOpenWorkoutBefore(
+  supabase: Supabase,
+  userId: string,
+  today: string,
+): Promise<Workout | null> {
+  const { data, error } = await supabase
+    .from('workouts')
+    .select('*, workout_sets(*, exercise:exercises(*, muscle_group:muscle_groups(*)))')
+    .eq('user_id', userId)
+    .eq('date', shiftIsoDate(today, -1))
+    .eq('status', 'in_progress')
+    .order('created_at', { ascending: true })
+    .order('created_at', { referencedTable: 'workout_sets', ascending: true })
+    .limit(1)
+  if (error) throw error
+  return (data?.[0] ?? null) as Workout | null
+}
+
 export async function createWorkout(
   supabase: Supabase,
   userId: string,
@@ -128,19 +151,6 @@ export async function deleteWorkout(supabase: Supabase, workoutId: string): Prom
 // -------------------------------------------------------
 // Antrenman Setleri
 // -------------------------------------------------------
-
-export async function getWorkoutSets(
-  supabase: Supabase,
-  workoutId: string,
-): Promise<WorkoutSet[]> {
-  const { data, error } = await supabase
-    .from('workout_sets')
-    .select('*, exercise:exercises(*, muscle_group:muscle_groups(*))')
-    .eq('workout_id', workoutId)
-    .order('set_number', { ascending: true })
-  if (error) throw error
-  return data as WorkoutSet[]
-}
 
 export async function addWorkoutSet(
   supabase: Supabase,
@@ -191,19 +201,42 @@ export async function deleteWorkoutSet(supabase: Supabase, setId: string): Promi
   if (error) throw error
 }
 
+/** Bitirirken tamamlanmamış setlere ne yapılacağı; verilmeyen setlere dokunulmaz. */
+export interface FinishSetActions {
+  /** Silinecek set id'leri (yapılmayan setler). */
+  deleteSetIds?: string[]
+  /** Tamamlandı işaretlenecek set id'leri ("yapıldı say"). */
+  completeSetIds?: string[]
+}
+
 export async function completeWorkout(
   supabase: Supabase,
   workoutId: string,
   durationMinutes: number,
   totalCaloriesBurned?: number,
+  setActions?: FinishSetActions,
 ): Promise<Workout> {
   // Setler yazılamadıysa antrenman da bitmiş sayılmasın: yoksa kas haritası
-  // bitmiş bir seansın setlerini hiç görmezdi.
-  const { error } = await supabase
-    .from('workout_sets')
-    .update({ completed: true })
-    .eq('workout_id', workoutId)
-  if (error) throw error
+  // bitmiş bir seansın setlerini hiç görmezdi. Yalnız istenen set id'lerine
+  // dokunulur: yapılmayan set sessizce "yapıldı" olmaz.
+  const completeIds = setActions?.completeSetIds ?? []
+  if (completeIds.length > 0) {
+    const { error } = await supabase
+      .from('workout_sets')
+      .update({ completed: true })
+      .eq('workout_id', workoutId)
+      .in('id', completeIds)
+    if (error) throw error
+  }
+  const deleteIds = setActions?.deleteSetIds ?? []
+  if (deleteIds.length > 0) {
+    const { error } = await supabase
+      .from('workout_sets')
+      .delete()
+      .eq('workout_id', workoutId)
+      .in('id', deleteIds)
+    if (error) throw error
+  }
 
   return updateWorkout(supabase, workoutId, {
     status: 'completed' as WorkoutStatus,
@@ -292,6 +325,25 @@ export async function createWorkoutProgram(
   return data as WorkoutProgram
 }
 
+/** Kullanıcının kendi programının adı (şablonları RLS korur). */
+export async function updateWorkoutProgram(
+  supabase: Supabase,
+  programId: string,
+  updates: { name: string },
+): Promise<void> {
+  const { error } = await supabase.from('workout_programs').update(updates).eq('id', programId)
+  if (error) throw error
+}
+
+export async function updateProgramDay(
+  supabase: Supabase,
+  dayId: string,
+  updates: { day_name: string },
+): Promise<void> {
+  const { error } = await supabase.from('program_days').update(updates).eq('id', dayId)
+  if (error) throw error
+}
+
 export async function deleteWorkoutProgram(
   supabase: Supabase,
   programId: string,
@@ -324,11 +376,6 @@ export async function createProgramDay(
   return data as ProgramDay
 }
 
-export async function deleteProgramDay(supabase: Supabase, dayId: string): Promise<void> {
-  const { error } = await supabase.from('program_days').delete().eq('id', dayId)
-  if (error) throw error
-}
-
 /** Gün içindeki hareket. order_index çağıran tarafından verilir: sıra kullanıcının. */
 export async function createProgramExercise(
   supabase: Supabase,
@@ -358,13 +405,20 @@ export async function deleteProgramExercise(supabase: Supabase, exerciseRowId: s
 }
 
 /**
- * Programdaki bir hareketi başka bir hareketle değiştirir (ekipmana uyarlama).
- * Set, tekrar ve dinlenme satırda kalır.
+ * Programdaki bir hareketin satırını günceller: ekipmana uyarlamada hareketi
+ * değiştirir, düzenlemede set, tekrar, dinlenme ve sırayı.
  */
 export async function updateProgramExercise(
   supabase: Supabase,
   exerciseRowId: string,
-  updates: { exercise_id?: string; notes?: string | null },
+  updates: {
+    exercise_id?: string
+    notes?: string | null
+    sets?: number
+    reps?: number | null
+    rest_seconds?: number
+    order_index?: number
+  },
 ): Promise<void> {
   const { error } = await supabase.from('program_exercises').update(updates).eq('id', exerciseRowId)
   if (error) throw error
@@ -401,31 +455,13 @@ export async function getWorkoutEquipment(supabase: Supabase, userId: string): P
   return parseEquipmentPreference(prefs[EQUIPMENT_PREFERENCE_KEY])
 }
 
-/**
- * Ekipman seçimini yazar. preferences JSONB'sinde tema, hedef, e-posta
- * saatleri gibi ilgisiz alanlar da var: okuma-birleştirme-yazma şart, düz
- * update onları siler (bkz. updateEmailPreferences).
- */
+/** Ekipman seçimini yazar; diğer tercih anahtarlarına dokunmaz (patchProfilePreferences). */
 export async function saveWorkoutEquipment(
   supabase: Supabase,
   userId: string,
   equipment: readonly EquipmentKey[],
 ): Promise<EquipmentKey[]> {
-  const { data, error: readError } = await supabase
-    .from('user_profiles')
-    .select('preferences')
-    .eq('id', userId)
-    .maybeSingle()
-
-  if (readError) throw readError
-
-  const current = (data?.preferences ?? {}) as Record<string, unknown>
   const next = parseEquipmentPreference([...new Set(equipment)]) ?? []
-  const { error } = await supabase
-    .from('user_profiles')
-    .update({ preferences: { ...current, [EQUIPMENT_PREFERENCE_KEY]: next } })
-    .eq('id', userId)
-
-  if (error) throw error
+  await patchProfilePreferences(supabase, userId, { [EQUIPMENT_PREFERENCE_KEY]: next })
   return next
 }

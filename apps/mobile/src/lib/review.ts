@@ -1,7 +1,7 @@
 // Uygulama içi puanlama istemi.
 //
 // NEDEN: App Store sıralaması oy sayısına ve ortalamasına doğrudan bağlı.
-// LifeOS aylardır mağazada ve 6 oyu var — çünkü uygulama hiçbir yerde puan
+// LifeOS aylardır mağazada ve 6 oyu var, çünkü uygulama hiçbir yerde puan
 // istemiyordu. Anahtar kelime düzenlemesi bu eksiği kapatmaz: aynı sorguda
 // önümüzde çıkan uygulamaların çoğu bizden daha az alakalı ama daha çok oylu.
 //
@@ -25,8 +25,7 @@ const FIRST_KEY = 'review/first-moment'
  *
  * Ham eylem değil GÜN sayılıyor: eskiden 5 öğün isteniyordu ama beş öğün tek
  * oturumda girilebiliyor ve o kullanıcının henüz uygulama hakkında kanaati
- * olmuyor. Üç ayrı günde geri gelmiş biri ise ürünü gerçekten kullanıyor —
- * puanı sorulacak kişi o.
+ * olmuyor. Üç ayrı günde geri gelmiş biri ise ürünü gerçekten kullanıyor,  * puanı sorulacak kişi o.
  */
 const REQUIRED_DAYS = 3
 
@@ -44,7 +43,7 @@ const MIN_AGE_MS = 3 * 86_400_000
 const MIN_GAP_MS = 120 * 86_400_000
 
 /**
- * Kullanıcı uygulamadan değer gördü — o günü işaretle, koşullar oluştuysa
+ * Kullanıcı uygulamadan değer gördü, o günü işaretle, koşullar oluştuysa
  * puanlama istemini göster.
  *
  * Çağrıldığı yerler kullanıcının bir şeyi BİTİRDİĞİ anlar olmalı: öğün

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { requirePermanentUser } from '@/lib/api/auth'
 import { createPayTRPayment, PLANS, type PlanKey } from '@/lib/paytr'
 
 function getUserIp(req: Request): string {
@@ -26,6 +27,8 @@ export async function POST(req: Request) {
     if (!user) {
       return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
     }
+    const gate = requirePermanentUser(user)
+    if (gate) return gate
 
     const { planKey } = (await req.json()) as { planKey: PlanKey }
 
@@ -54,18 +57,17 @@ export async function POST(req: Request) {
       notificationUrl: `${appUrl}/api/payment/notification`,
     })
 
-    // merchant_oid'i geçici olarak kaydet. Service role ile: kullanıcı rolü
-    // subscriptions satırını yazamaz (migration 052). Eskiden yazabiliyordu;
-    // bu hem kendine Pro yazmaya hem de aylık ödeme başlatıp IPN gelmeden
-    // `plan`'ı yıllığa çevirerek aylık fiyata bir yıl almaya açıktı (IPN
-    // dönemi bu kolondan okur).
-    const { error: upsertError } = await createAdminClient()
-      .from('subscriptions')
-      .upsert(
-        { user_id: user.id, paytr_merchant_oid: merchantOid, plan: planKey },
-        { onConflict: 'user_id' },
-      )
-    if (upsertError) throw upsertError
+    const { error: insertError } = await createAdminClient()
+      .from('payment_history')
+      .insert({
+        user_id: user.id,
+        paytr_merchant_oid: merchantOid,
+        plan: planKey,
+        status: 'pending',
+        amount: 0,
+        currency: 'TRY'
+      })
+    if (insertError) throw insertError
 
     return NextResponse.json({ paymentUrl })
   } catch (err) {

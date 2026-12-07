@@ -53,7 +53,7 @@ function Row({ title, meta, checked, locked, onChange, badges = [] }: RowProps) 
         {badges.length > 0 && (
           <span className="mt-1 flex flex-wrap gap-1">
             {badges.map((b) => (
-              <span key={b.label} className={`rounded-full border px-2 text-[10px] font-medium ${TONE[b.tone]}`}>{b.label}</span>
+              <span key={b.label} className={`rounded-full border px-2 text-xs font-medium ${TONE[b.tone]}`}>{b.label}</span>
             ))}
           </span>
         )}
@@ -66,7 +66,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   const { lang } = useLang()
   return (
     <section className="space-y-1.5">
-      <h3 className="text-[11px] font-semibold tracking-wide text-muted">{title.toLocaleUpperCase(lang)}</h3>
+      <h3 className="text-xs font-semibold tracking-wide text-muted">{title.toLocaleUpperCase(lang)}</h3>
       {children}
     </section>
   )
@@ -110,7 +110,7 @@ export function LifeSetupModal({ open, onClose, onDone, userId }: LifeSetupModal
             className="w-full rounded-xl border border-border bg-surface p-3 text-sm text-primary"
           />
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-muted">
+            <span className="text-xs text-muted">
               {t.setup_counter.replace('{n}', String(ls.text.length)).replace('{max}', String(ls.textMax))}
             </span>
             {ls.busy === 'ai' && <span className="text-xs text-muted">{t.setup_loading}</span>}
@@ -120,10 +120,10 @@ export function LifeSetupModal({ open, onClose, onDone, userId }: LifeSetupModal
             </Button>
           </div>
           {upsell && (
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2.5">
-              <p className="text-xs text-indigo-800">{t.setup_pro_needed}</p>
+            <div className="rounded-xl border border-accent/30 bg-tint-tasks px-3 py-2.5">
+              <p className="text-xs text-accent">{t.setup_pro_needed}</p>
               <Link href="/billing?source=life_setup"
-                className="mt-2 inline-block rounded-lg bg-indigo-500 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-indigo-600">
+                className="mt-2 inline-block rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink transition hover:bg-ink/90">
                 {t.plan_ai_go_pro}
               </Link>
             </div>

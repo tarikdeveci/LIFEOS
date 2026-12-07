@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Alert } from 'react-native'
 import { localDateTime, nextSlotTime, planProgram, spreadWeekdays, todayDate } from '@lifeos/shared'
 import type { WorkoutProgram } from '@lifeos/shared'
 import { createTimeBlocks } from '@lifeos/shared/supabase'
@@ -7,7 +6,8 @@ import { supabase } from '@/src/lib/supabase'
 import { createRecurringEvent, findWritableCalendarId, requestCalendarPermission } from '@/src/utils/calendarSync'
 import { useLang } from '@/src/contexts/LangContext'
 import { activeDays, describeDay, programDayLabel } from '@/src/components/workout/programDays'
-import { palette } from '@/src/theme/tokens'
+import { showError, showNotice } from '@/src/components/ui/Notice'
+
 
 interface Options {
   userId: string | null
@@ -61,20 +61,20 @@ export function useProgramPlanner({ userId, liveProgram, onScheduled }: Options)
     if (!userId || !liveProgram || scheduling) return
 
     if (!planToBlocks && !planToCalendar) {
-      Alert.alert(t.wk_sched_target_title, t.wk_sched_target_msg)
+      showError(t.wk_sched_target_msg)
       return
     }
     const days = activeDays(liveProgram)
     if (days.length === 0) {
-      Alert.alert(t.wk_sched_empty_title, t.wk_sched_empty_msg)
+      showError(t.wk_sched_empty_msg)
       return
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(planStartDate)) {
-      Alert.alert(t.wk_sched_date_title, t.wk_sched_date_msg)
+      showError(t.wk_sched_date_msg)
       return
     }
     if (!/^\d{1,2}:\d{2}$/.test(planTime)) {
-      Alert.alert(t.wk_sched_time_title, t.wk_sched_time_msg)
+      showError(t.wk_sched_time_msg)
       return
     }
     const weeks = Math.min(12, Math.max(1, parseInt(planWeeks, 10) || 4))
@@ -103,7 +103,6 @@ export function useProgramPlanner({ userId, liveProgram, onScheduled }: Options)
             end_time: session.endTime,
             block_type: 'workout' as const,
             label: `${liveProgram.name} · ${session.dayName}`,
-            color: palette.workout,
           })),
         )
         const { inserted, skipped } = await createTimeBlocks(supabase, userId, rows)
@@ -141,10 +140,10 @@ export function useProgramPlanner({ userId, liveProgram, onScheduled }: Options)
 
       setPlanningProgram(false)
       onScheduled()
-      Alert.alert(t.wk_sched_done_title, summary.join('\n'))
+      showNotice({ message: summary.join('\n'), tone: 'info' })
     } catch (error) {
       console.warn('Program planlanamadı:', error)
-      Alert.alert(t.error, t.wk_err_schedule)
+      showError(t.wk_err_schedule, { label: t.retry, onPress: () => void handleScheduleProgram() })
     } finally {
       setScheduling(false)
     }

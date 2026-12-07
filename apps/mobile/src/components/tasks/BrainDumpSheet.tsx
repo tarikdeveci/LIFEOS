@@ -14,13 +14,14 @@ import {
 } from '@lifeos/shared'
 import { createTimeBlocks } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
+import { promptPushAfterFirstAction } from '@/src/notifications/firstActionPrompt'
 import { aiErrorMessage, callAiSuggest } from '@/src/lib/ai'
 import { BottomSheet } from '@/src/components/ui/BottomSheet'
 import { LifeSetupSheet } from './LifeSetupSheet'
 import { Button } from '@/src/components/ui/Button'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 
 interface Props {
   visible: boolean
@@ -101,6 +102,7 @@ function useBrainDump(userId: string | null, errorText: string, onDone: () => vo
       }
       reset()
       onDone()
+      void promptPushAfterFirstAction()
     } catch {
       setItems(remaining)
       setError(errorText)
@@ -154,7 +156,7 @@ export function BrainDumpSheet({ visible, onClose, userId, isPro, requirePro }: 
             />
           </View>
           <TouchableOpacity onPress={() => setShowSetup(true)} accessibilityRole="button" style={{ alignSelf: 'center', paddingVertical: spacing[2], paddingHorizontal: spacing[3] }}>
-            <Text style={{ fontSize: fontSize.sm, color: palette.accent, fontWeight: fontWeight.medium }}>{t.setup_link}</Text>
+            <Text style={{ fontSize: fontSize.sm, color: colors.accent, fontWeight: fontWeight.medium }}>{t.setup_link}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -163,13 +165,13 @@ export function BrainDumpSheet({ visible, onClose, userId, isPro, requirePro }: 
           {bd.items.map((item, i) => {
             const meta = [
               item.scheduled_date && `${relativeDateLabel(item.scheduled_date, lang)}${item.start_time ? ` ${item.start_time}` : ''}`,
-              item.estimated_minutes && `${item.estimated_minutes} ${lang === 'tr' ? 'dk' : 'min'}`,
+              item.estimated_minutes && `${item.estimated_minutes} ${t.acc_unit_min_short}`,
               ...item.tags.map((tag) => `#${tag}`),
             ].filter(Boolean).join(' · ')
             return (
               <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], borderRadius: radius.md, backgroundColor: colors.glassInner, paddingHorizontal: spacing[2], paddingVertical: spacing[2] }}>
                 <TouchableOpacity onPress={() => bd.patch(i, { keep: !item.keep })} accessibilityRole="checkbox" accessibilityState={{ checked: item.keep }} hitSlop={8}>
-                  <Ionicons name={item.keep ? 'checkbox' : 'square-outline'} size={20} color={item.keep ? palette.accent : colors.textSubtle} />
+                  <Ionicons name={item.keep ? 'checkbox' : 'square-outline'} size={20} color={item.keep ? colors.accent : colors.textSubtle} />
                 </TouchableOpacity>
                 <View style={{ flex: 1 }}>
                   <TextInput
@@ -177,7 +179,7 @@ export function BrainDumpSheet({ visible, onClose, userId, isPro, requirePro }: 
                     onChangeText={(title) => bd.patch(i, { title })}
                     style={{ fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: item.keep ? colors.textPrimary : colors.textSubtle, paddingVertical: 0 }}
                   />
-                  {meta ? <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{meta}</Text> : null}
+                  {meta ? <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: spacing[1] }}>{meta}</Text> : null}
                 </View>
               </View>
             )
@@ -194,7 +196,7 @@ export function BrainDumpSheet({ visible, onClose, userId, isPro, requirePro }: 
           </View>
         </View>
       )}
-      {bd.error && <Text style={{ fontSize: fontSize.xs, color: palette.danger, marginTop: spacing[2] }}>{bd.error}</Text>}
+      {bd.error && <Text style={{ fontSize: fontSize.xs, color: colors.danger, marginTop: spacing[2] }}>{bd.error}</Text>}
     </BottomSheet>
     <LifeSetupSheet
       visible={visible && showSetup}

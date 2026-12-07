@@ -43,7 +43,7 @@ export function Modal({ open, onClose, children, title, size = 'md' }: ModalProp
       }}
     >
       <div
-        className={`${sizeMap[size]} mx-4 w-full animate-in fade-in zoom-in-95 rounded-2xl bg-white p-6 shadow-2xl`}
+        className={`${sizeMap[size]} mx-4 max-h-[90vh] w-full overflow-y-auto animate-in fade-in zoom-in-95 rounded-2xl border border-border bg-elevated p-6 shadow-soft`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -52,8 +52,10 @@ export function Modal({ open, onClose, children, title, size = 'md' }: ModalProp
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-primary">{title}</h2>
             <button
+              type="button"
               onClick={onClose}
-              className="rounded-lg p-1 text-muted transition-colors hover:bg-gray-100 hover:text-primary"
+              aria-label="Kapat"
+              className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-muted transition-colors hover:bg-tint-neutral hover:text-primary"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

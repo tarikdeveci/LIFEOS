@@ -1,13 +1,13 @@
-// Raporun veri dışı hâlleri: yükleniyor, açılamadı, kayıtsız gün. Ayrıca ortak geri düğmesi.
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native'
+// Raporun veri dışı hâlleri: yükleniyor, açılamadı, kayıtsız gün.
+import { ActivityIndicator, Text, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { BackButton } from '@/src/components/ui/BackButton'
 import { Button } from '@/src/components/ui/Button'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
 
-interface BackButtonProps { onPress: () => void }
 interface SkeletonProps { onBack: () => void }
 interface ErrorProps {
   onBack: () => void
@@ -17,22 +17,6 @@ interface ErrorProps {
 
 /** Üst çubuğun yüksekliği; kaydırma içeriği bu kadar aşağıdan başlar. */
 export const BAR_HEIGHT = 48
-
-export function BackButton({ onPress }: BackButtonProps) {
-  const { colors } = useTheme()
-  const { t } = useLang()
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={t.report_back}
-      style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -spacing[2] }}
-    >
-      <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
-    </TouchableOpacity>
-  )
-}
 
 /** Yüklenirken raporun iskeleti: açılışın yerleşimiyle aynı, böylece veri gelince ekran zıplamaz. */
 export function ReportSkeleton({ onBack }: SkeletonProps) {
@@ -87,7 +71,7 @@ export function ReportError({ onBack, onRetry, retrying }: ErrorProps) {
         <BackButton onPress={onBack} />
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing[3], paddingBottom: spacing[12] }}>
-        <Ionicons name="cloud-offline-outline" size={36} color={colors.textSubtle} />
+        <Ionicons name="cloud-offline-outline" size={36} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
         <Text accessibilityRole="header" style={{ fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.textPrimary, textAlign: 'center' }}>
           {t.report_error_title}
         </Text>
@@ -109,7 +93,7 @@ export function ReportMissing({ onBack, onToday }: { onBack: () => void; onToday
         <BackButton onPress={onBack} />
       </View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing[3], paddingBottom: spacing[12] }}>
-        <Ionicons name="calendar-clear-outline" size={36} color={colors.textSubtle} />
+        <Ionicons name="calendar-clear-outline" size={36} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
         <Text accessibilityRole="header" style={{ fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.textPrimary, textAlign: 'center' }}>
           {t.report_missing_title}
         </Text>
@@ -127,7 +111,7 @@ export function EmptyDay() {
   return (
     <GlassCard padding={spacing[5]}>
       <View style={{ gap: spacing[2] }}>
-        <Ionicons name="calendar-clear-outline" size={24} color={colors.textSubtle} />
+        <Ionicons name="calendar-clear-outline" size={24} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
         <Text style={{ fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>{t.report_empty_title}</Text>
         <Text style={{ fontSize: fontSize.base, lineHeight: 22, color: colors.textSecondary }}>{t.report_empty_body}</Text>
       </View>

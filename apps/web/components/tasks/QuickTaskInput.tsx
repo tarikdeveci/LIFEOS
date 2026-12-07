@@ -18,6 +18,9 @@ interface TaskDraft {
   estimatedMinutes: string
   effortScore: string
   tags: string
+  /** Metinde saat yoksa elle takvime ekleme (mobildeki gibi). */
+  addToCalendar: boolean
+  startTime: string
 }
 
 const EMPTY_DRAFT: TaskDraft = {
@@ -28,6 +31,8 @@ const EMPTY_DRAFT: TaskDraft = {
   estimatedMinutes: '',
   effortScore: '',
   tags: '',
+  addToCalendar: false,
+  startTime: '',
 }
 
 interface QuickTaskInputProps {
@@ -79,7 +84,9 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
       const parsedTitle = parsed.title
       const tags = parsed.tags
       const effortScore = parsed.effort_score
-      const scheduledDate = parsed.scheduled_date
+      // Takvime eklenen görev bir güne bağlı olmalı: tarih yoksa bugün.
+      const startTime = parsed.start_time ?? (draft.addToCalendar && draft.startTime ? draft.startTime : null)
+      const scheduledDate = parsed.scheduled_date ?? (startTime && !draft.scheduledDate ? todayDate() : undefined)
       const dueDate = parsed.due_date
 
       try {
@@ -103,12 +110,12 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
           ...(draft.estimatedMinutes && { estimated_minutes: parseInt(draft.estimatedMinutes, 10) }),
         })
         const day = draft.scheduledDate || scheduledDate
-        if (created && parsed.start_time && day) {
+        if (created && startTime && day) {
           const minutes = (draft.estimatedMinutes && parseInt(draft.estimatedMinutes, 10)) || parsed.estimated_minutes || DEFAULT_TASK_MINUTES
           // Görev yazıldı: blok düşerse taslak yine temizlenir, yoksa tekrar denemek aynı görevi ikinci kez ekler.
           try {
             await createTimeBlocks(supabase, created.user_id, [{
-              date: day, start_time: parsed.start_time, end_time: addMinutesToClock(parsed.start_time, minutes),
+              date: day, start_time: startTime, end_time: addMinutesToClock(startTime, minutes),
               block_type: 'task', label: created.title, task_id: created.id,
             }])
           } catch { showToast(t.qtask_block_error, 'error') }
@@ -123,6 +130,8 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
     },
     [draft, loading, onCreateTask, showToast, t],
   )
+
+  const showCalendarToggle = useMemo(() => !parseQuickTask(draft.title, todayDate()).start_time, [draft.title])
 
   const preview = useMemo(() => {
     if (!draft.title.trim()) return null
@@ -140,13 +149,13 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-xl border border-dashed border-gray-300 px-4 py-2.5 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
+        className="flex items-center gap-2 rounded-xl border border-dashed border-border px-4 py-2.5 text-sm text-muted transition-colors hover:border-accent hover:text-accent"
       >
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
         </svg>
         {t.tasks_new}
-        <kbd className="ml-2 rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-medium text-muted">
+        <kbd className="ml-2 rounded border border-border bg-tint-neutral px-1.5 py-0.5 text-xs font-medium text-muted">
           N
         </kbd>
       </button>
@@ -161,7 +170,7 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
                 value={draft.title}
                 onChange={(e) => updateDraft('title', e.target.value)}
                 placeholder={t.qtask_title_placeholder}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5 text-base text-primary outline-none placeholder:text-muted/50 focus:border-accent focus:bg-white"
+                className="w-full rounded-xl border border-border bg-tint-neutral px-4 py-3.5 text-base text-primary outline-none placeholder:text-muted/50 focus:border-accent focus:bg-surface"
                 autoComplete="off"
               />
               {preview && <p className="mt-1.5 text-xs font-medium text-accent">{preview}</p>}
@@ -173,7 +182,7 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
                 value={draft.description}
                 onChange={(e) => updateDraft('description', e.target.value)}
                 placeholder={t.qtask_desc_placeholder}
-                className="min-h-[96px] w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-primary outline-none placeholder:text-muted/50 focus:border-accent focus:bg-white"
+                className="min-h-[96px] w-full rounded-xl border border-border bg-tint-neutral px-4 py-3 text-sm text-primary outline-none placeholder:text-muted/50 focus:border-accent focus:bg-surface"
               />
             </div>
 
@@ -184,7 +193,7 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
                   type="date"
                   value={draft.scheduledDate}
                   onChange={(e) => updateDraft('scheduledDate', e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-primary outline-none focus:border-accent focus:bg-white"
+                  className="w-full rounded-xl border border-border bg-tint-neutral px-4 py-3 text-sm text-primary outline-none focus:border-accent focus:bg-surface"
                 />
               </div>
               <div>
@@ -193,7 +202,7 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
                   type="date"
                   value={draft.dueDate}
                   onChange={(e) => updateDraft('dueDate', e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-primary outline-none focus:border-accent focus:bg-white"
+                  className="w-full rounded-xl border border-border bg-tint-neutral px-4 py-3 text-sm text-primary outline-none focus:border-accent focus:bg-surface"
                 />
               </div>
             </div>
@@ -208,7 +217,7 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
                   value={draft.estimatedMinutes}
                   onChange={(e) => updateDraft('estimatedMinutes', e.target.value)}
                   placeholder="45"
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-primary outline-none placeholder:text-muted/50 focus:border-accent focus:bg-white"
+                  className="w-full rounded-xl border border-border bg-tint-neutral px-4 py-3 text-sm text-primary outline-none placeholder:text-muted/50 focus:border-accent focus:bg-surface"
                 />
               </div>
               <div>
@@ -216,7 +225,7 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
                 <select
                   value={draft.effortScore}
                   onChange={(e) => updateDraft('effortScore', e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-primary outline-none focus:border-accent focus:bg-white"
+                  className="w-full rounded-xl border border-border bg-tint-neutral px-4 py-3 text-sm text-primary outline-none focus:border-accent focus:bg-surface"
                 >
                   <option value="">{t.qtask_effort_select}</option>
                   <option value="1">{t.qtask_effort_1}</option>
@@ -228,22 +237,45 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
               </div>
             </div>
 
+            {showCalendarToggle && (
+              <div className="space-y-2">
+                <label className="flex min-h-[44px] cursor-pointer items-center justify-between text-sm font-medium text-primary">
+                  {t.task_add_to_calendar}
+                  <input
+                    type="checkbox"
+                    checked={draft.addToCalendar}
+                    onChange={(e) => setDraft((d) => ({ ...d, addToCalendar: e.target.checked, startTime: e.target.checked && !d.startTime ? '09:00' : d.startTime }))}
+                    className="h-5 w-5 accent-accent"
+                  />
+                </label>
+                {draft.addToCalendar && (
+                  <input
+                    type="time"
+                    aria-label={t.plan_start}
+                    value={draft.startTime}
+                    onChange={(e) => updateDraft('startTime', e.target.value)}
+                    className="w-full rounded-xl border border-border bg-tint-neutral px-4 py-3 text-sm text-primary outline-none focus:border-accent focus:bg-surface"
+                  />
+                )}
+              </div>
+            )}
+
             <div>
               <label className="mb-1 block text-sm font-medium text-primary">{t.qtask_tags_label}</label>
               <input
                 value={draft.tags}
                 onChange={(e) => updateDraft('tags', e.target.value)}
                 placeholder={t.qtask_tags_placeholder}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-primary outline-none placeholder:text-muted/50 focus:border-accent focus:bg-white"
+                className="w-full rounded-xl border border-border bg-tint-neutral px-4 py-3 text-sm text-primary outline-none placeholder:text-muted/50 focus:border-accent focus:bg-surface"
               />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-gray-100 bg-gray-50/80 p-3">
+          <div className="rounded-2xl border border-border bg-tint-neutral/80 p-3">
             <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-muted">{t.qtask_shortcuts_title}</p>
             <input
               placeholder={t.qtask_cmd_placeholder}
-              className="w-full rounded-xl border-0 bg-white px-4 py-3 text-sm text-primary outline-none placeholder:text-muted/50"
+              className="w-full rounded-xl border-0 bg-surface px-4 py-3 text-sm text-primary outline-none placeholder:text-muted/50"
               value={draft.title}
               onChange={(e) => updateDraft('title', e.target.value)}
             />
@@ -251,22 +283,22 @@ export function QuickTaskInput({ onCreateTask }: QuickTaskInputProps) {
 
           <div className="flex flex-wrap gap-3 text-xs text-muted">
             <span className="flex items-center gap-1">
-              <kbd className="rounded bg-gray-100 px-1 text-[10px]">#</kbd> {t.qtask_sc_tag}
+              <kbd className="rounded bg-tint-neutral px-1 text-xs">#</kbd> {t.qtask_sc_tag}
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="rounded bg-gray-100 px-1 text-[10px]">!1-5</kbd> {t.qtask_sc_effort}
+              <kbd className="rounded bg-tint-neutral px-1 text-xs">!1-5</kbd> {t.qtask_sc_effort}
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="rounded bg-gray-100 px-1 text-[10px]">@{t.qtask_sc_date}</kbd>
+              <kbd className="rounded bg-tint-neutral px-1 text-xs">@{t.qtask_sc_date}</kbd>
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="rounded bg-gray-100 px-1 text-[10px]">&gt;YYYY-MM-DD</kbd> {t.qtask_sc_due}
+              <kbd className="rounded bg-tint-neutral px-1 text-xs">&gt;YYYY-MM-DD</kbd> {t.qtask_sc_due}
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="rounded bg-gray-100 px-1 text-[10px]">Enter</kbd> {t.qtask_sc_save}
+              <kbd className="rounded bg-tint-neutral px-1 text-xs">Enter</kbd> {t.qtask_sc_save}
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="rounded bg-gray-100 px-1 text-[10px]">Esc</kbd> {t.qtask_sc_cancel}
+              <kbd className="rounded bg-tint-neutral px-1 text-xs">Esc</kbd> {t.qtask_sc_cancel}
             </span>
           </div>
 

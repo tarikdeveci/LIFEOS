@@ -1,14 +1,16 @@
 'use client'
 
 import { useState } from 'react'
-import type { CreateRoutineInput, Routine } from '@lifeos/shared'
-import { BLOCK_TYPE_COLORS, useRoutineStore } from '@lifeos/shared'
+import type { CreateRoutineInput, Routine, RoutineDayOverride } from '@lifeos/shared'
+import { useRoutineStore } from '@lifeos/shared'
 import { supabase } from '@/lib/supabase/client'
 import { useLang } from '@/lib/contexts/LangContext'
+import { dayPartKey } from '@/lib/i18nFlex'
 import { useToast } from '@/components/ui/Toast'
 import { Button } from '@/components/ui/Button'
 import { RoutineFormModal } from '@/components/planning/RoutineFormModal'
 import { WEEKDAY_ORDER } from '@/components/planning/RecurrencePicker'
+import { BLOCK_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 interface WeeklyRoutinesProps {
   userId: string
@@ -33,9 +35,9 @@ export function WeeklyRoutines({ userId, onChanged }: WeeklyRoutinesProps) {
     ? t.routines_habit_daily_target.replace('{n}', String(r.times_per_day))
     : r.times_per_week === 7 ? t.routines_habit_daily : t.routines_habit_target.replace('{n}', String(r.times_per_week ?? 1))
 
-  const handleSave = async (input: CreateRoutineInput) => {
-    if (editing) await updateSeries(supabase, editing.id, input)
-    else await addRoutine(supabase, userId, input)
+  const handleSave = async (input: CreateRoutineInput, overrides?: RoutineDayOverride[]) => {
+    if (editing) await updateSeries(supabase, editing.id, input, undefined, overrides)
+    else await addRoutine(supabase, userId, input, undefined, overrides)
     showToast(editing ? t.plan_routine_updated : t.plan_routine_added, 'success')
     onChanged()
   }
@@ -63,14 +65,14 @@ export function WeeklyRoutines({ userId, onChanged }: WeeklyRoutinesProps) {
         <div className="grid grid-cols-7 gap-2">
           {WEEKDAY_ORDER.map((d) => (
             <div key={d} className="min-h-[80px] rounded-xl bg-background/60 p-1.5">
-              <p className="mb-1 text-center text-[10px] font-semibold uppercase text-muted">{names[d]}</p>
+              <p className="mb-1 text-center text-xs font-semibold uppercase text-muted">{names[d]}</p>
               <div className="space-y-1">
                 {scheduled.filter((r) => r.days_of_week.includes(d)).map((r) => (
                   <button key={r.id} onClick={() => open(r)}
-                    className="w-full rounded-lg px-1.5 py-1 text-left text-[10px] leading-tight hover:opacity-80"
-                    style={{ backgroundColor: `${r.color ?? BLOCK_TYPE_COLORS[r.block_type]}20`, color: r.color ?? BLOCK_TYPE_COLORS[r.block_type] }}>
+                    className="w-full rounded-lg px-1.5 py-1 text-left text-xs leading-tight hover:opacity-80"
+                    style={{ backgroundColor: tintOf(r.color ?? BLOCK_COLORS[r.block_type], 13), color: r.color ?? BLOCK_COLORS[r.block_type] }}>
                     <span className="block truncate font-semibold">{r.title}</span>
-                    {r.start_time && <span className="opacity-80">{r.start_time.slice(0, 5)}</span>}
+                    {r.start_time ? <span className="opacity-80">{r.start_time.slice(0, 5)}</span> : r.day_part && <span className="opacity-80">{t[dayPartKey(r.day_part)]}</span>}
                     {r.every_n_weeks > 1 && <span className="opacity-80"> · {t.routines_biweekly}</span>}
                   </button>
                 ))}
@@ -86,7 +88,7 @@ export function WeeklyRoutines({ userId, onChanged }: WeeklyRoutinesProps) {
           <div className="flex flex-wrap gap-2">
             {habits.map((r) => (
               <button key={r.id} onClick={() => open(r)}
-                className="rounded-lg bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent hover:bg-accent/20">
+                className="rounded-lg bg-tint-tasks px-2.5 py-1 text-xs font-medium text-accent hover:bg-tint-tasks">
                 {r.title} · {habitTarget(r)}
               </button>
             ))}

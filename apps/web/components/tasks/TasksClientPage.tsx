@@ -206,7 +206,7 @@ export default function TasksClientPage({ userId }: { userId: string }) {
             onClick={() => setHideRoutine((h) => !h)}
             className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
               hideRoutine
-                ? 'border-accent/30 bg-accent/10 text-accent'
+                ? 'border-accent/30 bg-tint-tasks text-accent'
                 : 'border-border bg-surface text-muted hover:border-border/60'
             }`}
           >
@@ -218,7 +218,7 @@ export default function TasksClientPage({ userId }: { userId: string }) {
             onClick={() => setHideDone((h) => !h)}
             className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
               hideDone
-                ? 'border-success/30 bg-success/10 text-success'
+                ? 'border-success/30 bg-tint-nutrition text-success'
                 : 'border-border bg-surface text-muted hover:border-border/60'
             }`}
           >
@@ -243,7 +243,7 @@ export default function TasksClientPage({ userId }: { userId: string }) {
               {tagFilter && (
                 <button
                   onClick={() => setTagFilter(null)}
-                  className="rounded-full bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent"
+                  className="rounded-full bg-tint-tasks px-2.5 py-1 text-xs font-medium text-accent"
                 >
                   ✕ #{tagFilter}
                 </button>

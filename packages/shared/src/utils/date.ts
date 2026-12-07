@@ -11,6 +11,30 @@ export function todayDate(): string {
   return toDateString(new Date())
 }
 
+/** Geçerli bir IANA saat dilimi mi (Intl kabul ediyor mu). */
+export function isValidTimeZone(timeZone: unknown): timeZone is string {
+  if (typeof timeZone !== 'string' || timeZone.length === 0) return false
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Cihazın/tarayıcının saat dilimi. Sabit bir şehir varsayılmaz: kayıt yoksa kullanıcının
+ * gerçekten bulunduğu dilim gösterilir. Intl çözemezse UTC.
+ */
+export function deviceTimeZone(): string {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
+    return isValidTimeZone(tz) ? tz : 'UTC'
+  } catch {
+    return 'UTC'
+  }
+}
+
 /**
  * Verilen an için belirtilen IANA timezone'unda takvim tarihi (YYYY-MM-DD).
  */
@@ -72,22 +96,8 @@ export function daysBetween(a: string, b: string): number {
 }
 
 /** '2026-09-12' → '12 Eyl' */
-export function shortDateLabel(dateStr: string): string {
-  return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short' }).format(fromDateString(dateStr))
-}
-
-/**
- * Tarihin bugün olup olmadığını kontrol eder
- */
-export function isToday(dateStr: string): boolean {
-  return dateStr === todayDate()
-}
-
-/**
- * Tarihin geçmişte olup olmadığını kontrol eder
- */
-export function isPast(dateStr: string): boolean {
-  return dateStr < todayDate()
+export function shortDateLabel(dateStr: string, lang: 'tr' | 'en' = 'tr'): string {
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'tr-TR', { day: 'numeric', month: 'short' }).format(fromDateString(dateStr))
 }
 
 const RELATIVE_WORDS = {
@@ -111,22 +121,21 @@ export function relativeDateLabel(dateStr: string, lang: 'tr' | 'en' = 'tr'): st
 }
 
 /**
- * 'HH:MM' formatında şu anki saati döndürür
- */
-export function currentTime(): string {
-  const now = new Date()
-  const h = String(now.getHours()).padStart(2, '0')
-  const m = String(now.getMinutes()).padStart(2, '0')
-  return `${h}:${m}`
-}
-
-/**
  * İki 'HH:MM' zaman arasındaki farkı dakika olarak hesaplar
  */
 export function minutesBetween(startTime: string, endTime: string): number {
   const s = parseClockParts(startTime)
   const e = parseClockParts(endTime)
-  return e.h * 60 + e.m - (s.h * 60 + s.m)
+  const diff = e.h * 60 + e.m - (s.h * 60 + s.m)
+  // Bitiş başlangıçtan küçükse blok gece yarısını geçer (23:00 - 07:00 = 480).
+  return diff < 0 ? diff + 1440 : diff
+}
+
+/** Bitiş saati başlangıçtan küçükse blok ertesi gün biter (23:00 - 07:00). */
+export function crossesMidnight(startTime: string, endTime: string): boolean {
+  const s = parseClockParts(startTime)
+  const e = parseClockParts(endTime)
+  return e.h * 60 + e.m < s.h * 60 + s.m
 }
 
 /**
@@ -170,4 +179,9 @@ export function weekStart(date: Date = new Date()): Date {
   const diff = day === 0 ? -6 : 1 - day // Pazartesi = 1
   d.setDate(d.getDate() + diff)
   return d
+}
+
+/** 'YYYY-MM-DD' gününün haftasındaki pazartesi, 'YYYY-MM-DD'. Yerel takvimle hesaplar. */
+export function weekStartOf(dateStr: string): string {
+  return toDateString(weekStart(fromDateString(dateStr)))
 }

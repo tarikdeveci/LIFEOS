@@ -8,14 +8,15 @@ import { Button } from '../ui/Button'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLang } from '../../contexts/LangContext'
 import { supabase } from '../../lib/supabase'
-import { palette, fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
+import { fontSize, fontWeight, spacing, radius } from '../../theme/tokens'
 
 interface Props {
   exercise: Exercise
   userId: string
   /** Bugün süren antrenman: öneri kendi setleriyle kıyaslanmasın. */
   excludeWorkoutId?: string
-  onApply: (reps: number, weightKg: number | null) => void
+  /** Önerinin tamamı: hedef set sayısı, tekrar ve kilo. */
+  onApply: (sets: number, reps: number, weightKg: number | null) => void
 }
 
 type HintState =
@@ -30,7 +31,7 @@ function formatKg(value: number, lang: 'tr' | 'en'): string {
 
 /**
  * Set ekleme ekranında geçmiş seanslara göre bir sonraki hedef (utils/progression.ts).
- * Öneri yalnızca yol gösterir: "Uygula" alanları doldurur, kullanıcı yine değiştirebilir.
+ * Öneri yalnızca yol gösterir: "Uygula" alanları doldurur ve set sayısını iletir, kullanıcı yine değiştirebilir.
  */
 export function ProgressionHint({ exercise, userId, excludeWorkoutId, onApply }: Props) {
   const { colors } = useTheme()
@@ -58,33 +59,33 @@ export function ProgressionHint({ exercise, userId, excludeWorkoutId, onApply }:
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
         <ActivityIndicator size="small" color={colors.textMuted} />
-        <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.wk_reading_history}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_reading_history}</Text>
       </View>
     )
   }
 
   if (state.status === 'error') {
-    return <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.wk_hint_error}</Text>
+    return <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_hint_error}</Text>
   }
 
   const { target, best } = state
   if (!target) {
-    return <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{t.wk_no_history_hint}</Text>
+    return <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_no_history_hint}</Text>
   }
 
   const load = target.weightKg !== null ? ` · ${formatKg(target.weightKg, lang)} kg` : ''
   return (
     <View style={{ gap: spacing[2], padding: spacing[3], borderRadius: radius.lg, backgroundColor: colors.glassInner, borderWidth: 1, borderColor: colors.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2] }}>
-        <Ionicons name="trending-up-outline" size={16} color={palette.success} />
+        <Ionicons name="trending-up-outline" size={16} color={colors.success} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         <Text style={{ flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
           {t.wk_suggestion.replace('{s}', `${target.sets} x ${target.reps}${load}`)}
         </Text>
-        <Button label={t.wk_apply} size="sm" variant="secondary" onPress={() => onApply(target.reps, target.weightKg)} />
+        <Button tone="workout" label={t.wk_apply} size="sm" variant="secondary" onPress={() => onApply(target.sets, target.reps, target.weightKg)} />
       </View>
-      <Text style={{ fontSize: fontSize.xs, color: colors.textMuted }}>{target.reason}</Text>
+      <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{target.reason}</Text>
       {best !== null && (
-        <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>{t.wk_best_1rm.replace('{kg}', formatKg(best, lang))}</Text>
+        <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>{t.wk_best_1rm.replace('{kg}', formatKg(best, lang))}</Text>
       )}
     </View>
   )

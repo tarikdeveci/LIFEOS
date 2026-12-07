@@ -3,9 +3,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
   useWorkoutStore,
-  todayDate, relativeDateLabel, shiftIsoDate, toDateString,
-  WORKOUT_CATEGORY_LABELS, WORKOUT_CATEGORY_COLORS,
-  WORKOUT_STATUS_LABELS, WORKOUT_STATUS_COLORS,
+  todayDate, relativeDateLabel, shiftIsoDate, toDateString, findProgramProgress,
+  WORKOUT_CATEGORY_LABELS,
+  WORKOUT_STATUS_LABELS,
   BODY_REGION_LABELS,
   type WorkoutCategory, type BodyRegion, type AiWorkoutPlan, type WorkoutProgram as CloudWorkoutProgram,
   type AiProgramPlan, describeAiError } from '@lifeos/shared'
@@ -18,8 +18,10 @@ import { Modal } from '@/components/ui/Modal'
 import { Input } from '@/components/ui/Input'
 import { ProGate } from '@/components/ui/ProGate'
 import { useLang } from '@/lib/contexts/LangContext'
+import { programDayLabel } from '@/lib/i18nFlex'
 import { useLegacyProgramMigration } from '@/lib/hooks/useLegacyProgramMigration'
 import { manualProgramToPlan, targetWeightFromNotes, type ManualProgramExercise as ProgramExercise } from '@/lib/workoutPrograms'
+import { WORKOUT_CATEGORY_COLORS, WORKOUT_STATUS_COLORS, tintOf } from '@/lib/theme/blockColors'
 
 interface WorkoutViewProps { userId: string }
 
@@ -441,11 +443,15 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
     const meanMet = setCount > 0 ? avgMet / setCount : 5
     const estimatedCal = estimateCalories(meanMet, 75, durationMin)
 
-    await finishWorkout(supabase, todayWorkout.id, durationMin, estimatedCal > 0 ? estimatedCal : undefined)
+    // Web'de henüz "yapılmayan setler" seçimi yok: eski davranış korunur, işaretsiz setler tamamlanmış sayılır.
+    const undoneIds = (todayWorkout.workout_sets ?? []).filter((s) => !s.completed).map((s) => s.id)
+    await finishWorkout(supabase, todayWorkout.id, durationMin, estimatedCal > 0 ? estimatedCal : undefined, { completeSetIds: undoneIds })
+    // Program sırası (findProgramProgress) geçmişten okunur.
+    void fetchHistory(supabase, userId).catch(() => undefined)
 
     setShowFinishModal(false)
     showToast(`Antrenman tamamlandı! ${durationMin} dk · ~${estimatedCal} kcal 🎉`, 'success')
-  }, [todayWorkout, startTime, finishWorkout, showToast])
+  }, [todayWorkout, startTime, finishWorkout, fetchHistory, userId, showToast])
 
   // ---------- Programdan başlat ----------
   const handleSaveManualProgram = useCallback(async () => {
@@ -472,7 +478,8 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
     const day = (prog.days ?? []).find((d) => d.id === dayId)
     if (!day || day.is_rest) return
     const flattened = flattenProgramDayExercises(prog, dayId)
-    const dayName = day.day_name?.trim() || `Gun ${day.day_number}`
+    // Aktif program bu addan çıkarılır (findProgramProgress): gün adı mobil ile aynı yazılmalı.
+    const dayName = programDayLabel(day, t)
     const workout = await startWorkout(supabase, userId, { date: todayDate(), name: `${prog.name} · ${dayName}`, status: 'in_progress' })
     for (const pe of flattened) {
       for (let s = 1; s <= pe.sets; s++) {
@@ -481,8 +488,13 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
     }
     setStartTime(new Date())
     setActiveTab('today')
+    void fetchHistory(supabase, userId).catch(() => undefined)
     showToast(`"${prog.name}" programindan antrenman basladi`, 'success')
-  }, [startWorkout, addSet, userId, showToast])
+  }, [startWorkout, addSet, fetchHistory, userId, showToast, t])
+
+  // Aktif program: en son programdan başlatılan antrenman; hareketi olmayan gün başlatılamaz.
+  const progress = findProgramProgress(cloudPrograms, workoutHistory, todayDate(), (d) => programDayLabel(d, t))
+  const nextReady = progress && (progress.nextDay.exercises?.length ?? 0) > 0 ? progress : null
 
   // ---------- Filtrelenmiş egzersizler ----------
   const filteredExercises = exercises.filter((ex) => {
@@ -536,7 +548,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
       <div className="flex rounded-xl border border-border/60 bg-surface p-1">
         {(['today', 'library', 'programs', 'history'] as const).map((tab) => (
           <button key={tab} onClick={() => setActiveTab(tab)}
-            className={`flex-1 rounded-lg py-2 text-sm font-medium transition-colors ${activeTab === tab ? 'bg-accent text-white' : 'text-muted hover:text-primary'}`}>
+            className={`flex-1 rounded-lg py-2 text-sm font-medium transition-colors ${activeTab === tab ? 'bg-tint-workout text-workout' : 'text-muted hover:text-primary'}`}>
             {tab === 'today' ? t.work_tab_today : tab === 'library' ? t.work_tab_exercises : tab === 'programs' ? t.work_tab_programs : t.work_tab_history}
           </button>
         ))}
@@ -549,11 +561,25 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
           <div className="col-span-8 space-y-4">
             {!todayWorkout ? (
               <div className="rounded-2xl border border-dashed border-border py-16 text-center">
-                <p className="mt-3 font-medium text-primary">{t.work_no_workout}</p>
-                <p className="mt-1 text-sm text-muted">{t.work_no_workout_hint}</p>
-                <Button className="mt-4" onClick={() => setShowStartModal(true)}>
-                  {t.work_start}
-                </Button>
+                <p className="mt-3 font-medium text-primary">{nextReady ? nextReady.program.name : t.work_no_workout}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {nextReady ? t.ux_wk_next_day.replace('{day}', programDayLabel(nextReady.nextDay, t)) : t.work_no_workout_hint}
+                </p>
+                {/* Aktif program varken birincil eylem sıradaki günü başlatır; boş antrenman ikincil kalır. */}
+                {nextReady ? (
+                  <>
+                    <Button className="mt-4" onClick={() => void handleStartFromCloudProgramDay(nextReady.program, nextReady.nextDay.id)}>
+                      {t.ux_wk_start_day.replace('{day}', programDayLabel(nextReady.nextDay, t))}
+                    </Button>
+                    <button type="button" onClick={() => setShowStartModal(true)} className="mx-auto mt-1 block min-h-[44px] text-sm font-semibold text-accent hover:underline">
+                      {t.ux_wk_empty_start}
+                    </button>
+                  </>
+                ) : (
+                  <Button className="mt-4" onClick={() => setShowStartModal(true)}>
+                    {t.work_start}
+                  </Button>
+                )}
               </div>
             ) : (
               <>
@@ -567,7 +593,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
                       <span
                         className="mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium"
                         style={{
-                          backgroundColor: WORKOUT_STATUS_COLORS[todayWorkout.status] + '22',
+                          backgroundColor: tintOf(WORKOUT_STATUS_COLORS[todayWorkout.status], 13),
                           color: WORKOUT_STATUS_COLORS[todayWorkout.status],
                         }}
                       >
@@ -654,7 +680,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
                     onClick={() => setFitnessGoal(g.value)}
                     className={`w-full rounded-lg px-3 py-1.5 text-left text-xs font-medium transition-colors ${
                       fitnessGoal === g.value
-                        ? 'bg-accent/10 text-accent'
+                        ? 'bg-tint-tasks text-accent'
                         : 'text-muted hover:bg-background'
                     }`}
                   >
@@ -671,7 +697,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
                 <button
                   onClick={() => void handleAiCoach()}
                   disabled={aiLoading || !todayWorkout}
-                  className="rounded-lg bg-accent/10 px-2.5 py-1 text-[11px] font-medium text-accent hover:bg-accent/20 disabled:opacity-40"
+                  className="rounded-lg bg-tint-tasks px-2.5 py-1 text-xs font-medium text-accent hover:bg-tint-tasks disabled:opacity-40"
                 >
                   {aiLoading ? t.work_loading : t.work_analyze}
                 </button>
@@ -791,7 +817,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
                     <span
                       className="rounded-full px-2 py-0.5 text-xs font-medium"
                       style={{
-                        backgroundColor: WORKOUT_STATUS_COLORS[w.status] + '22',
+                        backgroundColor: tintOf(WORKOUT_STATUS_COLORS[w.status], 13),
                         color: WORKOUT_STATUS_COLORS[w.status],
                       }}
                     >
@@ -808,7 +834,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
                 {w.workout_sets && w.workout_sets.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {[...new Set(w.workout_sets.map((s) => s.exercise?.muscle_group?.name))].filter(Boolean).map((mg) => (
-                      <span key={mg} className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] text-accent">
+                      <span key={mg} className="rounded-full bg-tint-tasks px-2 py-0.5 text-xs text-accent">
                         {mg}
                       </span>
                     ))}
@@ -835,14 +861,20 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {cloudPrograms.map((prog) => {
+              {/* Aktif program en üstte, sıradaki günüyle (mobil ile aynı). */}
+              {[...cloudPrograms].sort((a, b) => Number(b.id === progress?.program.id) - Number(a.id === progress?.program.id)).map((prog) => {
                 const activeDays = (prog.days ?? []).filter((d) => !d.is_rest)
                 return (
                 <div key={prog.id} className="glass rounded-2xl p-4">
+                  {progress?.program.id === prog.id && (
+                    <p className="mb-2 text-sm font-semibold text-accent">
+                      {t.ux_wk_active_program} · {t.ux_wk_next_day.replace('{day}', programDayLabel(progress.nextDay, t))}
+                    </p>
+                  )}
                   <div className="flex items-start justify-between">
                     <div><h3 className="font-semibold text-primary">{prog.name}</h3>{prog.description && <p className="mt-0.5 text-xs text-muted">{prog.description}</p>}</div>
                     {prog.user_id === null
-                      ? <span className="text-[10px] text-accent">Template</span>
+                      ? <span className="text-xs text-accent">Template</span>
                       : <button onClick={() => void handleDeleteProgram(prog)} className="text-xs text-danger hover:underline">Sil</button>}
                   </div>
                   <div className="mt-3 space-y-1">
@@ -853,8 +885,8 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
                         disabled={hasActiveWorkout}
                         className="flex w-full items-center justify-between rounded-lg border border-border/50 px-2 py-1.5 text-left hover:bg-background disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        <span className="text-xs font-medium text-primary">{day.day_name || `Gun ${day.day_number}`}</span>
-                        <span className="text-[10px] text-muted">{day.exercises?.length ?? 0} egzersiz</span>
+                        <span className="text-xs font-medium text-primary">{programDayLabel(day, t)}</span>
+                        <span className="text-xs text-muted">{day.exercises?.length ?? 0} egzersiz</span>
                       </button>
                     ))}
                     {activeDays.length === 0 ? <p className="text-xs text-muted">Program günü bulunamadı</p> : null}
@@ -891,7 +923,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
                   onClick={() => setFitnessGoal(g.value)}
                   className={`rounded-xl border py-2 text-sm font-medium transition-colors ${
                     fitnessGoal === g.value
-                      ? 'border-accent bg-accent/10 text-accent'
+                      ? 'border-accent/30 bg-tint-tasks text-accent'
                       : 'border-border text-muted hover:border-accent/50'
                   }`}
                 >
@@ -938,7 +970,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
 
           {selectedExercise && (
             <>
-              <div className="rounded-lg bg-accent/5 px-3 py-2 text-sm">
+              <div className="rounded-lg bg-tint-tasks px-3 py-2 text-sm">
                 <span className="font-medium text-accent">{selectedExercise.name}</span>
                 <span className="ml-2 text-xs text-muted">
                   {selectedExercise.muscle_group?.name} · {WORKOUT_CATEGORY_LABELS[selectedExercise.category]}
@@ -1050,7 +1082,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
               ) : (
                 <div className="max-h-72 space-y-2 overflow-y-auto rounded-2xl border border-border/60 bg-surface p-3">
                   {programChat.map((message, index) => (
-                    <div key={`${message.role}-${index}`} className={`whitespace-pre-line rounded-2xl px-3 py-2 text-sm ${message.role === 'user' ? 'ml-10 bg-accent text-white' : 'mr-10 bg-background text-primary'}`}>
+                    <div key={`${message.role}-${index}`} className={`whitespace-pre-line rounded-2xl px-3 py-2 text-sm ${message.role === 'user' ? 'ml-10 bg-tint-workout text-workout' : 'mr-10 bg-background text-primary'}`}>
                       {message.text}
                     </div>
                   ))}
@@ -1061,7 +1093,7 @@ export function WorkoutView({ userId }: WorkoutViewProps) {
               )}
 
               {pendingPlan && (
-                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-accent/40 bg-accent/5 p-3">
+                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-accent/40 bg-tint-tasks p-3">
                   <p className="flex-1 text-xs text-muted">
                     <span className="font-medium text-primary">{pendingPlan.name}</span>
                     {' · '}{pendingPlan.days.length} gun · {pendingPlan.days.reduce((sum, d) => sum + d.exercises.length, 0)} hareket
@@ -1156,7 +1188,7 @@ function SetRow({ set, onToggle, onDelete }: {
 }) {
   const color = WORKOUT_CATEGORY_COLORS[set.exercise?.category ?? 'strength']
   return (
-    <div className={`flex items-center gap-3 rounded-xl px-3 py-2 ${set.completed ? 'bg-success/5' : 'bg-background'}`}>
+    <div className={`flex items-center gap-3 rounded-xl px-3 py-2 ${set.completed ? 'bg-tint-nutrition' : 'bg-background'}`}>
       {onToggle ? (
         <button
           onClick={onToggle}
@@ -1179,8 +1211,8 @@ function SetRow({ set, onToggle, onDelete }: {
         </p>
       </div>
       <span
-        className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-        style={{ backgroundColor: color + '22', color }}
+        className="shrink-0 rounded-full px-1.5 py-0.5 text-xs font-medium"
+        style={{ backgroundColor: tintOf(color, 13), color }}
       >
         {set.exercise?.muscle_group?.name ?? '—'}
       </span>
@@ -1208,8 +1240,8 @@ function ExerciseCard({ exercise, onSelect }: {
       <div className="mb-2 flex items-start justify-between gap-2">
         <p className="font-semibold text-primary text-sm leading-tight">{exercise.name}</p>
         <span
-          className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium"
-          style={{ backgroundColor: color + '22', color }}
+          className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
+          style={{ backgroundColor: tintOf(color, 13), color }}
         >
           {WORKOUT_CATEGORY_LABELS[exercise.category]}
         </span>
@@ -1218,7 +1250,7 @@ function ExerciseCard({ exercise, onSelect }: {
         <p className="text-xs text-muted">{exercise.muscle_group.name}</p>
       )}
       {exercise.instructions && (
-        <p className="mt-2 line-clamp-2 text-[11px] text-muted">{exercise.instructions}</p>
+        <p className="mt-2 line-clamp-2 text-xs text-muted">{exercise.instructions}</p>
       )}
       {onSelect && (
         <p className="mt-2 text-xs font-medium text-accent">+ Set ekle →</p>
@@ -1236,7 +1268,7 @@ function AiTipItem({ tip }: { tip: AiWorkoutPlan }) {
   }
   return (
     <li className="flex gap-2 rounded-lg bg-background px-3 py-2 text-xs">
-      <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">{labels[tip.type] ?? 'Not'}</span>
+      <span className="shrink-0 rounded-full bg-tint-tasks px-2 py-0.5 text-xs font-medium text-accent">{labels[tip.type] ?? 'Not'}</span>
       <span className="text-muted">{tip.message}</span>
     </li>
   )
@@ -1262,14 +1294,14 @@ function WeeklyStreak({ history }: { history: { date: string; status: string }[]
             className="h-8 w-8 rounded-full"
             style={{
               backgroundColor: d.status === 'completed'
-                ? '#34A853'
+                ? 'rgb(var(--color-success))'
                 : d.status === 'skipped'
-                  ? '#EF444444'
-                  : '#F3F4F6',
+                  ? 'rgb(var(--color-tint-warning))'
+                  : 'rgb(var(--color-tint-neutral))',
             }}
             title={d.status ?? 'Antrenman yok'}
           />
-          <span className="text-[9px] text-muted">{d.label}</span>
+          <span className="text-xs text-muted">{d.label}</span>
         </div>
       ))}
     </div>

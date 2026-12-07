@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { View, Text, ScrollView, Switch, TouchableOpacity, ActivityIndicator, Alert } from 'react-native'
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Linking } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { router } from 'expo-router'
 import * as Notifications from 'expo-notifications'
 import {
   BLOCK_REMINDER_CHOICES,
   DEFAULT_EMAIL_PREFERENCES,
   DEFAULT_PUSH_PREFERENCES,
+  deviceTimeZone,
   type BlockReminderMinutes,
   type EmailPreferences,
   type PushPreferences,
@@ -20,14 +20,20 @@ import {
   updatePushPreferences,
 } from '@lifeos/shared/supabase'
 import { supabase } from '@/src/lib/supabase'
+import { ScreenHeader } from '@/src/components/ui/ScreenHeader'
 import { ScreenBackground } from '@/src/components/ui/ScreenBackground'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { ReportNotifToggle } from '@/src/components/settings/ReportNotifToggle'
 import { Button } from '@/src/components/ui/Button'
+import { showError } from '@/src/components/ui/Notice'
+import { HourStepper, SectionTitle, ToggleRow } from '@/src/components/settings/NotificationControls'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { useBottomTabPadding } from '@/src/hooks/useBottomTabPadding'
-import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/tokens'
+import { useOnAppActive } from '@/src/hooks/useOnAppActive'
+import { requestOrOpenSettings } from '@/src/utils/permissions'
+import { registerForPushNotificationsAsync } from '@/src/notifications/setup'
+import { fontSize, fontWeight, spacing, radius, tintOf, MIN_TOUCH } from '@/src/theme/tokens'
 
 /**
  * Bildirim ayarları.
@@ -43,92 +49,9 @@ import { palette, fontSize, fontWeight, spacing, radius } from '@/src/theme/toke
  * seviyesinde ayrı tutuyor.
  */
 
-const hourLabel = (hour: number): string => `${String(hour).padStart(2, '0')}:00`
-
-interface ToggleRowProps {
-  icon: string
-  title: string
-  subtitle: string
-  value: boolean
-  onValueChange: (next: boolean) => void
-}
-
-function ToggleRow({ icon, title, subtitle, value, onValueChange }: ToggleRowProps) {
-  const { colors } = useTheme()
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3] }}>
-      <Ionicons name={icon as never} size={18} color={palette.accent} />
-      <View style={{ flex: 1 }}>
-        <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textPrimary }}>
-          {title}
-        </Text>
-        <Text style={{ fontSize: fontSize.xs, color: colors.textMuted, marginTop: 2 }}>{subtitle}</Text>
-      </View>
-      <Switch
-        value={value}
-        onValueChange={onValueChange}
-        trackColor={{ false: colors.glassBorder, true: `${palette.accent}80` }}
-        thumbColor={value ? palette.accent : colors.textSubtle}
-      />
-    </View>
-  )
-}
-
-/** Saat seçici: 0-23 arasında dolanan artır/azalt. Ek bağımlılık gerektirmez. */
-function HourStepper({ hour, onChange, disabled }: { hour: number; onChange: (h: number) => void; disabled?: boolean }) {
-  const { colors } = useTheme()
-  const step = (delta: number) => onChange((hour + delta + 24) % 24)
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing[3],
-        opacity: disabled ? 0.35 : 1,
-        marginTop: spacing[3],
-        alignSelf: 'flex-start',
-        borderRadius: radius.md,
-        borderWidth: 1,
-        borderColor: colors.glassBorder,
-        paddingHorizontal: spacing[2],
-        paddingVertical: spacing[1],
-      }}
-    >
-      <TouchableOpacity onPress={() => step(-1)} disabled={disabled} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-        <Ionicons name="chevron-back" size={16} color={colors.textSecondary} />
-      </TouchableOpacity>
-      <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.semibold, color: colors.textPrimary, minWidth: 52, textAlign: 'center' }}>
-        {hourLabel(hour)}
-      </Text>
-      <TouchableOpacity onPress={() => step(1)} disabled={disabled} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-        <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
-      </TouchableOpacity>
-    </View>
-  )
-}
-
-function SectionTitle({ children }: { children: string }) {
-  const { colors } = useTheme()
-  return (
-    <Text
-      style={{
-        fontSize: fontSize.sm,
-        fontWeight: fontWeight.semibold,
-        color: colors.textMuted,
-        textTransform: 'uppercase',
-        letterSpacing: 0.8,
-        marginBottom: spacing[3],
-      }}
-    >
-      {children}
-    </Text>
-  )
-}
-
 export default function NotificationSettingsScreen() {
   const { colors } = useTheme()
-  const { lang } = useLang()
-  const tr = lang !== 'en'
+  const { t } = useLang()
   const bottomPadding = useBottomTabPadding()
 
   const [userId, setUserId] = useState<string | null>(null)
@@ -174,6 +97,24 @@ export default function NotificationSettingsScreen() {
     void load()
   }, [load])
 
+  // Sistem ayarlarından dönünce izni iki yönde de yeniden oku; yeni verildiyse token'ı kaydet.
+  useOnAppActive(() => {
+    if (osGranted === null) return
+    void Notifications.getPermissionsAsync().then(({ status }) => {
+      const granted = status === 'granted'
+      if (granted && !osGranted) void registerForPushNotificationsAsync()
+      setOsGranted(granted)
+    })
+  })
+
+  const askPermission = async () => {
+    const granted = await requestOrOpenSettings(Notifications.requestPermissionsAsync, Linking.openSettings)
+    if (!granted) return
+    setOsGranted(true)
+    // Token yalnız açılışta kaydediliyordu; izin burada verilince bildirim gelmiyordu.
+    void registerForPushNotificationsAsync()
+  }
+
   /**
    * Anahtar önce ekranda çevriliyor, sonra yazılıyor; yazma başarısız olursa
    * GERİ ALINIYOR. Aksi hâlde kullanıcı bildirimi kapattığını sanır, sunucu
@@ -191,16 +132,13 @@ export default function NotificationSettingsScreen() {
         await updatePushPreferences(supabase, userId, patch)
       } catch (error) {
         setPush(previous)
-        Alert.alert(
-          tr ? 'Kaydedilemedi' : 'Not saved',
-          tr ? 'Ayar sunucuya yazilamadi, eski degere donduruldu.' : 'The setting could not be saved and was reverted.',
-        )
+        showError(t.acc_nf_save_failed, { label: t.retry, onPress: () => void patchPush(patch) })
         console.warn('push tercihi yazilamadi:', error)
       } finally {
         setSaving(false)
       }
     },
-    [userId, push, tr],
+    [userId, push, t],
   )
 
   const patchEmail = useCallback(
@@ -213,16 +151,13 @@ export default function NotificationSettingsScreen() {
         await updateEmailPreferences(supabase, userId, patch)
       } catch (error) {
         setEmail(previous)
-        Alert.alert(
-          tr ? 'Kaydedilemedi' : 'Not saved',
-          tr ? 'Ayar sunucuya yazilamadi, eski degere donduruldu.' : 'The setting could not be saved and was reverted.',
-        )
+        showError(t.acc_nf_save_failed, { label: t.retry, onPress: () => void patchEmail(patch) })
         console.warn('e-posta tercihi yazilamadi:', error)
       } finally {
         setSaving(false)
       }
     },
-    [userId, email, tr],
+    [userId, email, t],
   )
 
   const emailHour = (time: string): number => {
@@ -233,8 +168,9 @@ export default function NotificationSettingsScreen() {
   if (loading) {
     return (
       <ScreenBackground>
+        <ScreenHeader title={t.acc_notifications} back />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <ActivityIndicator size="large" color={palette.accent} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenBackground>
     )
@@ -246,30 +182,21 @@ export default function NotificationSettingsScreen() {
   if (unavailable) {
     return (
       <ScreenBackground>
-        <View style={{ flex: 1, padding: spacing[5], paddingTop: spacing[6] }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], marginBottom: spacing[5] }}>
-            <TouchableOpacity onPress={() => router.back()} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-              <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
-            </TouchableOpacity>
-            <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: colors.textPrimary, flex: 1 }}>
-              {tr ? 'Bildirimler' : 'Notifications'}
-            </Text>
-          </View>
+        <ScreenHeader title={t.acc_notifications} back />
+        <View style={{ flex: 1, paddingHorizontal: spacing[5], paddingTop: spacing[3] }}>
           <GlassCard>
             <View style={{ flexDirection: 'row', gap: spacing[3], alignItems: 'flex-start' }}>
-              <Ionicons name="cloud-offline-outline" size={20} color={palette.warning} />
+              <Ionicons name="cloud-offline-outline" size={20} color={colors.warning} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
-                  {tr ? 'Ayarlar yuklenemedi' : 'Settings could not be loaded'}
+                  {t.acc_nf_load_failed_title}
                 </Text>
-                <Text style={{ fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 4, lineHeight: 18 }}>
-                  {tr
-                    ? 'Baglantini kontrol et. Oturumun kapandiysa tekrar giris yapman gerekebilir. Mevcut bildirim ayarlarin degismedi.'
-                    : 'Check your connection. If your session expired you may need to sign in again. Your existing notification settings are unchanged.'}
+                <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary, marginTop: spacing[1], lineHeight: 20 }}>
+                  {t.acc_nf_load_failed_body}
                 </Text>
                 <View style={{ marginTop: spacing[3] }}>
                   <Button
-                    label={tr ? 'Tekrar Dene' : 'Try again'}
+                    label={t.retry}
                     variant="secondary"
                     onPress={() => {
                       setLoading(true)
@@ -287,42 +214,31 @@ export default function NotificationSettingsScreen() {
 
   return (
     <ScreenBackground>
-      <ScrollView contentContainerStyle={{ padding: spacing[5], paddingBottom: bottomPadding }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[3], marginBottom: spacing[5] }}>
-          <TouchableOpacity onPress={() => router.back()} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-            <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
-          </TouchableOpacity>
-          <Text style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: colors.textPrimary, flex: 1 }}>
-            {tr ? 'Bildirimler' : 'Notifications'}
-          </Text>
-          {saving && <ActivityIndicator size="small" color={palette.accent} />}
-        </View>
-
+      <ScreenHeader
+        title={t.acc_notifications}
+        back
+        right={saving ? <ActivityIndicator size="small" color={colors.accent} /> : null}
+      />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: spacing[5], paddingTop: spacing[3], paddingBottom: bottomPadding }} showsVerticalScrollIndicator={false}>
         {/* Cihaz izni kapalıysa buradaki hiçbir ayar bildirim ürettirmez.
             Ayarları açık görüp bildirim alamamak en kafa karıştırıcı durum,
             o yüzden en üstte söylüyoruz. */}
         {osGranted === false && (
-          <GlassCard style={{ marginBottom: spacing[5], borderColor: `${palette.warning}60`, borderWidth: 1 }}>
+          <GlassCard style={{ marginBottom: spacing[5] }}>
             <View style={{ flexDirection: 'row', gap: spacing[3], alignItems: 'flex-start' }}>
-              <Ionicons name="alert-circle-outline" size={20} color={palette.warning} />
+              <Ionicons name="alert-circle-outline" size={20} color={colors.warning} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textPrimary }}>
-                  {tr ? 'Cihaz bildirim izni kapalı' : 'Device notifications are off'}
+                  {t.acc_nf_perm_off_title}
                 </Text>
-                <Text style={{ fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 4, lineHeight: 18 }}>
-                  {tr
-                    ? 'Aşağıdaki ayarlar kaydedilir ama izin verilmediği sürece bildirim gelmez.'
-                    : 'The settings below are saved, but nothing can be delivered without permission.'}
+                <Text style={{ fontSize: fontSize.sm, color: colors.textSecondary, marginTop: spacing[1], lineHeight: 20 }}>
+                  {t.acc_nf_perm_off_body}
                 </Text>
                 <View style={{ marginTop: spacing[3] }}>
                   <Button
-                    label={tr ? 'İzin İste' : 'Request permission'}
+                    label={t.acc_nf_ask_permission}
                     variant="secondary"
-                    onPress={() => {
-                      void Notifications.requestPermissionsAsync().then(({ status }) => {
-                        setOsGranted(status === 'granted')
-                      })
-                    }}
+                    onPress={() => void askPermission()}
                   />
                 </View>
               </View>
@@ -330,17 +246,18 @@ export default function NotificationSettingsScreen() {
           </GlassCard>
         )}
 
-        <SectionTitle>{tr ? 'UYGULAMA BİLDİRİMLERİ' : 'PUSH NOTIFICATIONS'}</SectionTitle>
+        <SectionTitle>{t.acc_nf_section_push}</SectionTitle>
 
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <ToggleRow
             icon="sunny-outline"
-            title={tr ? 'Sabah özeti' : 'Morning digest'}
-            subtitle={tr ? 'Günün planı ve öncelikli görevler' : 'Plan and top tasks for the day'}
+            title={t.acc_nf_morning}
+            subtitle={t.acc_nf_morning_sub}
             value={push?.morning_enabled ?? false}
             onValueChange={(next) => void patchPush({ morning_enabled: next })}
           />
           <HourStepper
+            label={t.acc_nf_morning}
             hour={push?.morning_hour ?? DEFAULT_PUSH_PREFERENCES.morning_hour}
             disabled={!push?.morning_enabled}
             onChange={(h) => void patchPush({ morning_hour: h })}
@@ -350,12 +267,13 @@ export default function NotificationSettingsScreen() {
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <ToggleRow
             icon="partly-sunny-outline"
-            title={tr ? 'Öğlen kontrolü' : 'Midday check-in'}
-            subtitle={tr ? 'Kalan bloklar ve kalori durumu' : 'Remaining blocks and calorie status'}
+            title={t.acc_nf_midday}
+            subtitle={t.acc_nf_midday_sub}
             value={push?.midday_enabled ?? false}
             onValueChange={(next) => void patchPush({ midday_enabled: next })}
           />
           <HourStepper
+            label={t.acc_nf_midday}
             hour={push?.midday_hour ?? DEFAULT_PUSH_PREFERENCES.midday_hour}
             disabled={!push?.midday_enabled}
             onChange={(h) => void patchPush({ midday_hour: h })}
@@ -365,12 +283,13 @@ export default function NotificationSettingsScreen() {
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <ToggleRow
             icon="moon-outline"
-            title={tr ? 'Gün sonu özeti' : 'Evening summary'}
-            subtitle={tr ? 'Günün beslenme ve görev özeti' : 'Nutrition and task summary'}
+            title={t.acc_nf_evening}
+            subtitle={t.acc_nf_evening_sub}
             value={push?.evening_enabled ?? false}
             onValueChange={(next) => void patchPush({ evening_enabled: next })}
           />
           <HourStepper
+            label={t.acc_nf_evening}
             hour={push?.evening_hour ?? DEFAULT_PUSH_PREFERENCES.evening_hour}
             disabled={!push?.evening_enabled}
             onChange={(h) => void patchPush({ evening_hour: h })}
@@ -381,12 +300,13 @@ export default function NotificationSettingsScreen() {
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <ToggleRow
             icon="scale-outline"
-            title={tr ? 'Tartı hatırlatması' : 'Weigh-in reminder'}
-            subtitle={tr ? 'O gün tartı girildiyse gelmez' : 'Skipped once you have logged today'}
+            title={t.acc_nf_weigh}
+            subtitle={t.acc_nf_weigh_sub}
             value={push?.weight_enabled ?? false}
             onValueChange={(next) => void patchPush({ weight_enabled: next })}
           />
           <HourStepper
+            label={t.acc_nf_weigh}
             hour={push?.weight_hour ?? DEFAULT_PUSH_PREFERENCES.weight_hour}
             disabled={!push?.weight_enabled}
             onChange={(h) => void patchPush({ weight_hour: h })}
@@ -396,8 +316,8 @@ export default function NotificationSettingsScreen() {
         <GlassCard style={{ marginBottom: spacing[5] }}>
           <ToggleRow
             icon="alarm-outline"
-            title={tr ? 'Blok hatırlatması' : 'Block reminder'}
-            subtitle={tr ? 'Yaklaşan zaman bloğundan önce' : 'Before an upcoming time block'}
+            title={t.acc_nf_block}
+            subtitle={t.acc_nf_block_sub}
             value={push?.block_reminder_enabled ?? false}
             onValueChange={(next) => void patchPush({ block_reminder_enabled: next })}
           />
@@ -414,25 +334,29 @@ export default function NotificationSettingsScreen() {
               return (
                 <TouchableOpacity
                   key={minutes}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: active, disabled: !push?.block_reminder_enabled }}
                   disabled={!push?.block_reminder_enabled}
                   onPress={() => void patchPush({ block_reminder_minutes: minutes as BlockReminderMinutes })}
                   style={{
+                    minHeight: MIN_TOUCH,
+                    justifyContent: 'center',
                     paddingHorizontal: spacing[3],
                     paddingVertical: spacing[2],
                     borderRadius: radius.md,
                     borderWidth: 1,
-                    borderColor: active ? palette.accent : colors.glassBorder,
-                    backgroundColor: active ? `${palette.accent}22` : 'transparent',
+                    borderColor: active ? colors.accent : colors.border,
+                    backgroundColor: active ? tintOf(colors, colors.accent) : 'transparent',
                   }}
                 >
                   <Text
                     style={{
                       fontSize: fontSize.sm,
                       fontWeight: active ? fontWeight.semibold : fontWeight.medium,
-                      color: active ? palette.accent : colors.textSecondary,
+                      color: active ? colors.accent : colors.textSecondary,
                     }}
                   >
-                    {minutes} {tr ? 'dk' : 'min'}
+                    {minutes} {t.acc_unit_min_short}
                   </Text>
                 </TouchableOpacity>
               )
@@ -440,17 +364,18 @@ export default function NotificationSettingsScreen() {
           </View>
         </GlassCard>
 
-        <SectionTitle>{tr ? 'E-POSTA' : 'EMAIL'}</SectionTitle>
+        <SectionTitle>{t.acc_nf_section_email}</SectionTitle>
 
         <GlassCard style={{ marginBottom: spacing[4] }}>
           <ToggleRow
             icon="mail-outline"
-            title={tr ? 'Sabah e-postası' : 'Morning email'}
-            subtitle={tr ? 'Günün planı e-posta olarak' : 'The plan for the day, by email'}
+            title={t.acc_nf_email_morning}
+            subtitle={t.acc_nf_email_morning_sub}
             value={email.morning_enabled}
             onValueChange={(next) => void patchEmail({ morning_enabled: next })}
           />
           <HourStepper
+            label={t.acc_nf_email_morning}
             hour={emailHour(email.morning_time)}
             disabled={!email.morning_enabled}
             onChange={(h) => void patchEmail({ morning_time: `${String(h).padStart(2, '0')}:00` })}
@@ -460,12 +385,13 @@ export default function NotificationSettingsScreen() {
         <GlassCard style={{ marginBottom: spacing[5] }}>
           <ToggleRow
             icon="mail-open-outline"
-            title={tr ? 'Akşam e-postası' : 'Evening email'}
-            subtitle={tr ? 'Gün sonu özeti e-posta olarak' : 'End-of-day summary, by email'}
+            title={t.acc_nf_email_evening}
+            subtitle={t.acc_nf_email_evening_sub}
             value={email.evening_enabled}
             onValueChange={(next) => void patchEmail({ evening_enabled: next })}
           />
           <HourStepper
+            label={t.acc_nf_email_evening}
             hour={emailHour(email.evening_time)}
             disabled={!email.evening_enabled}
             onChange={(h) => void patchEmail({ evening_time: `${String(h).padStart(2, '0')}:00` })}
@@ -477,10 +403,10 @@ export default function NotificationSettingsScreen() {
             kullanıcı iki kaynak arasında sıkışır ve yanlış saatte bildirim
             alırdı. */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[2], justifyContent: 'center' }}>
-          <Ionicons name="globe-outline" size={14} color={colors.textSubtle} />
-          <Text style={{ fontSize: fontSize.xs, color: colors.textSubtle }}>
-            {tr ? 'Saatler bu dilime göre: ' : 'Times use: '}
-            {push?.timezone ?? 'Europe/Istanbul'}
+          <Ionicons name="globe-outline" size={14} color={colors.textSubtle} accessible={false} importantForAccessibility="no" />
+          <Text style={{ fontSize: fontSize.sm, color: colors.textMuted }}>
+            {t.acc_nf_timezone}
+            {push?.timezone ?? deviceTimeZone()}
           </Text>
         </View>
       </ScrollView>

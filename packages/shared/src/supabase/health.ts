@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { shiftIsoDate, todayDate } from '../utils/date'
 import { profileFromPreferences } from '../utils/adaptiveTdee'
+import { patchProfilePreferences } from './profile'
 import {
   DEFAULT_HEALTH_SETTINGS,
   type HealthDaily,
@@ -57,23 +58,6 @@ export async function upsertHealthDaily(
     .upsert(row, { onConflict: 'user_id,date' })
 
   if (error) throw error
-}
-
-/** Tek günün özeti; kayıt yoksa null */
-export async function getHealthDay(
-  supabase: Supabase,
-  userId: string,
-  date: string = todayDate(),
-): Promise<HealthDaily | null> {
-  const { data, error } = await supabase
-    .from('health_daily')
-    .select('*')
-    .eq('user_id', userId)
-    .eq('date', date)
-    .maybeSingle()
-
-  if (error) throw error
-  return (data as HealthDaily | null) ?? null
 }
 
 /**
@@ -210,6 +194,32 @@ export async function upsertWeightLog(
     )
 
   if (error) throw error
+}
+
+/** En son tartı (tarih sınırı yok); hiç kayıt yoksa null. Ekranda gösterilen "güncel kilo" budur. */
+export async function getLatestWeightKg(supabase: Supabase, userId: string): Promise<number | null> {
+  const { data, error } = await supabase
+    .from('weight_logs')
+    .select('weight_kg')
+    .eq('user_id', userId)
+    .order('date', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (error) throw error
+  const kg = (data as { weight_kg: number | string } | null)?.weight_kg
+  return kg == null ? null : Number(kg)
+}
+
+/**
+ * Profildeki kilo kopyasını (preferences.body_weight_kg) son tartıya eşitler.
+ * Kopya yalnız hiç tartı yokken ve web ayarlarında okunur; tartı silinince ya da
+ * cihazdan gelince eski değerde kalmasın diye her tartı değişiminden sonra çağrılır.
+ */
+export async function syncProfileWeightToLatest(supabase: Supabase, userId: string): Promise<number | null> {
+  const latest = await getLatestWeightKg(supabase, userId)
+  await patchProfilePreferences(supabase, userId, { body_weight_kg: latest, weight_kg: null })
+  return latest
 }
 
 /** Bir günün kilo kaydını siler (yanlış girilen manuel kayıt için). */
