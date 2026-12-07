@@ -19,13 +19,13 @@ export function MobileShowcase({ copy }: MobileShowcaseProps) {
 
         <Reveal className="relative mx-auto mt-20 grid max-w-3xl grid-cols-3 items-end gap-3 md:gap-10">
           <div className="origin-bottom-right translate-y-8 -rotate-6 opacity-90">
-            <Phone src="/landing/phone-nutrition.webp" alt="" sizes="(min-width: 768px) 240px, 30vw" />
+            <Phone src={copy.screens.nutrition} alt="" sizes="(min-width: 768px) 240px, 30vw" />
           </div>
           <div className="relative z-10">
-            <Phone src="/landing/phone-plan.webp" alt="" sizes="(min-width: 768px) 240px, 30vw" />
+            <Phone src={copy.screens.plan} alt="" sizes="(min-width: 768px) 240px, 30vw" />
           </div>
           <div className="origin-bottom-left translate-y-8 rotate-6 opacity-90">
-            <Phone src="/landing/phone-tasks.webp" alt="" sizes="(min-width: 768px) 240px, 30vw" />
+            <Phone src={copy.screens.tasks} alt="" sizes="(min-width: 768px) 240px, 30vw" />
           </div>
         </Reveal>
 

@@ -10,7 +10,18 @@ export interface Chapter {
   alt: string
 }
 
+export type ScreenKey = 'home' | 'plan' | 'tasks' | 'nutrition'
+
+// Telefon ekran görüntüleri sayfa diliyle aynı dilde: uygulama o dilde çekildi.
+const screens = (suffix: string): Record<ScreenKey, string> => ({
+  home: `/landing/phone-home${suffix}.webp`,
+  plan: `/landing/phone-plan${suffix}.webp`,
+  tasks: `/landing/phone-tasks${suffix}.webp`,
+  nutrition: `/landing/phone-nutrition${suffix}.webp`,
+})
+
 export interface LandingCopy {
+  screens: Record<ScreenKey, string>
   hero_title: string
   hero_desc: string
   hero_platforms: string
@@ -29,6 +40,7 @@ export interface LandingCopy {
 }
 
 const tr: LandingCopy = {
+  screens: screens(''),
   hero_title: 'En iyi halin, saat saat planlı.',
   hero_desc: 'Görevlerin, gün planın, öğünlerin ve antrenmanın tek uygulamada. Telefonunda ve bilgisayarında aynı gün.',
   hero_platforms: 'iPhone, Android ve web',
@@ -75,6 +87,7 @@ const tr: LandingCopy = {
 }
 
 const en: LandingCopy = {
+  screens: screens('-en'),
   hero_title: 'Your best self, planned by the hour.',
   hero_desc: 'Your tasks, day plan, meals and workouts in one app. On your phone and your computer, the same day.',
   hero_platforms: 'iPhone, Android and web',

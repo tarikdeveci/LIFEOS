@@ -56,12 +56,13 @@ interface PhoneProps {
   priority?: boolean
   className?: string
   sizes?: string
+  children?: ReactNode
 }
 
 // Gerçek telefon: ince metal kenar, siyah çerçeve, ortada kamera deliği, yan tuşlar.
-// Ekran görüntüsü olduğu gibi (1080x2400) gösterilir; üstüne arayüz çizilmez.
+// Ekran görüntüsü olduğu gibi gösterilir; üstüne arayüz çizilmez. children: ekranın kendi parçalarıyla hareket (LiveScreens).
 // Yuvarlaklıklar yüzde: telefon hangi genişlikte olursa olsun oranı korunur.
-export function Phone({ src, alt, priority, className = '', sizes = '(min-width: 1024px) 320px, 70vw' }: PhoneProps) {
+export function Phone({ src, alt, priority, className = '', sizes = '(min-width: 1024px) 320px, 70vw', children }: PhoneProps) {
   return (
     <div className={`relative ${className}`}>
       <span aria-hidden className="absolute -left-[1.1%] top-[17%] h-[5%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]" />
@@ -71,6 +72,7 @@ export function Phone({ src, alt, priority, className = '', sizes = '(min-width:
         <div className="rounded-[15%/6.9%] bg-black p-[3.2%]">
           <div className="relative aspect-[1080/2400] overflow-hidden rounded-[12%/5.4%] bg-[#f3f3f5]">
             <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" />
+            {children}
             <span aria-hidden className="absolute left-1/2 top-[1.1%] aspect-square w-[3.4%] -translate-x-1/2 rounded-full bg-black ring-1 ring-white/10" />
             <span
               aria-hidden
