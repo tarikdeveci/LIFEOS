@@ -5,15 +5,12 @@ import { MotionConfig } from 'motion/react'
 import { getTranslations, type Language } from '@/lib/i18n'
 import { Closing } from '@/components/landing/Closing'
 import { formatTry, getLandingCopy, PRICE_TRY } from '@/components/landing/copy'
-import { DayBuilder } from '@/components/landing/DayBuilder'
-import { DaySky } from '@/components/landing/DaySky'
+import { Chapters, Manifesto } from '@/components/landing/Chapters'
 import { Hero } from '@/components/landing/Hero'
 import { LandingNav } from '@/components/landing/LandingNav'
 import { MobileShowcase } from '@/components/landing/MobileShowcase'
-import { MuscleMapShowcase } from '@/components/landing/MuscleMapShowcase'
 import { Faq, Pricing, type Plan } from '@/components/landing/PricingFaq'
 import { buildLandingJsonLd } from '@/components/landing/structuredData'
-import { WsjfPlayground } from '@/components/landing/WsjfPlayground'
 
 const STORAGE_KEY = 'lifeos_lang'
 // İki dil için bir kez üretilir; render başına JSON.stringify yok.
@@ -106,7 +103,6 @@ export function LandingPage() {
         className="dark landing bg-background text-primary relative isolate min-h-screen overflow-x-clip font-sans"
         lang={lang}
       >
-        <DaySky />
         <div aria-hidden className="landing-grain pointer-events-none fixed inset-0 z-[60]" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: LANDING_JSON_LD[lang] }} />
         <LandingNav
@@ -124,10 +120,9 @@ export function LandingPage() {
 
         <Hero cta={t.hero_cta_primary} note={t.hero_note} copy={copy} />
 
-        <WsjfPlayground copy={copy} />
-        <DayBuilder copy={copy} tr={lang === 'tr'} />
-        <MuscleMapShowcase copy={copy} tr={lang === 'tr'} />
-        <MobileShowcase t={t} copy={copy} />
+        <Chapters copy={copy} tr={lang === 'tr'} />
+        <Manifesto text={copy.manifesto} />
+        <MobileShowcase copy={copy} />
         <Pricing
           eyebrow={copy.pricing_eyebrow}
           title={t.pricing_title}

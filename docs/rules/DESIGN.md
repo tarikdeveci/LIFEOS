@@ -76,17 +76,25 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
 Ürün ekranı değil, vitrin; bu bölüm sadece `apps/web/components/landing` için geçerlidir.
 - Tek tema: koyu (`.landing`, `globals.css`). Açık/koyu seçimi yok (kullanıcı kararı 2026-12-06:
   "landingde kim niye uğraşsın").
-- Tek fikir: "kaydırdıkça geçen gün". Sayfa şafaktan geceye tek bir gündür; her bölüm günün bir
-  saatidir ve o saat bölümün en büyük öğesidir (dev saat rakamı, `SectionHeading`). Zemin o saatin
-  göğüdür (`DaySky`): hero'da gece, bloklar logoya kilitlenirken şafak, akşam bölümlerinde gün
-  batımı, kapanışta yıldızlı gece. Saat bölüm başlıklarındaki `data-clock` işaretlerinden okunur.
-  Yeni bölüm bu fikre bir saat olarak eklenir; fikirden bağımsız efekt eklenmez.
-- Saat rakamı sayaç gibi döner: her hane bir önceki bölümün saatinden ileri yuvarlanır (`Odometer`,
-  `prevClock`). Rakam yazısı Instrument Serif (`font-display`), sadece saat rakamlarında; başlık
-  ve gövde sistem yazısında kalır. Düğme tek biçim: `CtaLink` hapı (dolu veya kenarlı).
-- Gök sadece zemin rengini değiştirir; yazı ve yüzey tokenları sabit kalır, gök hiçbir saatte
-  açık temaya dönmez (beyaz yazı her saatte okunur). Gökte güneş yok: içeriğin yanında süs gibi
-  duruyordu; saati rakam ve renk taşır.
+- Önce ürün (kullanıcı kararı 2026-12-07: "appın app olduğu belli değil, telefonda olduğu belli
+  değil"). İlk ekranda, mobilde de kaydırmadan: uygulama simgesi (`AppIcon`), platform satırı
+  (iPhone · Android · Web), App Store ve Google Play rozetleri (`StoreBadges`) ve gerçek telefon
+  çerçevesinde gerçek ekran (`Phone`). Referans iyi uygulama siteleri, editoryal dergi değil.
+- Ekranlar uygulamanın kendi 1080x2400 görüntüleri (`public/landing/phone-*.webp`), dolu veriyle;
+  üstüne çizim, etiket veya sahte arayüz eklenmez, kırpılmaz. Web ekranı yalnız gerçek görüntüyle
+  girer, uydurma panel çizilmez.
+- His başlıkta ve metinde kalır ("olmak istediğin kişi"); kanıtı telefondaki ekran. Sıra: hero,
+  üç his (`Chapters`), manifesto, mobil, fiyat, SSS, kapanış. Fikirden bağımsız efekt bölümü yok.
+- İmza hareket tek: masaüstünde telefon yapışkan durur, kaydırdıkça ekranı ve arkasındaki ışık
+  (`.landing-glow`, `--glow`) bölüme göre değişir; ışık renkleri logo bloklarından gelir. Mobilde
+  telefon metnin altında akar. Başlıklar maskeden kelime kelime yükselir (`MaskLine`), yavaş eğri
+  `[0.16, 1, 0.3, 1]`; manifesto kaydırdıkça kelime kelime aydınlanır. `MotionConfig
+  reducedMotion="user"` kalır.
+- Renk sıcak siyah ve kırık beyaz (`.landing` tokenları); başlık Instrument Serif (`font-display`,
+  ikinci satır italik ve ikincil renk), gövde sistem yazısı. Ayırıcı ince çizgi, üst etiket büyük
+  harf ve geniş aralık (`Eyebrow`). Düğme tek biçim: `CtaLink` hapı (dolu veya sessiz).
+- Metin sakin ve kısa; "potansiyelini açığa çıkar", "hayatını dönüştür", "yeni nesil" gibi kalıp
+  cümle yok.
 - Cam, bulanık yüzey, imleci izleyen parıltı, akan renk lekesi yok (kullanıcı kararı 2026-12-06:
   "glass morphism demedim, karakteri olsun"). Yüzeyler düz: koyu zemin, ince açık kenar.
 - Alan renkleri logo blokları ve veri olarak kullanılır; mor gradyan perdesi, renkli kart dolgusu

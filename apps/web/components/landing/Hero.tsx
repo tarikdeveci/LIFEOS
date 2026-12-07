@@ -1,16 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import {
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'motion/react'
-import type { LandingCopy } from './copy'
-import type { BlockScene } from './blockScene'
-import { CtaLink, LogoMark, Words } from './primitives'
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'motion/react'
+import { APP_STORE_URL, GOOGLE_PLAY_URL, type LandingCopy } from './copy'
+import { AppIcon, CtaLink, EASE, Phone, StoreBadges } from './primitives'
 
 interface HeroProps {
   cta: string
@@ -18,198 +11,75 @@ interface HeroProps {
   copy: LandingCopy
 }
 
-// pending: sahne yükleniyor. scene: three.js çalışıyor. still: hareket azaltılmış
-// veya WebGL yok, logo durağan çizilir ve bölüm kaydırma sahnesine dönüşmez.
-type Mode = 'pending' | 'scene' | 'still'
+const rise = (delay: number) => ({
+  initial: { opacity: 0, y: 18 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 1.1, delay, ease: EASE },
+})
 
-function hasWebGL() {
-  try {
-    const c = document.createElement('canvas')
-    return Boolean(c.getContext('webgl2') ?? c.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
-
-// blockScene.ts'deki LOCK_AT ile aynı; sahne dinamik yüklendiği için sabit burada tekrar.
-const LOCK_AT = 0.78
-const stageOf = (p: number) => (p < 0.25 ? 0 : p < 0.62 ? 1 : 2)
-
+// İlk ekranda ürün: uygulama simgesi, gerçek telefonda gerçek ekran, mağaza bağlantıları.
 export function Hero({ cta, note, copy }: HeroProps) {
-  const reduce = useReducedMotion()
-  const sectionRef = useRef<HTMLElement>(null)
-  const hostRef = useRef<HTMLDivElement>(null)
-  const sceneRef = useRef<BlockScene | null>(null)
-  const [mode, setMode] = useState<Mode>('pending')
-  const [stage, setStage] = useState(0)
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] })
-
-  // Başlık kaydırmanın başında çekilir; gün şeritleri ve logo sahneyi tek başına taşır.
-  const introOpacity = useTransform(scrollYProgress, [0.03, 0.18], [1, 0])
-  const introY = useTransform(scrollYProgress, [0.03, 0.18], [0, -80])
-  const introEvents = useTransform(scrollYProgress, (p) => (p < 0.15 ? 'auto' : 'none'))
-  const dayOpacity = useTransform(scrollYProgress, [0.3, 0.38, 0.5, 0.56], [0, 1, 1, 0])
-  const dayY = useTransform(scrollYProgress, [0.3, 0.38], [24, 0])
-  const lockOpacity = useTransform(scrollYProgress, [LOCK_AT - 0.01, LOCK_AT + 0.06], [0, 1])
-  const lockY = useTransform(scrollYProgress, [LOCK_AT - 0.01, LOCK_AT + 0.06], [40, 0])
-  const lockScale = useTransform(scrollYProgress, [LOCK_AT - 0.01, LOCK_AT + 0.06], [1.15, 1])
-  const lockEvents = useTransform(scrollYProgress, (p) => (p > LOCK_AT + 0.02 ? 'auto' : 'none'))
-
-  useEffect(() => {
-    if (reduce || !hasWebGL()) {
-      setMode('still')
-      return
-    }
-    let cancelled = false
-    void (async () => {
-      try {
-        const { mountBlockScene } = await import('./blockScene')
-        if (cancelled || !hostRef.current) return
-        sceneRef.current = mountBlockScene(hostRef.current, copy.hero_chaos)
-        sceneRef.current.setProgress(scrollYProgress.get())
-        setMode('scene')
-      } catch {
-        if (!cancelled) setMode('still')
-      }
-    })()
-    return () => {
-      cancelled = true
-      sceneRef.current?.dispose()
-      sceneRef.current = null
-    }
-  }, [reduce, scrollYProgress, copy.hero_chaos])
-
-  useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    sceneRef.current?.setProgress(p)
-    setStage(stageOf(p))
-  })
-
-  useEffect(() => {
-    if (mode !== 'scene') return
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return
-      sceneRef.current?.setPointer(
-        (e.clientX / window.innerWidth) * 2 - 1,
-        (e.clientY / window.innerHeight) * 2 - 1,
-      )
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
-  }, [mode])
-
-  const scrolling = mode !== 'still'
-  const still = mode === 'still'
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const frontY = useTransform(scrollYProgress, [0, 1], [0, -60])
+  const backY = useTransform(scrollYProgress, [0, 1], [0, -140])
 
   return (
-    <section ref={sectionRef} className={`relative ${scrolling ? 'h-[300vh]' : ''}`}>
-      <div className="sticky top-0 flex h-svh min-h-[560px] flex-col overflow-hidden">
-        <div
-          ref={hostRef}
-          aria-hidden
-          className={`absolute inset-x-0 top-[74px] bottom-0 transition-opacity duration-500 ${mode === 'scene' ? 'opacity-100' : 'opacity-0'}`}
-        />
-        {still && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center lg:inset-y-0 lg:right-[8%] lg:left-auto lg:items-center">
-            <LogoMark
-              title={copy.hero_scene_alt}
-              className="h-48 w-48 sm:h-64 sm:w-64 lg:h-[26rem] lg:w-[26rem]"
-            />
-          </div>
-        )}
+    <section ref={ref} className="relative overflow-hidden px-6 pt-24 md:pt-28 lg:flex lg:min-h-[100svh] lg:items-center lg:pb-10">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
+        <div>
+          <motion.div className="flex items-center gap-4" {...rise(0)}>
+            <AppIcon className="h-14 w-14 md:h-16 md:w-16" />
+            <div>
+              <p className="text-primary text-xl font-semibold tracking-tight">LifeOS</p>
+              <p className="text-muted mt-0.5 text-sm">{copy.hero_platforms}</p>
+            </div>
+          </motion.div>
 
-        <motion.div
-          style={
-            still ? undefined : { opacity: introOpacity, y: introY, pointerEvents: introEvents }
-          }
-          className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 pt-28 lg:justify-center lg:pt-0"
-        >
-          <div className="max-w-2xl">
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.5 }}
-              className="text-secondary mb-7 font-mono text-sm tracking-wide"
-            >
-              {copy.hero_eyebrow}
-            </motion.p>
-            <h1 className="text-[2.75rem] leading-[0.95] font-semibold tracking-[-0.045em] text-balance sm:text-6xl lg:text-[5.75rem]">
-              <Words text={copy.hero_title_mess} className="text-subtle" start={0.3} />
-              <Words text={copy.hero_title_plan} className="text-primary" start={0.55} />
-            </h1>
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.95, duration: 0.6 }}
-              className="text-secondary mt-6 max-w-md text-base leading-relaxed text-pretty md:text-lg"
-            >
-              {copy.hero_desc}
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.1, duration: 0.6 }}
-              className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3"
-            >
+          <motion.h1
+            className="font-display text-primary mt-9 text-[clamp(2.6rem,5.4vw,5.1rem)] font-normal leading-[1.02] tracking-[-0.02em] md:mt-12"
+            {...rise(0.12)}
+          >
+            {copy.hero_title}
+            <span className="text-secondary block italic">{copy.hero_title_soft}</span>
+          </motion.h1>
+
+          <motion.p className="text-secondary mt-6 max-w-md text-pretty text-lg leading-relaxed md:mt-8" {...rise(0.24)}>
+            {copy.hero_desc}
+          </motion.p>
+
+          <motion.div className="mt-8 flex flex-col gap-4 md:mt-10" {...rise(0.36)}>
+            <div className="flex flex-wrap items-center gap-3">
               <CtaLink label={cta} />
-              <p className="text-muted text-sm">{note}</p>
-            </motion.div>
-          </div>
-        </motion.div>
+              <StoreBadges
+                appStore={{ top: copy.badge_appstore_top, name: 'App Store', href: APP_STORE_URL }}
+                googlePlay={{ top: copy.badge_play_top, name: 'Google Play', href: GOOGLE_PLAY_URL }}
+              />
+            </div>
+            <p className="text-muted text-sm">{note}</p>
+          </motion.div>
+        </div>
 
-        {scrolling && (
-          <>
-            <motion.p
-              style={{ opacity: dayOpacity, y: dayY }}
-              className="text-primary pointer-events-none absolute inset-x-0 top-24 px-6 text-center text-3xl font-semibold tracking-[-0.035em] text-balance md:top-28 md:text-5xl"
-            >
-              {copy.hero_day_caption}
-            </motion.p>
-
+        {/* Dar ekranda telefonun üst kısmı görünür, alt kenar sayfaya karışır. */}
+        <div className="relative mx-auto h-[460px] w-full max-w-[420px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_70%,transparent)] lg:h-[720px] lg:max-w-none lg:overflow-visible lg:[mask-image:none]">
+          <div
+            aria-hidden
+            className="landing-glow pointer-events-none absolute left-1/2 top-1/2 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2"
+          />
+          <motion.div style={{ y: backY }} className="absolute left-[54%] top-[6%] w-[210px] lg:left-[52%] lg:top-[4%] lg:w-[262px]">
             <motion.div
-              style={{
-                opacity: lockOpacity,
-                y: lockY,
-                scale: lockScale,
-                pointerEvents: lockEvents,
-              }}
-              className="absolute inset-x-0 bottom-24 flex flex-col items-center gap-5 px-6 text-center"
+              initial={{ opacity: 0, x: 40, rotate: 0 }}
+              animate={{ opacity: 1, x: 0, rotate: 7 }}
+              transition={{ duration: 1.4, delay: 0.5, ease: EASE }}
             >
-              <p className="text-primary max-w-4xl text-4xl leading-[0.98] font-semibold tracking-[-0.04em] text-balance md:text-7xl">
-                {copy.hero_lock_title}
-              </p>
-              <CtaLink label={cta} />
+              <Phone src="/landing/phone-plan.webp" alt="" sizes="(min-width: 1024px) 262px, 210px" className="brightness-[0.82]" />
             </motion.div>
-          </>
-        )}
-
-        {/* Alt satır hero metniyle aynı kapta: sol kenar başlığa, sağ kenar menüye hizalı. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-6">
-          <div className="mx-auto flex min-h-11 max-w-7xl items-center justify-between px-6">
-            {scrolling && (
-              <ol className="hidden gap-6 font-mono text-xs sm:flex">
-                {copy.hero_stages.map((label, i) => (
-                  <li
-                    key={label}
-                    aria-current={stage === i ? 'step' : undefined}
-                    className={`flex items-center gap-2 transition-colors duration-300 ${
-                      stage === i ? 'text-primary' : 'text-muted'
-                    }`}
-                  >
-                    <span
-                      className={`h-px transition-all duration-500 ${stage === i ? 'bg-primary w-8' : 'bg-border w-4'}`}
-                    />
-                    {String(i + 1).padStart(2, '0')} {label}
-                  </li>
-                ))}
-              </ol>
-            )}
-            <a
-              href="#features"
-              className="text-secondary hover:text-primary pointer-events-auto ml-auto hidden min-h-11 items-center gap-3 text-sm lg:flex"
-            >
-              {copy.hero_scroll} <span aria-hidden>↓</span>
-            </a>
-          </div>
+          </motion.div>
+          <motion.div style={{ y: frontY }} className="absolute left-[8%] top-[2%] w-[230px] lg:left-[8%] lg:top-0 lg:w-[300px]">
+            <motion.div initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.3, delay: 0.25, ease: EASE }}>
+              <Phone src="/landing/phone-home.webp" alt={copy.hero_alt} priority sizes="(min-width: 1024px) 300px, 230px" />
+            </motion.div>
+          </motion.div>
         </div>
       </div>
     </section>

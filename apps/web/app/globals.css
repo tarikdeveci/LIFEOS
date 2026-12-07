@@ -130,24 +130,24 @@
 */
 @layer base {
   .landing {
-    --color-background: 6 9 20;
-    --color-surface:    13 17 32;
-    --color-elevated:   22 27 46;
-    --color-border:     36 42 66;
+    --color-background: 9 9 10;
+    --color-surface:    17 17 18;
+    --color-elevated:   26 26 28;
+    --color-border:     40 40 42;
 
-    --color-primary:    245 246 250;
-    --color-secondary:  178 184 204;
-    --color-muted:      126 133 158;
-    --color-subtle:     86 93 118;
+    --color-primary:    242 239 233;
+    --color-secondary:  176 172 164;
+    --color-muted:      128 125 119;
+    --color-subtle:     88 86 82;
 
-    --color-ink:        245 246 250;
-    --color-on-ink:     6 9 20;
+    --color-ink:        242 239 233;
+    --color-on-ink:     9 9 10;
     color-scheme: dark;
   }
 
   html:has(.landing),
   html:has(.landing) body {
-    background: rgb(6 9 20);
+    background: rgb(9 9 10);
     color-scheme: dark;
   }
 }
@@ -160,36 +160,9 @@
     mix-blend-mode: overlay;
   }
 
-  /*
-    Gunun gogu (DaySky): tepe ve ufuk rengi kaydirmanin saatine gore JS'ten gelir. Yazi tokenlari
-    sabit; gok hicbir saatte acik temaya donmez. DESIGN.md "Tanitim sayfasi".
-  */
-  .landing-sky {
-    --sky-top: 6 9 20;
-    --sky-horizon: 10 14 34;
-    --stars: 1;
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-    background: linear-gradient(to bottom, rgb(var(--sky-top)) 0%, rgb(var(--sky-top)) 35%, rgb(var(--sky-horizon)) 100%);
-  }
-  .landing-stars {
-    position: absolute;
-    inset: 0;
-    opacity: var(--stars);
-  }
-  .landing-stars > i {
-    position: absolute;
-    border-radius: 9999px;
-    background: white;
-  }
-  /* Saat rakaminin iki noktasi saat gibi yanip soner. */
-  .landing-colon { animation: landing-blink 2s steps(1) infinite; }
-  @keyframes landing-blink { 50% { opacity: 0.25; } }
-
-  @media (prefers-reduced-motion: reduce) {
-    .landing-colon { animation: none; }
+  /* Sahne isigi: urun fotografindaki gibi tek, cok yumusak isik. Renk bolumden gelir (--glow). */
+  .landing-glow {
+    background: radial-gradient(closest-side, rgb(var(--glow, 245 240 230) / 0.16), transparent 70%);
+    transition: background 900ms ease;
   }
 }

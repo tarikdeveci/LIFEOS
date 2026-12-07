@@ -1,91 +1,58 @@
 'use client'
 
 import { useRef } from 'react'
-import Image from 'next/image'
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { motion, useScroll, useTransform } from 'motion/react'
 import { APP_STORE_URL, GOOGLE_PLAY_URL, type LandingCopy } from './copy'
-import { Figure } from './Figure'
-import { SectionHeading } from './primitives'
+import { Eyebrow, MaskLine, Phone, Reveal, StoreBadges } from './primitives'
 
 interface MobileShowcaseProps {
   copy: LandingCopy
-  t: { mobile_appstore: string; mobile_googleplay: string }
 }
 
-export function MobileShowcase({ copy, t }: MobileShowcaseProps) {
+// Üç gerçek ekran yelpaze gibi açılır; ortadaki önde. Kaydırma yelpazeyi açar.
+export function MobileShowcase({ copy }: MobileShowcaseProps) {
   const ref = useRef<HTMLElement>(null)
-  const reduce = useReducedMotion()
-  // Üç ekran ortada üst üste başlar, bölüm ekranın ortasına gelirken yelpaze gibi açılır.
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] })
+  const spread = useTransform(scrollYProgress, [0, 1], [0, 1])
+  const leftX = useTransform(spread, [0, 1], ['18%', '0%'])
+  const rightX = useTransform(spread, [0, 1], ['-18%', '0%'])
+  const sideRotL = useTransform(spread, [0, 1], [0, -6])
+  const sideRotR = useTransform(spread, [0, 1], [0, 6])
+
   return (
-    <section ref={ref} id="mobile" className="mx-auto grid max-w-7xl scroll-mt-24 items-center gap-14 px-6 py-24 lg:grid-cols-2">
-      <div>
-        <SectionHeading eyebrow={copy.mobile_eyebrow} title={copy.mobile_title} desc={copy.mobile_desc} />
-        <p className="text-secondary mt-6 text-sm leading-relaxed">{copy.mobile_sync}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a
-            href={APP_STORE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary inline-flex min-h-11 items-center rounded-full px-5 py-3 text-sm font-semibold ring-1 ring-white/15 transition-colors hover:bg-white/5"
-          >
-            {t.mobile_appstore}
-          </a>
-          <a
-            href={GOOGLE_PLAY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary inline-flex min-h-11 items-center rounded-full px-5 py-3 text-sm font-semibold ring-1 ring-white/15 transition-colors hover:bg-white/5"
-          >
-            {t.mobile_googleplay}
-          </a>
+    <section ref={ref} id="mobile" className="scroll-mt-20 px-6 py-32 md:py-44">
+      <div className="mx-auto max-w-6xl text-center">
+        <Reveal className="flex justify-center">
+          <Eyebrow>{copy.mobile_eyebrow}</Eyebrow>
+        </Reveal>
+        <h2 className="font-display text-primary mx-auto mt-8 max-w-4xl text-[clamp(2.4rem,5vw,4.5rem)] font-normal leading-[1.04] tracking-[-0.015em]">
+          <MaskLine text={copy.mobile_title} />
+        </h2>
+        <Reveal delay={0.15}>
+          <p className="text-secondary mx-auto mt-8 max-w-xl text-pretty text-lg leading-relaxed">{copy.mobile_desc}</p>
+        </Reveal>
+
+        <div className="relative mx-auto mt-20 grid max-w-3xl grid-cols-3 items-end gap-3 md:gap-10">
+          <motion.div style={{ x: leftX, rotate: sideRotL }} className="origin-bottom-right translate-y-8 opacity-90">
+            <Phone src="/landing/phone-nutrition.webp" alt="" sizes="(min-width: 768px) 240px, 30vw" />
+          </motion.div>
+          <div className="relative z-10">
+            <Phone src="/landing/phone-plan.webp" alt="" sizes="(min-width: 768px) 240px, 30vw" />
+          </div>
+          <motion.div style={{ x: rightX, rotate: sideRotR }} className="origin-bottom-left translate-y-8 opacity-90">
+            <Phone src="/landing/phone-tasks.webp" alt="" sizes="(min-width: 768px) 240px, 30vw" />
+          </motion.div>
         </div>
+
+        <Reveal className="mt-20">
+          <StoreBadges
+            className="justify-center"
+            appStore={{ top: copy.badge_appstore_top, name: 'App Store', href: APP_STORE_URL }}
+            googlePlay={{ top: copy.badge_play_top, name: 'Google Play', href: GOOGLE_PLAY_URL }}
+          />
+        </Reveal>
+        <p className="text-muted mt-6 text-sm">{copy.mobile_sync}</p>
       </div>
-      <Figure label="Fig. 5" caption={copy.mobile_caption}>
-        <div className="grid grid-cols-3 gap-3 md:gap-4">
-          {copy.mobile_shots.map((shot, i) => (
-            <Phone key={shot.key} index={i} progress={scrollYProgress} still={Boolean(reduce)}>
-              <Image
-                src={`/landing/screen-${shot.key}.webp`}
-                alt={shot.alt}
-                width={540}
-                height={805}
-                sizes="(min-width: 1024px) 180px, 30vw"
-                className="h-auto w-full"
-              />
-            </Phone>
-          ))}
-        </div>
-      </Figure>
     </section>
-  )
-}
-
-// Kenar ekranlar ortadakinin arkasından kayarak çıkar ve hafifçe dışa yatar.
-const FAN = [
-  { x: ['105%', '0%'], rotate: [0, -5], y: [0, 6] },
-  { x: ['0%', '0%'], rotate: [0, 0], y: [24, -16] },
-  { x: ['-105%', '0%'], rotate: [0, 5], y: [0, 6] },
-] as const
-
-interface PhoneProps {
-  index: number
-  progress: MotionValue<number>
-  still: boolean
-  children: React.ReactNode
-}
-
-function Phone({ index, progress, still, children }: PhoneProps) {
-  const f = FAN[index] ?? FAN[1]
-  const x = useTransform(progress, [0.15, 1], [...f.x])
-  const rotate = useTransform(progress, [0.15, 1], [...f.rotate])
-  const y = useTransform(progress, [0.15, 1], [...f.y])
-  return (
-    <motion.div
-      style={still ? undefined : { x, rotate, y, zIndex: index === 1 ? 2 : 1 }}
-      className="relative overflow-hidden rounded-2xl bg-[rgb(6_9_20)] ring-1 ring-white/10"
-    >
-      {children}
-    </motion.div>
   )
 }

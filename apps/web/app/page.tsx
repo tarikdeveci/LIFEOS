@@ -10,8 +10,15 @@ export const metadata: Metadata = {
   itunes: { appId: APP_STORE_ID },
 }
 
-// Sadece tanıtım sayfasının saat rakamları için (DESIGN.md, Tanıtım sayfası); uygulama ekranları yüklemez.
-const display = Instrument_Serif({ subsets: ['latin'], weight: '400', variable: '--font-display', display: 'swap' })
+// Sadece tanıtım sayfasının başlıkları için (DESIGN.md, Tanıtım sayfası); uygulama ekranları yüklemez.
+// latin-ext: ğ, ş, ı, İ başlıkta sistem yazısına düşmesin.
+const display = Instrument_Serif({
+  subsets: ['latin', 'latin-ext'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-display',
+  display: 'swap',
+})
 
 export default function HomePage() {
   return (
