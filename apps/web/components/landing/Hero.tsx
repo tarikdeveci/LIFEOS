@@ -31,7 +31,7 @@ export function Hero({ cta, note, copy }: HeroProps) {
           </motion.div>
 
           <motion.h1
-            className="font-display text-primary font-semibold tracking-[-0.035em] mt-9 max-w-xl text-balance text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.04] md:mt-12"
+            className="font-display text-primary font-semibold tracking-[-0.025em] mt-9 max-w-xl text-balance text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.04] md:mt-12"
             {...rise(0.12)}
           >
             {copy.hero_title}

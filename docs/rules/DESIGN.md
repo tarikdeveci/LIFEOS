@@ -89,9 +89,10 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
   Mobilde telefon metnin altında akar. Geri kalan her şey en fazla bir `Reveal` (kısa solma ve
   16px kayma, eğri `[0.16, 1, 0.3, 1]`); parallax, kelime kelime açılan başlık, kaydırmaya bağlı
   yelpaze yok. `MotionConfig reducedMotion="user"` kalır.
-- Yazı (kullanıcı kararı 2026-12-07, "AI slop duruyor"): başlık uygulamayla aynı aile, Inter'in
-  optik boyut eksenli kesimi (`font-display`), yarı kalın, sıkı aralık, tek renk, cümle düzeni.
-  Serif, italik ikinci satır, iki tonlu başlık yok. Gövde sistem yazısı.
+- Yazı (kullanıcı kararı 2026-12-07): başlık Funnel Display (`font-display`), altı adaylı örnek
+  sayfadan seçildi. Inter "en jenerik yazı tipi, herhangi bir site olduk" diye reddedildi; serif
+  italik "AI slop" diye. Yarı kalın, -0.025em aralık, tek renk, cümle düzeni. İki tonlu başlık yok.
+  Gövde sistem yazısı. Yazı tipi değişecekse önce adaylar gerçek başlıkla yan yana gösterilir.
 - AI kalıbı sayılan ve kullanılmayanlar: büyük harf ve geniş aralıklı üst etiket, bölüm
   numarası (01, 02), orta nokta ile dizilmiş ifade, dekoratif ışık veya gren katmanı, okla biten
   düğme, renkli parıltı. Renk sıcak siyah ve kırık beyaz (`.landing` tokenları). Düğme tek biçim:

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Funnel_Display } from 'next/font/google'
 import { APP_STORE_ID } from '@/components/landing/copy'
 import { LandingPage } from '@/components/landing/LandingPage'
 
@@ -10,11 +10,10 @@ export const metadata: Metadata = {
   itunes: { appId: APP_STORE_ID },
 }
 
-// Tanıtım başlıkları: uygulamayla aynı aile (Inter), başlık için optik boyut eksenli kesim.
-// Ürün ekranı vitrinin yıldızı; yazı onunla yarışmaz. latin-ext: ğ, ş, ı, İ sistem yazısına düşmesin.
-const display = Inter({
+// Tanıtım başlıkları: Funnel Display (kullanıcı seçimi 2026-12-07). Uçları daralan çizgiler yakında
+// fark edilir, uzaktan sade durur; ürün ekranıyla yarışmaz. latin-ext: ğ, ş, ı, İ sistem yazısına düşmesin.
+const display = Funnel_Display({
   subsets: ['latin', 'latin-ext'],
-  axes: ['opsz'],
   variable: '--font-display',
   display: 'swap',
 })

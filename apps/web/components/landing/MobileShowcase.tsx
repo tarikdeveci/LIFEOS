@@ -12,7 +12,7 @@ export function MobileShowcase({ copy }: MobileShowcaseProps) {
   return (
     <section id="mobile" className="scroll-mt-20 px-6 py-32 md:py-44">
       <div className="mx-auto max-w-6xl text-center">
-        <h2 className="font-display text-primary mx-auto max-w-3xl text-balance text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
+        <h2 className="font-display text-primary mx-auto max-w-3xl text-balance text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
           {copy.mobile_title}
         </h2>
         <p className="text-secondary mx-auto mt-6 max-w-xl text-pretty text-lg leading-relaxed">{copy.mobile_desc}</p>

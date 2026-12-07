@@ -46,7 +46,7 @@ function ChapterText({ chapter, tr, onActive }: ChapterTextProps) {
   return (
     <div ref={ref} className="flex min-h-[85vh] flex-col justify-center py-16 lg:min-h-screen">
       <Reveal>
-        <h3 className="font-display text-primary text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
+        <h3 className="font-display text-primary text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.025em]">
           {chapter.title}
         </h3>
         <p className="text-secondary mt-6 max-w-md text-pretty text-lg leading-relaxed">{chapter.desc}</p>

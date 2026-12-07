@@ -31,7 +31,7 @@ export function Closing({ t, copy }: ClosingProps) {
     <footer className="px-6 pt-32 md:pt-44">
       <div className="mx-auto max-w-6xl text-center">
         <LogoMark title="LifeOS" className="mx-auto h-14 w-14" />
-        <h2 className="font-display text-primary mx-auto mt-10 max-w-3xl text-balance text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
+        <h2 className="font-display text-primary mx-auto mt-10 max-w-3xl text-balance text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.025em]">
           {copy.closing_title}
         </h2>
         <p className="text-secondary mx-auto mt-6 max-w-md text-lg">{copy.closing_desc}</p>

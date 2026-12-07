@@ -26,7 +26,7 @@ export function Pricing({ title, subtitle, note, plans }: PricingProps) {
   return (
     <section id="pricing" className="scroll-mt-20 px-6 py-32 md:py-44">
       <div className="mx-auto max-w-6xl">
-        <h2 className="font-display text-primary max-w-3xl text-balance text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.035em]">{title}</h2>
+        <h2 className="font-display text-primary max-w-3xl text-balance text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.025em]">{title}</h2>
         <p className="text-secondary mt-6 max-w-xl text-lg leading-relaxed">{subtitle}</p>
 
         <div className="mt-20 grid border-y border-white/10 md:grid-cols-3">
@@ -40,7 +40,7 @@ export function Pricing({ title, subtitle, note, plans }: PricingProps) {
                 {p.badge ? <span className="text-secondary text-sm">{p.badge}</span> : null}
               </div>
               <p className="mt-10 flex items-baseline gap-2">
-                <span className="font-display text-primary text-5xl font-semibold tracking-[-0.035em]">{p.price}</span>
+                <span className="font-display text-primary text-5xl font-semibold tracking-[-0.025em]">{p.price}</span>
                 <span className="text-muted text-sm">{p.period}</span>
               </p>
               <ul className="text-secondary mt-10 flex-1 space-y-4 text-[15px]">
@@ -72,7 +72,7 @@ export function Faq({ title, items }: FaqProps) {
   return (
     <section className="px-6 pb-32 md:pb-44">
       <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.4fr] md:gap-24">
-        <h2 className="font-display text-primary text-balance text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.08] tracking-[-0.035em]">
+        <h2 className="font-display text-primary text-balance text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.08] tracking-[-0.025em]">
           {title}
         </h2>
         <div className="border-t border-white/10">
