@@ -51,32 +51,36 @@ export function CtaLink({ label, href = '/register', tone = 'solid', className =
 }
 
 interface PhoneProps {
-  src: string
-  alt: string
+  // Yoksa ekranı tamamen children çizer (canlı gün bölümü).
+  src?: string
+  alt?: string
   priority?: boolean
   className?: string
   sizes?: string
   children?: ReactNode
+  // Açık ekran: kırpma yok, 3B zincir korunur; ekranın bir parçası telefondan dışarı kalkabilir.
+  open?: boolean
 }
 
 // Gerçek telefon: ince metal kenar, siyah çerçeve, ortada kamera deliği, yan tuşlar.
 // Ekran görüntüsü olduğu gibi gösterilir; üstüne arayüz çizilmez. children: ekranın kendi parçalarıyla hareket (LiveScreens).
 // Yuvarlaklıklar yüzde: telefon hangi genişlikte olursa olsun oranı korunur.
-export function Phone({ src, alt, priority, className = '', sizes = '(min-width: 1024px) 320px, 70vw', children }: PhoneProps) {
+export function Phone({ src, alt = '', priority, className = '', sizes = '(min-width: 1024px) 320px, 70vw', children, open = false }: PhoneProps) {
+  const depth = open ? '[transform-style:preserve-3d]' : ''
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative ${depth} ${className}`}>
       <span aria-hidden className="absolute -left-[1.1%] top-[17%] h-[5%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]" />
       <span aria-hidden className="absolute -left-[1.1%] top-[24%] h-[8%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]" />
       <span aria-hidden className="absolute -right-[1.1%] top-[21%] h-[11%] w-[1.6%] rounded-r-sm bg-[#2b2b2e]" />
-      <div className="relative rounded-[16%/7.4%] bg-[linear-gradient(150deg,#4a4a4f_0%,#1d1d20_30%,#121214_60%,#38383c_100%)] p-[1.4%] shadow-[0_50px_100px_-30px_rgb(0_0_0/0.85),0_30px_60px_-40px_rgb(0_0_0/0.9)]">
-        <div className="rounded-[15%/6.9%] bg-black p-[3.2%]">
-          <div className="relative aspect-[1080/2400] overflow-hidden rounded-[12%/5.4%] bg-[#f3f3f5]">
-            <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" />
+      <div className={`relative ${depth} rounded-[16%/7.4%] bg-[linear-gradient(150deg,#4a4a4f_0%,#1d1d20_30%,#121214_60%,#38383c_100%)] p-[1.4%] shadow-[0_50px_100px_-30px_rgb(0_0_0/0.85),0_30px_60px_-40px_rgb(0_0_0/0.9)]`}>
+        <div className={`${depth} rounded-[15%/6.9%] bg-black p-[3.2%]`}>
+          <div className={`relative ${open ? depth : 'overflow-hidden'} aspect-[1080/2400] rounded-[12%/5.4%] bg-[#f3f3f5]`}>
+            {src && <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="rounded-[12%/5.4%] object-cover" />}
             {children}
             <span aria-hidden className="absolute left-1/2 top-[1.1%] aspect-square w-[3.4%] -translate-x-1/2 rounded-full bg-black ring-1 ring-white/10" />
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.10)_0%,transparent_32%)]"
+              className="pointer-events-none absolute inset-0 rounded-[12%/5.4%] bg-[linear-gradient(115deg,rgb(255_255_255/0.10)_0%,transparent_32%)]"
             />
           </div>
         </div>

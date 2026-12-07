@@ -1,13 +1,19 @@
 'use client'
 
-import { motion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import type { Language } from '@/lib/i18n'
 import { APP_STORE_URL, GOOGLE_PLAY_URL, type LandingCopy } from './copy'
+import { getDemoDay } from './demo/dayDemo'
+import { PlanView } from './demo/PlanView'
+import { Screen, StatusBar } from './demo/ui'
 import { AppIcon, CtaLink, EASE, Phone, StoreBadges } from './primitives'
 
 interface HeroProps {
   cta: string
   note: string
   copy: LandingCopy
+  lang: Language
 }
 
 const rise = (delay: number) => ({
@@ -17,9 +23,33 @@ const rise = (delay: number) => ({
 })
 
 // İlk ekranda ürün: uygulama simgesi, gerçek telefonda gerçek ekran, mağaza bağlantıları.
-export function Hero({ cta, note, copy }: HeroProps) {
+export function Hero({ cta, note, copy, lang }: HeroProps) {
+  const ref = useRef<HTMLElement>(null)
+  const reduce = useReducedMotion()
+  // Canlı katman yalnız istemcide: sunucu ve JS'siz ziyaretçi ekran görüntüsünü görür (LCP, SEO).
+  const [mounted, setMounted] = useState(false)
+  const [wide, setWide] = useState(false)
+  useEffect(() => {
+    setMounted(true)
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setWide(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  // İkinci imza hareket (deneme): kaydırdıkça "şu an" kartı telefondan kalkar, telefon hafifçe döner.
+  // Dar ekranda kapsayıcı maske ve kırpma 3B'yi düzleştirir; orada ve hareketi azalt açıkken durağan.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const rotateY = useTransform(scrollYProgress, [0, 0.45], [-10, -22])
+  const rotateX = useTransform(scrollYProgress, [0, 0.45], [4, 12])
+  const z = useTransform(scrollYProgress, [0, 0.45], [6, 96])
+  const shadow = useTransform(z, (v) => `0 ${Math.round(v * 0.45)}px ${Math.round(v * 0.9 + 12)}px -${Math.round(v * 0.15)}px rgb(0 0 0 / ${(0.12 + v / 300).toFixed(2)})`)
+  const deep = mounted && wide && !reduce
+  const day = getDemoDay(lang)
+
   return (
-    <section className="relative overflow-hidden px-6 pt-20 md:pt-28 lg:flex lg:min-h-[100svh] lg:items-center lg:pb-10">
+    <section ref={ref} className="relative overflow-hidden px-6 pt-20 md:pt-28 lg:flex lg:min-h-[100svh] lg:items-center lg:pb-10">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
         <div>
           <motion.div className="flex items-center gap-4" {...rise(0)}>
@@ -61,12 +91,29 @@ export function Hero({ cta, note, copy }: HeroProps) {
               animate={{ opacity: 1, x: 0, rotate: 7 }}
               transition={{ duration: 1.4, delay: 0.5, ease: EASE }}
             >
-              <Phone src={copy.screens.plan} alt="" sizes="(min-width: 1024px) 262px, 210px" className="brightness-[0.82]" />
+              <Phone src={copy.screens.home} alt={copy.hero_alt} priority sizes="(min-width: 1024px) 262px, 210px" className="brightness-[0.82]" />
             </motion.div>
           </div>
-          <div className="absolute left-[8%] top-[2%] w-[230px] lg:left-[8%] lg:top-0 lg:w-[300px]">
-            <motion.div initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.3, delay: 0.25, ease: EASE }}>
-              <Phone src={copy.screens.home} alt={copy.hero_alt} priority sizes="(min-width: 1024px) 300px, 230px" />
+          {/* Öndeki telefon: Planlama ekranı. Görüntü altta kalır, canlı katman hidrasyondan sonra üstüne biner. */}
+          <div className="absolute left-[8%] top-[2%] w-[230px] [perspective:1400px] lg:left-[8%] lg:top-0 lg:w-[300px]">
+            <motion.div
+              className="[transform-style:preserve-3d]"
+              initial={{ opacity: 0, y: 60 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.3, delay: 0.25, ease: EASE }}
+            >
+              <motion.div className="[transform-style:preserve-3d]" style={deep ? { rotateX, rotateY } : undefined}>
+                <Phone src={copy.screens.plan} alt={copy.chapters[1]?.alt ?? ''} priority open={mounted} sizes="(min-width: 1024px) 300px, 230px">
+                  {mounted && (
+                    <div aria-hidden className="absolute inset-0 [transform-style:preserve-3d]">
+                      <Screen>
+                        <StatusBar />
+                        <PlanView strings={day.strings} lang={lang} blocks={day.blocks} nextTask={day.tasks[0] ?? null} lift={deep ? { z, shadow } : undefined} />
+                      </Screen>
+                    </div>
+                  )}
+                </Phone>
+              </motion.div>
             </motion.div>
           </div>
         </div>

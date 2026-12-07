@@ -8,6 +8,7 @@ import { formatTry, getLandingCopy, PRICE_TRY } from '@/components/landing/copy'
 import { Chapters } from '@/components/landing/Chapters'
 import { Hero } from '@/components/landing/Hero'
 import { LandingNav } from '@/components/landing/LandingNav'
+import { LiveDay } from '@/components/landing/LiveDay'
 import { MobileShowcase } from '@/components/landing/MobileShowcase'
 import { Faq, Pricing, type Plan } from '@/components/landing/PricingFaq'
 import { buildLandingJsonLd } from '@/components/landing/structuredData'
@@ -117,9 +118,10 @@ export function LandingPage() {
           }}
         />
 
-        <Hero cta={t.hero_cta_primary} note={t.hero_note} copy={copy} />
+        <Hero cta={t.hero_cta_primary} note={t.hero_note} copy={copy} lang={lang} />
 
         <Chapters copy={copy} tr={lang === 'tr'} />
+        <LiveDay key={lang} copy={copy} lang={lang} />
         <MobileShowcase copy={copy} />
         <Pricing
           title={t.pricing_title}

@@ -34,6 +34,11 @@ export interface LandingCopy {
   mobile_title: string
   mobile_desc: string
   mobile_sync: string
+  // Canlı gün bölümü (LiveDay): telefondaki örnek gün dokunulabilir.
+  demo_title: string
+  demo_desc: string
+  demo_note: string
+  demo_reset: string
   pricing_note: string
   closing_title: string
   closing_desc: string
@@ -73,6 +78,11 @@ const tr: LandingCopy = {
       alt: 'LifeOS kas haritası, son 30 günün yük dağılımı',
     },
   ],
+  demo_title: 'Kendin dene.',
+  demo_desc:
+    "Pazar akşamı, saat 18.54. Bir görevi bitir, liste toparlansın. Sunum uzadıysa Program kartında Geciktim'e bas: sıradaki bloklar kayar, aradaki boşluk gecikmeyi emer.",
+  demo_note: 'Örnek veri, hiçbir şey kaydedilmez.',
+  demo_reset: 'Baştan al',
   mobile_title: 'Telefonda ve masanda, aynı gün.',
   mobile_desc: 'Ana ekran ve kilit ekranı widget’larıyla planın hep bir bakış uzağında. Webde yaptığın değişiklik telefonunda anında görünür.',
   mobile_sync: 'Mobil uygulama ücretsiz. Pro, yalnız AI yardımı istediğinde.',
@@ -121,6 +131,11 @@ const en: LandingCopy = {
       alt: 'LifeOS muscle map showing the last 30 days of load',
     },
   ],
+  demo_title: 'Try it yourself.',
+  demo_desc:
+    "Sunday evening, 18:54. Finish a task and the list closes the gap. Slides running long? Tap I'm late on the Schedule card: the next blocks move and the free time in between absorbs the delay.",
+  demo_note: 'Sample data, nothing is saved.',
+  demo_reset: 'Start over',
   mobile_title: 'On your phone and your desk, the same day.',
   mobile_desc: 'Home and lock screen widgets keep your plan one glance away. Change it on the web and your phone shows it instantly.',
   mobile_sync: 'The mobile app is free. Pro is for when you want AI help.',
