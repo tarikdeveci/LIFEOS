@@ -80,21 +80,24 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
   değil"). İlk ekranda, mobilde de kaydırmadan: uygulama simgesi (`AppIcon`), platform satırı
   ("iPhone, Android ve web"), App Store ve Google Play rozetleri (`StoreBadges`) ve gerçek telefon
   çerçevesinde gerçek ekran (`Phone`). Referans iyi uygulama siteleri, editoryal dergi değil.
-- Ekranlar uygulamanın kendi 1080x2400 görüntüleri (`public/landing/phone-*.webp`), dolu veriyle;
-  üstüne çizim, etiket veya sahte arayüz eklenmez, kırpılmaz. Web ekranı yalnız gerçek görüntüyle
-  girer, uydurma panel çizilmez.
-- His başlıkta ve metinde kalır ("olmak istediğin kişi"); kanıtı telefondaki ekran. Sıra: hero,
-  üç his (`Chapters`), mobil, fiyat, SSS, kapanış. Fikirden bağımsız efekt bölümü yok.
-- İmza hareket tek: masaüstünde telefon yapışkan durur, kaydırdıkça ekranı bölüme göre değişir.
-  Mobilde telefon metnin altında akar. Geri kalan her şey en fazla bir `Reveal` (kısa solma ve
-  16px kayma, eğri `[0.16, 1, 0.3, 1]`); parallax, kelime kelime açılan başlık, kaydırmaya bağlı
-  yelpaze yok. `MotionConfig reducedMotion="user"` kalır.
-- Deneme dalı `feature/landing-canli-demo` (kullanıcı kararı 2026-12-07: "Evet, ayrı dalda kur"):
-  yukarıdaki iki madde bu dalda bilerek esnetilir. Canlı gün bölümü (`LiveDay`) uygulamanın
-  Planlama ve Görevler ekranlarını örnek veriyle HTML olarak çizer; davranış uygulamanınki
-  (`shiftRemaining`, tamamlanan gizlenir). Hero'da ikinci hareket: kaydırdıkça "şu an" kartı
-  telefondan CSS 3B ile kalkar; dar ekranda ve hareketi azalt açıkken durağan. Ekran görüntüsü
-  altta kalır (LCP, SEO, JS'siz ziyaretçi). Deneme beğenilmezse dal silinir, bu madde de gider.
+- Kurgu (kullanıcı kararı 2026-12-07: "telefon satıyoruz nerdeyse", "aynı ss'i 50 yerde kullanma",
+  "sadeleştirme istemiyorum, tutarlı, göze hitap eden, etkili olsun"): hero, üç his (zihin, gün,
+  beden), her yerde aynı gün, fiyat, SSS, kapanış. Her bölümün kendi görseli var; aynı ekran
+  görüntüsü iki bölümde kullanılmaz. Telefon çerçevesi yalnız üç bölümde: hero, gün, her yerde.
+- Gerçek ekran görüntüsü (`public/landing/phone-*.webp`, web paneli) olduğu gibi girer: üstüne
+  çizim veya etiket yok, kırpılmaz. Kodla çizilen sahneler (öncelik sıralayıcı, canlı gün, öğün ve
+  kas haritası) yalnız uygulamada olanı gösterir: gerçek formül (WSJF), gerçek davranış
+  (`shiftRemaining`), gerçek figür (mobildeki kas haritasının paket yolları), uygulamanın renk
+  rampası. Uygulamada olmayan özellik, uydurma sayı veya uydurma panel çizilmez. Canlı katman
+  hidrasyondan sonra biner; ekran görüntüsü altta kalır (LCP, SEO, JS'siz ziyaretçi).
+- Alan rengi tutarlı: görev `accent`, gün `plan`, beslenme `success`, antrenman `workout` (koyu
+  tema tokenları, ekran görüntüleriyle aynı). Renk yalnız veri, çizgi ve halkada; kart dolgusu yok.
+- Hareket görünürken bir kez oynar (`useInView`, `once`), eğri `[0.16, 1, 0.3, 1]`. Kaydırmaya
+  bağlı dönüşüm, parallax, yelpaze, kelime kelime açılan başlık yok: ziyaretçi bölümden çıkarken
+  oynayan hareket görülmez. Hero'daki "şu an" kartı yüklemeden kısa süre sonra bir kez kalkar;
+  dar ekranda ve hareketi azalt açıkken durağan. `MotionConfig reducedMotion="user"` kalır.
+- Ücretsiz ve Pro sınırı metinde açık: Pro yalnız AI. AI'a bağlı bir şey gösterilince (cümleden
+  öğün hesabı gibi) yanında Pro olduğu yazılır.
 - Yazı (kullanıcı kararı 2026-12-07): başlık Funnel Display (`font-display`), altı adaylı örnek
   sayfadan seçildi. Inter "en jenerik yazı tipi, herhangi bir site olduk" diye reddedildi; serif
   italik "AI slop" diye. Yarı kalın, -0.025em aralık, tek renk, cümle düzeni. İki tonlu başlık yok.

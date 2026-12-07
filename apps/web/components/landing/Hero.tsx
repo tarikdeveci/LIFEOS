@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { useEffect, useState } from 'react'
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import type { Language } from '@/lib/i18n'
 import { APP_STORE_URL, GOOGLE_PLAY_URL, type LandingCopy } from './copy'
 import { getDemoDay } from './demo/dayDemo'
@@ -24,7 +24,6 @@ const rise = (delay: number) => ({
 
 // İlk ekranda ürün: uygulama simgesi, gerçek telefonda gerçek ekran, mağaza bağlantıları.
 export function Hero({ cta, note, copy, lang }: HeroProps) {
-  const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
   // Canlı katman yalnız istemcide: sunucu ve JS'siz ziyaretçi ekran görüntüsünü görür (LCP, SEO).
   const [mounted, setMounted] = useState(false)
@@ -38,18 +37,24 @@ export function Hero({ cta, note, copy, lang }: HeroProps) {
     return () => mq.removeEventListener('change', sync)
   }, [])
 
-  // İkinci imza hareket (deneme): kaydırdıkça "şu an" kartı telefondan kalkar, telefon hafifçe döner.
-  // Dar ekranda kapsayıcı maske ve kırpma 3B'yi düzleştirir; orada ve hareketi azalt açıkken durağan.
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const rotateY = useTransform(scrollYProgress, [0, 0.45], [-10, -22])
-  const rotateX = useTransform(scrollYProgress, [0, 0.45], [4, 12])
-  const z = useTransform(scrollYProgress, [0, 0.45], [6, 96])
+  // "Şu an" kartı telefon yerine oturduktan sonra bir kez kalkar, telefon hafifçe döner.
+  // Kaydırmaya bağlı değil: ziyaretçi hero'dayken görür. Dar ekranda kapsayıcı maske ve kırpma
+  // 3B'yi düzleştirir; orada ve hareketi azalt açıkken durağan.
+  const rotateY = useMotionValue(-10)
+  const rotateX = useMotionValue(4)
+  const z = useMotionValue(6)
   const shadow = useTransform(z, (v) => `0 ${Math.round(v * 0.45)}px ${Math.round(v * 0.9 + 12)}px -${Math.round(v * 0.15)}px rgb(0 0 0 / ${(0.12 + v / 300).toFixed(2)})`)
   const deep = mounted && wide && !reduce
+  useEffect(() => {
+    if (!deep) return
+    const opts = { duration: 1.6, delay: 1.7, ease: EASE }
+    const runs = [animate(rotateY, -20, opts), animate(rotateX, 10, opts), animate(z, 84, opts)]
+    return () => runs.forEach((r) => r.stop())
+  }, [deep, rotateX, rotateY, z])
   const day = getDemoDay(lang)
 
   return (
-    <section ref={ref} className="relative overflow-hidden px-6 pt-20 md:pt-28 lg:flex lg:min-h-[100svh] lg:items-center lg:pb-10">
+    <section className="relative overflow-hidden px-6 pt-20 md:pt-28 lg:flex lg:min-h-[100svh] lg:items-center lg:pb-10">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
         <div>
           <motion.div className="flex items-center gap-4" {...rise(0)}>

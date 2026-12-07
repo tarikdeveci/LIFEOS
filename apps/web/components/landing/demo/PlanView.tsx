@@ -15,7 +15,7 @@ interface PlanViewProps {
   nextTask: DemoTask | null
   // Etkileşim yalnız canlı bölümde; hero'da ekran dokunulmaz.
   onShift?: (delay: number) => void
-  // Hero'nun imza hareketi: "şu an" kartının telefondan kalkışı (px, translateZ) ve gölgesi.
+  // Hero hareketi: "şu an" kartının telefondan kalkışı (px, translateZ) ve gölgesi.
   lift?: { z: MotionValue<number>; shadow: MotionValue<string> }
 }
 
