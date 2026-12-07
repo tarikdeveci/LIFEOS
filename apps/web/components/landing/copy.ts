@@ -67,7 +67,7 @@ export interface LandingCopy {
   mobile_desc: string
   mobile_sync: string
   scene: SceneCopy
-  // Gün bölümündeki telefon dokunulabilir (LiveDayPhone).
+  // Gün bölümündeki program kartı dokunulabilir (DaySchedule).
   demo_note: string
   demo_reset: string
   pricing_note: string
@@ -119,7 +119,7 @@ const tr: LandingCopy = {
       { title: 'Kitap kulübü notları', scores: w(2, 2, 1, 2, 2) },
       { title: 'Doktor randevusu al', scores: w(3, 3, 4, 1, 1) },
     ],
-    day_try: "Telefonu dene: bir görevi bitir ya da Program kartında Geciktim'e bas.",
+    day_try: "Dene: bir bloğa dokunup bitir ya da Geciktim'e bas.",
     day_cta: 'Kendi gününü kur',
     meal_label: 'Kahvaltı',
     meal_input: '2 yumurta, tam buğday ekmek, beyaz peynir',
@@ -189,9 +189,9 @@ const en: LandingCopy = {
       { title: 'Clean out the garage', scores: w(2, 1, 1, 4, 4) },
       { title: 'File the tax return', scores: w(4, 5, 5, 2, 2) },
       { title: 'Book club notes', scores: w(2, 2, 1, 2, 2) },
-      { title: 'Book a doctor’s appointment', scores: w(3, 3, 4, 1, 1) },
+      { title: 'Book a doctor visit', scores: w(3, 3, 4, 1, 1) },
     ],
-    day_try: "Try the phone: finish a task, or tap I'm late on the Schedule card.",
+    day_try: "Try it: tap a block to finish it, or tap I'm late.",
     day_cta: 'Plan your own day',
     meal_label: 'Breakfast',
     meal_input: '2 eggs, whole wheat bread, feta cheese',

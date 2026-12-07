@@ -1,11 +1,9 @@
 'use client'
 
-import { useState } from 'react'
 import { motion, type MotionValue } from 'motion/react'
 import { Check, ChevronLeft, ChevronRight, CircleArrowRight, Clock, LocateFixed, Play, Plus, Sparkles } from 'lucide-react'
-import { formatDuration } from '@lifeos/shared/utils'
 import type { Language } from '@/lib/i18n'
-import { DEMO_DELAYS, nowState, type DemoBlock, type DemoStrings, type DemoTask } from './dayDemo'
+import { nowState, type DemoBlock, type DemoStrings, type DemoTask } from './dayDemo'
 import { BLOCK_COLOR, C, dp } from './ui'
 
 interface PlanViewProps {
@@ -13,17 +11,14 @@ interface PlanViewProps {
   lang: Language
   blocks: readonly DemoBlock[]
   nextTask: DemoTask | null
-  // Etkileşim yalnız canlı bölümde; hero'da ekran dokunulmaz.
-  onShift?: (delay: number) => void
   // Hero hareketi: "şu an" kartının telefondan kalkışı (px, translateZ) ve gölgesi.
   lift?: { z: MotionValue<number>; shadow: MotionValue<string> }
 }
 
 // Uygulamanın Planlama ekranı (apps/mobile/app/(tabs)/plan): başlık, hafta şeridi, şu an kartı,
 // sıradaki görev, program. Alışkanlıklar satırı örnekte yok; program telefona sığsın diye.
-export function PlanView({ strings: s, lang, blocks, nextTask, onShift, lift }: PlanViewProps) {
+export function PlanView({ strings: s, lang, blocks, nextTask, lift }: PlanViewProps) {
   const now = nowState(blocks, s, lang)
-  const [shiftOpen, setShiftOpen] = useState(false)
   const doneCount = blocks.filter((b) => b.completed_at).length
   const ordered = [...blocks].sort((a, b) => a.start_time.localeCompare(b.start_time))
 
@@ -119,9 +114,9 @@ export function PlanView({ strings: s, lang, blocks, nextTask, onShift, lift }: 
         )}
       </div>
 
-      {/* Alt kısım kendi içinde kayar (canlı bölümde) ya da kırpılır (hero). */}
+      {/* Alt kısım telefonun altında kırpılır. */}
       <div
-        className={`min-h-0 flex-1 ${onShift ? 'overflow-y-auto' : 'overflow-hidden'}`}
+        className="min-h-0 flex-1 overflow-hidden"
         style={{ borderRadius: `0 0 ${dp(40)} ${dp(40)}`, paddingBottom: dp(100) }}
       >
         <div className="flex items-center" style={{ margin: `${dp(12)} ${dp(18)} 0`, padding: `${dp(10)} ${dp(14)}`, gap: dp(10), borderRadius: dp(16), background: 'rgb(255 255 255 / 0.6)' }}>
@@ -144,47 +139,25 @@ export function PlanView({ strings: s, lang, blocks, nextTask, onShift, lift }: 
           </div>
           <div className="flex items-center" style={{ marginTop: dp(10), gap: dp(8) }}>
             <span className="min-w-0 flex-1" style={{ fontSize: dp(11.5), color: C.muted }}>{s.cap_summary}</span>
-            <button
-              type="button"
-              disabled={!onShift}
-              aria-expanded={shiftOpen}
-              aria-label={s.shift_title}
-              onClick={() => setShiftOpen((v) => !v)}
+            <span
               className="flex items-center rounded-full"
               style={{
                 gap: dp(4),
                 padding: `${dp(4)} ${dp(10)}`,
                 fontSize: dp(12),
                 fontWeight: 600,
-                border: `1px solid ${shiftOpen ? C.tintPlan : C.border}`,
-                background: shiftOpen ? C.tintPlan : C.bg,
-                color: shiftOpen ? C.plan : C.muted,
+                border: `1px solid ${C.border}`,
+                background: C.bg,
+                color: C.muted,
               }}
             >
               <Clock style={{ width: dp(12), height: dp(12) }} />
               {s.shift_btn}
-            </button>
+            </span>
           </div>
           <div style={{ height: dp(5), marginTop: dp(8), borderRadius: dp(3), background: C.tintPlan }}>
             <div style={{ width: '72%', height: '100%', borderRadius: dp(3), background: C.plan }} />
           </div>
-          {shiftOpen && onShift && (
-            <div className="grid grid-cols-4" style={{ marginTop: dp(10), gap: dp(6) }}>
-              {DEMO_DELAYS.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => {
-                    setShiftOpen(false)
-                    onShift(d)
-                  }}
-                  style={{ minHeight: dp(40), borderRadius: dp(10), background: C.tintPlan, color: C.plan, fontSize: dp(12), fontWeight: 600 }}
-                >
-                  +{formatDuration(d, lang)}
-                </button>
-              ))}
-            </div>
-          )}
 
           <ul style={{ marginTop: dp(12) }}>
             {ordered.map((b) => {

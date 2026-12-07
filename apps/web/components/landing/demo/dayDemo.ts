@@ -1,9 +1,8 @@
 import { clockToMinutes, formatDuration, shiftRemaining } from '@lifeos/shared/utils'
 import type { Language } from '@/lib/i18n'
 
-// Tanıtım sayfasındaki canlı gün: uygulamanın Planlama ve Görevler ekranlarının örnek veriyle
-// HTML kopyası. Davranış uygulamanınki: kaydırma shared'deki shiftRemaining ile yapılır,
-// tamamlanan görev gizlenir (uygulamada "Tamamlananlar gizli" varsayılan), sıra öncelik sırasıdır.
+// Tanıtım sayfasındaki örnek gün: hero'daki Planlama ekranı ve gün bölümündeki program kartı
+// aynı veriyi kullanır. Kaydırma uygulamanınki gibi shared'deki shiftRemaining ile yapılır.
 // Saat sabittir (18:54, telefon ekran görüntüsüyle aynı an): gerçek saat sunucu ve tarayıcıda
 // farklı içerik üretir, ziyaretçinin saat dilimine göre de değişirdi.
 
@@ -23,13 +22,9 @@ export interface DemoBlock {
   completed_at: string | null
 }
 
-export type DemoPriority = 'critical' | 'high' | 'medium' | 'low'
-
 export interface DemoTask {
   id: string
   title: string
-  minutes: number
-  priority: DemoPriority
 }
 
 export interface DemoStrings {
@@ -49,29 +44,15 @@ export interface DemoStrings {
   agenda: string
   cap_summary: string
   shift_btn: string
-  shift_title: string
   shift_done: (n: number) => string
   shift_nothing: string
-  tasks_title: string
-  new_task: string
-  filters: readonly string[]
-  hidden_done: string
-  sort: string
-  stat_open: string
-  stat_done: string
-  stat_total: string
-  status_planned: string
-  priority: Record<DemoPriority, string>
-  tab_plan: string
-  tab_tasks: string
-  done_label: string
-  minutes: (n: number) => string
 }
 
 export interface DemoDay {
   strings: DemoStrings
   blocks: readonly DemoBlock[]
-  tasks: readonly DemoTask[]
+  // Hero telefonundaki "Sıradaki görev": öncelik sahnesinin en üstündeki iş.
+  nextTask: DemoTask
 }
 
 const DONE = '2026-12-06T00:00:00Z'
@@ -100,17 +81,6 @@ const SLOTS = [
 const blocksFrom = (titles: readonly string[]): DemoBlock[] =>
   SLOTS.map(([start, end, type, done], i) => block(`b${i}`, titles[i] ?? '', type, start, end, done))
 
-const TASK_SHAPE: readonly { minutes: number; priority: DemoPriority }[] = [
-  { minutes: 10, priority: 'critical' },
-  { minutes: 45, priority: 'critical' },
-  { minutes: 90, priority: 'critical' },
-  { minutes: 30, priority: 'high' },
-  { minutes: 60, priority: 'low' },
-]
-
-const tasksFrom = (titles: readonly string[]): DemoTask[] =>
-  TASK_SHAPE.map((s, i) => ({ id: `t${i}`, title: titles[i] ?? '', ...s }))
-
 const tr: DemoDay = {
   strings: {
     plan_title: 'Planlama',
@@ -129,23 +99,8 @@ const tr: DemoDay = {
     agenda: 'Program',
     cap_summary: '3 sa 55 dk görev · 1 sa boş',
     shift_btn: 'Geciktim',
-    shift_title: 'Günün kalanını kaydır',
     shift_done: (n) => `${n} blok kaydırıldı`,
     shift_nothing: 'Kaydırılacak blok yok',
-    tasks_title: 'Görevler',
-    new_task: 'Yeni Görev',
-    filters: ['Bugün', 'Bu hafta', 'Gecikmiş', 'Tarihsiz'],
-    hidden_done: 'Tamamlananlar gizli',
-    sort: 'Sırala: Öncelik',
-    stat_open: 'Bugün açık',
-    stat_done: 'Tamamlandı',
-    stat_total: 'Toplam',
-    status_planned: 'Planlandı',
-    priority: { critical: 'Öncelik: Kritik', high: 'Öncelik: Yüksek', medium: 'Öncelik: Orta', low: 'Öncelik: Düşük' },
-    tab_plan: 'Planlama',
-    tab_tasks: 'Görevler',
-    done_label: 'Tamamla',
-    minutes: (n) => `${n} dk`,
   },
   blocks: blocksFrom([
     'Kalk, kahvaltı',
@@ -157,13 +112,7 @@ const tr: DemoDay = {
     'Akşam yemeği',
     'Günü kapat',
   ]),
-  tasks: tasksFrom([
-    'Doktor randevusu al',
-    'Vergi beyannamesini gönder',
-    'Sunum slaytlarını bitir',
-    'Kitaptan 20 sayfa oku',
-    'Mutfak dolabını tamir et',
-  ]),
+  nextTask: { id: 't0', title: 'Doktor randevusu al' },
 }
 
 const en: DemoDay = {
@@ -184,23 +133,8 @@ const en: DemoDay = {
     agenda: 'Schedule',
     cap_summary: '3 h 55 min of tasks · 1 h free',
     shift_btn: "I'm late",
-    shift_title: 'Shift the rest of the day',
     shift_done: (n) => `${n} blocks shifted`,
     shift_nothing: 'Nothing left to shift',
-    tasks_title: 'Tasks',
-    new_task: 'New Task',
-    filters: ['Today', 'This week', 'Overdue', 'No date'],
-    hidden_done: 'Completed hidden',
-    sort: 'Sort: Priority',
-    stat_open: 'Open today',
-    stat_done: 'Completed',
-    stat_total: 'Total',
-    status_planned: 'Planned',
-    priority: { critical: 'Priority: Critical', high: 'Priority: High', medium: 'Priority: Medium', low: 'Priority: Low' },
-    tab_plan: 'Planning',
-    tab_tasks: 'Tasks',
-    done_label: 'Complete',
-    minutes: (n) => `${n} min`,
   },
   blocks: blocksFrom([
     'Wake up, breakfast',
@@ -212,13 +146,7 @@ const en: DemoDay = {
     'Dinner',
     'Close the day',
   ]),
-  tasks: tasksFrom([
-    'Book a doctor visit',
-    'File the tax return',
-    'Finish the presentation slides',
-    'Read 20 pages',
-    'Fix the kitchen cabinet',
-  ]),
+  nextTask: { id: 't0', title: 'Book a doctor visit' },
 }
 
 export function getDemoDay(lang: Language): DemoDay {
@@ -265,9 +193,4 @@ export function shiftDemo(blocks: readonly DemoBlock[], delay: number): ShiftOut
     return u ? { ...b, start_time: u.start_time, end_time: u.end_time } : b
   })
   return { blocks: next, moved: updates.length }
-}
-
-// Görev listesi: açık olanlar öncelik sırasıyla, tamamlananlar gizli.
-export function openTasks(tasks: readonly DemoTask[], done: ReadonlySet<string>): DemoTask[] {
-  return tasks.filter((t) => !done.has(t.id))
 }

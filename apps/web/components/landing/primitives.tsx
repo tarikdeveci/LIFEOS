@@ -51,7 +51,7 @@ export function CtaLink({ label, href = '/register', tone = 'solid', className =
 }
 
 interface PhoneProps {
-  // Yoksa ekranı tamamen children çizer (canlı gün bölümü).
+  // Yoksa ekranı tamamen children çizer.
   src?: string
   alt?: string
   priority?: boolean
@@ -63,7 +63,7 @@ interface PhoneProps {
 }
 
 // Gerçek telefon: ince metal kenar, siyah çerçeve, ortada kamera deliği, yan tuşlar.
-// Ekran görüntüsü olduğu gibi gösterilir; üstüne arayüz çizilmez. children: ekranın tamamını çizen canlı arayüz (hero ve gün bölümü).
+// Ekran görüntüsü olduğu gibi gösterilir; üstüne arayüz çizilmez. children: ekran görüntüsünün üstüne çizilen canlı arayüz (hero).
 // Yuvarlaklıklar yüzde: telefon hangi genişlikte olursa olsun oranı korunur.
 export function Phone({ src, alt = '', priority, className = '', sizes = '(min-width: 1024px) 320px, 70vw', children, open = false }: PhoneProps) {
   const depth = open ? '[transform-style:preserve-3d]' : ''

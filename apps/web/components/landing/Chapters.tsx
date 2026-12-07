@@ -4,9 +4,9 @@ import type { ReactNode } from 'react'
 import { RotateCcw } from 'lucide-react'
 import type { Language } from '@/lib/i18n'
 import type { Chapter, ChapterKey, LandingCopy } from './copy'
-import { LiveDayPhone, useLiveDay } from './LiveDay'
 import { CtaLink, Reveal } from './primitives'
 import { BodyScene } from './scenes/BodyScene'
+import { DaySchedule, useLiveDay } from './scenes/DaySchedule'
 import { PrioritySort } from './scenes/PrioritySort'
 
 // Her hissin alan rengi: uygulamadaki görev, plan, beslenme ve antrenman renkleri.
@@ -94,11 +94,7 @@ export function Chapters({ copy, lang }: ChaptersProps) {
           <ChapterRow
             chapter={today}
             extra={<DayExtra copy={copy} changed={day.changed} onReset={day.reset} />}
-            visual={
-              <div className="mx-auto w-full max-w-[300px]">
-                <LiveDayPhone state={day} />
-              </div>
-            }
+            visual={<DaySchedule state={day} />}
           />
         )}
         {body && <ChapterRow chapter={body} visual={<BodyScene s={copy.scene} />} />}

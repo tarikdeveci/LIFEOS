@@ -113,7 +113,7 @@ export function Hero({ cta, note, copy, lang }: HeroProps) {
                     <div aria-hidden className="absolute inset-0 [transform-style:preserve-3d]">
                       <Screen>
                         <StatusBar />
-                        <PlanView strings={day.strings} lang={lang} blocks={day.blocks} nextTask={day.tasks[0] ?? null} lift={deep ? { z, shadow } : undefined} />
+                        <PlanView strings={day.strings} lang={lang} blocks={day.blocks} nextTask={day.nextTask} lift={deep ? { z, shadow } : undefined} />
                       </Screen>
                     </div>
                   )}
