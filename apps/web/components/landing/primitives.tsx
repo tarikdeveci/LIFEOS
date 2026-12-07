@@ -1,103 +1,195 @@
 'use client'
 
-import { useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
-import type { BlockType } from './copy'
+import { motion } from 'motion/react'
 
-/** Uygulamadaki blok renkleriyle aynı aile: gün cetveli ve yerleştirme sahnesi paylaşır. */
-export const BLOCK_COLORS: Record<BlockType, string> = {
-  routine: '#22D3EE',
-  focus: '#818CF8',
-  task: '#A78BFA',
-  meal: '#34D399',
-  workout: '#F59E0B',
-}
-
-export const EASE_OUT = [0.22, 1, 0.36, 1] as const
+// Tek hareket dili: yavaş başlayıp yumuşak oturan, zıplamayan eğri. Lüks saat kadranı gibi.
+export const EASE = [0.16, 1, 0.3, 1] as const
 
 interface RevealProps {
   children: ReactNode
   delay?: number
   className?: string
-  y?: number
 }
 
-/** Görünür alana girince aşağıdan süzülerek belirir; bir kez oynar. */
-export function Reveal({ children, delay = 0, className, y = 28 }: RevealProps) {
+export function Reveal({ children, delay = 0, className }: RevealProps) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.8, delay, ease: EASE_OUT }}
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-12% 0px' }}
+      transition={{ duration: 0.8, delay, ease: EASE }}
     >
       {children}
     </motion.div>
   )
 }
 
-interface SectionHeadingProps {
-  eyebrow: string
-  title: string
-  desc?: string
-  align?: 'left' | 'center'
+interface CtaLinkProps {
+  label: string
+  href?: string
+  tone?: 'solid' | 'quiet'
+  className?: string
 }
 
-export function SectionHeading({ eyebrow, title, desc, align = 'left' }: SectionHeadingProps) {
-  const center = align === 'center'
+export function CtaLink({ label, href = '/register', tone = 'solid', className = '' }: CtaLinkProps) {
+  const look =
+    tone === 'solid'
+      ? 'bg-ink text-on-ink hover:bg-white'
+      : 'text-primary ring-1 ring-white/15 hover:ring-white/35'
   return (
-    <div className={center ? 'mx-auto max-w-2xl text-center' : 'max-w-xl'}>
-      <Reveal>
-        <span className="mb-4 inline-block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300/80">
-          {eyebrow}
-        </span>
-      </Reveal>
-      <Reveal delay={0.08}>
-        <h2 className="text-balance text-3xl font-black leading-[1.1] tracking-tight text-white md:text-5xl">{title}</h2>
-      </Reveal>
-      {desc && (
-        <Reveal delay={0.16}>
-          <p className="mt-5 text-pretty leading-relaxed text-white/55 md:text-lg">{desc}</p>
-        </Reveal>
-      )}
+    <Link
+      href={href}
+      className={`inline-flex min-h-12 items-center justify-center rounded-full px-7 text-[15px] font-semibold transition-colors duration-300 ${look} ${className}`}
+    >
+      {label}
+    </Link>
+  )
+}
+
+interface PhoneProps {
+  src: string
+  alt: string
+  priority?: boolean
+  className?: string
+  sizes?: string
+  children?: ReactNode
+}
+
+// Gerçek telefon: ince metal kenar, siyah çerçeve, ortada kamera deliği, yan tuşlar.
+// Ekran görüntüsü olduğu gibi gösterilir; üstüne arayüz çizilmez. children: ekranın kendi parçalarıyla hareket (LiveScreens).
+// Yuvarlaklıklar yüzde: telefon hangi genişlikte olursa olsun oranı korunur.
+export function Phone({ src, alt, priority, className = '', sizes = '(min-width: 1024px) 320px, 70vw', children }: PhoneProps) {
+  return (
+    <div className={`relative ${className}`}>
+      <span aria-hidden className="absolute -left-[1.1%] top-[17%] h-[5%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]" />
+      <span aria-hidden className="absolute -left-[1.1%] top-[24%] h-[8%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]" />
+      <span aria-hidden className="absolute -right-[1.1%] top-[21%] h-[11%] w-[1.6%] rounded-r-sm bg-[#2b2b2e]" />
+      <div className="relative rounded-[16%/7.4%] bg-[linear-gradient(150deg,#4a4a4f_0%,#1d1d20_30%,#121214_60%,#38383c_100%)] p-[1.4%] shadow-[0_50px_100px_-30px_rgb(0_0_0/0.85),0_30px_60px_-40px_rgb(0_0_0/0.9)]">
+        <div className="rounded-[15%/6.9%] bg-black p-[3.2%]">
+          <div className="relative aspect-[1080/2400] overflow-hidden rounded-[12%/5.4%] bg-[#f3f3f5]">
+            <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="object-cover" />
+            {children}
+            <span aria-hidden className="absolute left-1/2 top-[1.1%] aspect-square w-[3.4%] -translate-x-1/2 rounded-full bg-black ring-1 ring-white/10" />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.10)_0%,transparent_32%)]"
+            />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
 
-interface MagneticLinkProps {
-  href: string
-  children: ReactNode
+interface BrowserFrameProps {
+  src: string
+  alt: string
+  address: string
   className?: string
-  external?: boolean
 }
 
-/** İmleç yaklaşınca hafifçe ona doğru çekilen bağlantı düğmesi. */
-export function MagneticLink({ href, children, className, external }: MagneticLinkProps) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const reduce = useReducedMotion()
-  const x = useSpring(useMotionValue(0), { stiffness: 220, damping: 16 })
-  const y = useSpring(useMotionValue(0), { stiffness: 220, damping: 16 })
-
-  function onMove(e: React.PointerEvent) {
-    if (reduce || e.pointerType !== 'mouse' || !ref.current) return
-    const r = ref.current.getBoundingClientRect()
-    x.set((e.clientX - (r.left + r.width / 2)) * 0.25)
-    y.set((e.clientY - (r.top + r.height / 2)) * 0.35)
-  }
-  function onLeave() {
-    x.set(0)
-    y.set(0)
-  }
-
-  const inner = (
-    <motion.span ref={ref} style={{ x, y }} className={`inline-flex ${className ?? ''}`} onPointerMove={onMove} onPointerLeave={onLeave}>
-      {children}
-    </motion.span>
+// Masaüstü tarayıcı: ince üst çubuk, üç nokta, adres alanı. Görüntü 16:10, olduğu gibi gösterilir.
+export function BrowserFrame({ src, alt, address, className = '' }: BrowserFrameProps) {
+  return (
+    <div
+      className={`overflow-hidden rounded-xl border border-white/10 bg-[#1d1d20] shadow-[0_50px_100px_-30px_rgb(0_0_0/0.85)] ${className}`}
+    >
+      <div className="flex items-center gap-3 px-4 py-2.5">
+        <div aria-hidden className="flex gap-1.5">
+          <span className="size-2.5 rounded-full bg-white/20" />
+          <span className="size-2.5 rounded-full bg-white/20" />
+          <span className="size-2.5 rounded-full bg-white/20" />
+        </div>
+        <div className="mx-auto w-full max-w-xs truncate rounded-md bg-white/[0.06] px-3 py-1 text-center text-xs text-white/50">
+          {address}
+        </div>
+        <div aria-hidden className="w-[42px]" />
+      </div>
+      <div className="relative aspect-[16/10] bg-[#f3f3f5]">
+        <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover object-top" />
+      </div>
+    </div>
   )
-  if (external) {
-    return <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex">{inner}</a>
-  }
-  return <Link href={href} className="inline-flex">{inner}</Link>
+}
+
+// Uygulama simgesi, mağazadaki gibi yuvarlatılmış kare.
+export function AppIcon({ className = '' }: { className?: string }) {
+  return (
+    <Image
+      src="/icon-512.png"
+      alt="LifeOS"
+      width={512}
+      height={512}
+      priority
+      className={`rounded-[22.5%] shadow-[0_0_0_1px_rgb(255_255_255/0.10),0_20px_40px_-16px_rgb(0_0_0/0.8)] ${className}`}
+    />
+  )
+}
+
+interface StoreBadgesProps {
+  appStore: { top: string; name: string; href: string }
+  googlePlay: { top: string; name: string; href: string }
+  className?: string
+}
+
+const APPLE_PATH =
+  'M16.37 12.62c-.02-2.4 1.96-3.55 2.05-3.61-1.12-1.63-2.86-1.86-3.48-1.88-1.48-.15-2.89.87-3.64.87-.75 0-1.91-.85-3.14-.83-1.61.02-3.1.94-3.93 2.38-1.68 2.91-.43 7.21 1.2 9.57.8 1.15 1.75 2.45 3 2.4 1.2-.05 1.66-.78 3.11-.78 1.45 0 1.86.78 3.13.75 1.29-.02 2.11-1.17 2.9-2.33.91-1.34 1.29-2.63 1.31-2.7-.03-.01-2.51-.96-2.53-3.84zM13.98 5.6c.66-.8 1.11-1.92.99-3.03-.95.04-2.11.64-2.79 1.43-.61.71-1.15 1.84-1 2.93 1.06.08 2.14-.54 2.8-1.33z'
+
+// Mağaza bağlantıları: siyah, ince kenarlı, iki satır. Resmi rozet dosyası yok; aynı düzen, sade.
+export function StoreBadges({ appStore, googlePlay, className = '' }: StoreBadgesProps) {
+  const items = [
+    { ...appStore, icon: <path d={APPLE_PATH} fill="currentColor" /> },
+    { ...googlePlay, icon: <path d="M4.5 2.8v18.4c0 .6.66.97 1.17.66l15.4-9.2a.77.77 0 0 0 0-1.32L5.67 2.14c-.5-.3-1.17.06-1.17.66z" fill="currentColor" /> },
+  ]
+  return (
+    <div className={`flex flex-wrap gap-3 ${className}`}>
+      {items.map((b) => (
+        <a
+          key={b.name}
+          href={b.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary inline-flex min-h-12 items-center gap-2.5 rounded-xl bg-black px-4 ring-1 ring-white/20 transition-colors duration-500 hover:ring-white/45"
+        >
+          <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6">
+            {b.icon}
+          </svg>
+          <span className="flex flex-col text-left leading-none">
+            <span className="text-secondary text-[10px] tracking-wide">{b.top}</span>
+            <span className="mt-1 text-[17px] font-semibold tracking-tight">{b.name}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  )
+}
+
+// logo-mark.svg ile aynı geometri (120 birimlik kare).
+export const LOGO_PARTS = [
+  { id: 'plan', y: 14.5, w: 33, h: 22, top: '#1BBEF4', bottom: '#159DCA' },
+  { id: 'workout', y: 39.5, w: 33, h: 15, top: '#FD8B4B', bottom: '#DF6711' },
+  { id: 'nutrition', y: 57.5, w: 33, h: 21, top: '#1CCF6D', bottom: '#15AB59' },
+  { id: 'tasks', y: 81.5, w: 66, h: 19, top: '#9BA5FD', bottom: '#787EFC' },
+] as const
+
+export function LogoMark({ title, className }: { title: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 120 120" role="img" aria-label={title} className={className}>
+      <defs>
+        {LOGO_PARTS.map((p) => (
+          <linearGradient key={p.id} id={`logo-${p.id}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={p.top} />
+            <stop offset="1" stopColor={p.bottom} />
+          </linearGradient>
+        ))}
+      </defs>
+      {LOGO_PARTS.map((p) => (
+        <rect key={p.id} x="31" y={p.y} width={p.w} height={p.h} rx="5" fill={`url(#logo-${p.id})`} />
+      ))}
+    </svg>
+  )
 }

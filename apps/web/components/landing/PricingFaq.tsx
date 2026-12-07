@@ -1,9 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { motion } from 'motion/react'
-import { EASE_OUT, Reveal, SectionHeading } from './primitives'
+import { useId, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { CtaLink, EASE } from './primitives'
 
 export interface Plan {
   name: string
@@ -16,110 +15,105 @@ export interface Plan {
   href: string
 }
 
-export function Pricing({ eyebrow, title, subtitle, plans }: { eyebrow: string; title: string; subtitle: string; plans: Plan[] }) {
+interface PricingProps {
+  title: string
+  subtitle: string
+  note: string
+  plans: Plan[]
+}
+
+export function Pricing({ title, subtitle, note, plans }: PricingProps) {
   return (
-    <section id="pricing" className="relative scroll-mt-24 py-28">
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/10 blur-[120px]" />
-      <div className="relative mx-auto max-w-5xl px-6">
-        <SectionHeading eyebrow={eyebrow} title={title} desc={subtitle} align="center" />
-        <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {plans.map((plan, i) => (
-            <Reveal key={plan.name} delay={i * 0.1}>
-              <PlanCard plan={plan} />
-            </Reveal>
+    <section id="pricing" className="scroll-mt-20 px-6 py-32 md:py-44">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="font-display text-primary max-w-3xl text-balance text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.025em]">{title}</h2>
+        <p className="text-secondary mt-6 max-w-xl text-lg leading-relaxed">{subtitle}</p>
+
+        <div className="mt-20 grid border-y border-white/10 md:grid-cols-3">
+          {plans.map((p, i) => (
+            <div
+              key={p.name}
+              className={`flex flex-col py-10 md:px-10 ${i > 0 ? 'border-t border-white/10 md:border-l md:border-t-0' : ''} ${p.highlight ? 'md:bg-white/[0.025]' : ''}`}
+            >
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="text-primary text-lg font-semibold">{p.name}</h3>
+                {p.badge ? <span className="text-secondary text-sm">{p.badge}</span> : null}
+              </div>
+              <p className="mt-10 flex items-baseline gap-2">
+                <span className="font-display text-primary text-5xl font-semibold tracking-[-0.025em]">{p.price}</span>
+                <span className="text-muted text-sm">{p.period}</span>
+              </p>
+              <ul className="text-secondary mt-10 flex-1 space-y-4 text-[15px]">
+                {p.features.map((f) => (
+                  <li key={f} className="flex gap-3">
+                    <span aria-hidden className="mt-[0.7em] h-px w-3 shrink-0 bg-current opacity-50" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <CtaLink label={p.cta} href={p.href} tone={p.highlight ? 'solid' : 'quiet'} className="mt-12 w-full" />
+            </div>
           ))}
         </div>
+        <p className="text-muted mt-8 text-sm">{note}</p>
       </div>
     </section>
   )
 }
 
-function PlanCard({ plan }: { plan: Plan }) {
-  // İmlecin konumu CSS değişkenine yazılır; ışık halkası karta göre hesaplanır.
-  function onMove(e: React.PointerEvent<HTMLDivElement>) {
-    const r = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`)
-  }
-
-  return (
-    <motion.div
-      onPointerMove={onMove}
-      whileHover={{ y: -6 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl p-px ${plan.highlight ? 'landing-border-spin' : 'bg-white/[0.08]'}`}
-    >
-      <div className={`relative flex h-full flex-col rounded-[15px] p-6 ${plan.highlight ? 'bg-gradient-to-b from-[#161b3a] to-[#0A0E1A]' : 'bg-[#0B0F1B]'}`}>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[15px] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{ background: 'radial-gradient(360px circle at var(--mx) var(--my), rgba(129,140,248,0.14), transparent 60%)' }}
-        />
-        {plan.badge && (
-          <span className="absolute right-4 top-4 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-2.5 py-0.5 text-[11px] font-bold text-white">{plan.badge}</span>
-        )}
-        <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-white/45">{plan.name}</p>
-        <div className="mb-6 flex items-end gap-1">
-          <span className="text-4xl font-black text-white">{plan.price}</span>
-          <span className="mb-1 text-sm text-white/40">{plan.period}</span>
-        </div>
-        <ul className="relative mb-7 flex-1 space-y-2.5">
-          {plan.features.map((f) => (
-            <li key={f} className="flex items-start gap-2 text-sm text-white/65">
-              <span className="mt-0.5 shrink-0 text-emerald-400">✓</span>
-              {f}
-            </li>
-          ))}
-        </ul>
-        <Link
-          href={plan.href}
-          className={`relative block rounded-xl py-2.5 text-center text-sm font-semibold transition ${
-            plan.highlight ? 'bg-indigo-600 text-white hover:bg-indigo-500' : 'border border-white/10 bg-white/5 text-white hover:bg-white/10'
-          }`}
-        >
-          {plan.cta}
-        </Link>
-      </div>
-    </motion.div>
-  )
+interface FaqProps {
+  title: string
+  items: { q: string; a: string }[]
 }
 
-export function Faq({ title, items }: { title: string; items: { q: string; a: string }[] }) {
-  const [open, setOpen] = useState<number | null>(null)
+export function Faq({ title, items }: FaqProps) {
+  const [open, setOpen] = useState<number | null>(0)
+  const base = useId()
   return (
-    <section className="mx-auto max-w-3xl px-6 py-24">
-      <Reveal>
-        <h2 className="mb-10 text-center text-3xl font-black tracking-tight text-white md:text-4xl">{title}</h2>
-      </Reveal>
-      <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
-        {items.map(({ q, a }, i) => {
-          const isOpen = open === i
-          return (
-            <Reveal key={q} delay={i * 0.05} y={12}>
-              <button
-                onClick={() => setOpen(isOpen ? null : i)}
-                aria-expanded={isOpen}
-                className="flex w-full items-center justify-between gap-4 py-5 text-left"
-              >
-                <span className={`text-sm font-semibold transition-colors md:text-base ${isOpen ? 'text-white' : 'text-white/75'}`}>{q}</span>
-                <motion.span animate={{ rotate: isOpen ? 45 : 0 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }} className="shrink-0 text-xl leading-none text-white/40">
-                  +
-                </motion.span>
-              </button>
-              {/* Cevap kapalıyken de DOM'da: yalnız açılınca render edilseydi sunucu HTML'inde
-                  olmaz, arama motoru soruyu görüp cevabı göremezdi. */}
-              <motion.div
-                initial={false}
-                animate={isOpen ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }}
-                transition={{ duration: 0.35, ease: EASE_OUT }}
-                aria-hidden={!isOpen}
-                className="overflow-hidden"
-              >
-                <p className="pb-5 text-sm leading-relaxed text-white/50">{a}</p>
-              </motion.div>
-            </Reveal>
-          )
-        })}
+    <section className="px-6 pb-32 md:pb-44">
+      <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.4fr] md:gap-24">
+        <h2 className="font-display text-primary text-balance text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.08] tracking-[-0.025em]">
+          {title}
+        </h2>
+        <div className="border-t border-white/10">
+          {items.map((item, i) => {
+            const isOpen = open === i
+            const id = `${base}-${i}`
+            return (
+              <div key={item.q} className="border-b border-white/10">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={id}
+                  onClick={() => setOpen(isOpen ? null : i)}
+                  className="text-primary flex min-h-16 w-full items-center justify-between gap-6 py-6 text-left text-lg"
+                >
+                  {item.q}
+                  <span aria-hidden className="relative h-3 w-3 shrink-0">
+                    <span className="absolute left-0 top-1/2 h-px w-3 bg-current" />
+                    <span
+                      className={`absolute left-1/2 top-0 h-3 w-px bg-current transition-transform duration-500 ${isOpen ? 'scale-y-0' : ''}`}
+                    />
+                  </span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen ? (
+                    <motion.div
+                      id={id}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.6, ease: EASE }}
+                      className="overflow-hidden"
+                    >
+                      <p className="text-secondary max-w-xl pb-8 leading-relaxed">{item.a}</p>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

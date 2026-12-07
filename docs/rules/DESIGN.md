@@ -71,6 +71,40 @@ Sebep: silme butonları çok küçük (#39).
 bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `textSecondary` /
 `textMuted`; `textSubtle` sadece pasif ipucu için, okunması gereken metinde kullanılmaz.
 
+### Tanıtım sayfası (web landing)
+
+Ürün ekranı değil, vitrin; bu bölüm sadece `apps/web/components/landing` için geçerlidir.
+- Tek tema: koyu (`.landing`, `globals.css`). Açık/koyu seçimi yok (kullanıcı kararı 2026-12-06:
+  "landingde kim niye uğraşsın").
+- Önce ürün (kullanıcı kararı 2026-12-07: "appın app olduğu belli değil, telefonda olduğu belli
+  değil"). İlk ekranda, mobilde de kaydırmadan: uygulama simgesi (`AppIcon`), platform satırı
+  ("iPhone, Android ve web"), App Store ve Google Play rozetleri (`StoreBadges`) ve gerçek telefon
+  çerçevesinde gerçek ekran (`Phone`). Referans iyi uygulama siteleri, editoryal dergi değil.
+- Ekranlar uygulamanın kendi 1080x2400 görüntüleri (`public/landing/phone-*.webp`), dolu veriyle;
+  üstüne çizim, etiket veya sahte arayüz eklenmez, kırpılmaz. Web ekranı yalnız gerçek görüntüyle
+  girer, uydurma panel çizilmez.
+- His başlıkta ve metinde kalır ("olmak istediğin kişi"); kanıtı telefondaki ekran. Sıra: hero,
+  üç his (`Chapters`), mobil, fiyat, SSS, kapanış. Fikirden bağımsız efekt bölümü yok.
+- İmza hareket tek: masaüstünde telefon yapışkan durur, kaydırdıkça ekranı bölüme göre değişir.
+  Mobilde telefon metnin altında akar. Geri kalan her şey en fazla bir `Reveal` (kısa solma ve
+  16px kayma, eğri `[0.16, 1, 0.3, 1]`); parallax, kelime kelime açılan başlık, kaydırmaya bağlı
+  yelpaze yok. `MotionConfig reducedMotion="user"` kalır.
+- Yazı (kullanıcı kararı 2026-12-07): başlık Funnel Display (`font-display`), altı adaylı örnek
+  sayfadan seçildi. Inter "en jenerik yazı tipi, herhangi bir site olduk" diye reddedildi; serif
+  italik "AI slop" diye. Yarı kalın, -0.025em aralık, tek renk, cümle düzeni. İki tonlu başlık yok.
+  Gövde sistem yazısı. Yazı tipi değişecekse önce adaylar gerçek başlıkla yan yana gösterilir.
+- AI kalıbı sayılan ve kullanılmayanlar: büyük harf ve geniş aralıklı üst etiket, bölüm
+  numarası (01, 02), orta nokta ile dizilmiş ifade, dekoratif ışık veya gren katmanı, okla biten
+  düğme, renkli parıltı. Renk sıcak siyah ve kırık beyaz (`.landing` tokenları). Düğme tek biçim:
+  `CtaLink` hapı (dolu veya sessiz), ok yok.
+- Metin sakin ve kısa; "potansiyelini açığa çıkar", "hayatını dönüştür", "yeni nesil" gibi kalıp
+  cümle yok.
+- Cam, bulanık yüzey, imleci izleyen parıltı, akan renk lekesi yok (kullanıcı kararı 2026-12-06:
+  "glass morphism demedim, karakteri olsun"). Yüzeyler düz: koyu zemin, ince açık kenar.
+- Alan renkleri logo blokları ve veri olarak kullanılır; mor gradyan perdesi, renkli kart dolgusu
+  ve neon kenar yok.
+- Kırmızı ve sarı yine sadece anlam taşıyan yerde (öncelik seviyesi gibi veri).
+
 ## 5. Ortak bileşenler
 
 Hepsi `apps/mobile/src/components/ui/` altında. Aynı işi yapan yeni bileşen yazılmaz; eksik

@@ -100,10 +100,6 @@
   ::-webkit-scrollbar-thumb { background: rgb(var(--color-muted) / 0.20); border-radius: 9999px; }
   ::-webkit-scrollbar-thumb:hover { background: rgb(var(--color-muted) / 0.35); }
 
-  /* Landing page: kendi koyu zemini var */
-  body:has(.landing-page-root) {
-    background: #080B14 !important;
-  }
 }
 
 @layer components {
@@ -128,39 +124,30 @@
   }
 }
 
-/* ─── Tanıtım sayfası: WSJF kaydırıcısı ve öne çıkan fiyat kartı ─── */
-@layer components {
-  .landing-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    height: 20px;
-    width: 20px;
-    border-radius: 9999px;
-    background: #fff;
-    box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.25), 0 2px 8px rgba(0, 0, 0, 0.4);
-    transition: transform 0.15s ease;
-  }
-  .landing-range:active::-webkit-slider-thumb { transform: scale(1.2); }
-  .landing-range::-moz-range-thumb {
-    height: 20px;
-    width: 20px;
-    border: 0;
-    border-radius: 9999px;
-    background: #fff;
-    box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.25), 0 2px 8px rgba(0, 0, 0, 0.4);
-  }
-  .landing-range:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.6); outline-offset: 4px; }
+/*
+  Tanitim sayfasi tek tema: uygulamanin koyu temasindan daha derin bir zemin. Uygulama ekranlari
+  :root ve .dark ile kalir; bu blok sadece landing kokune (.landing) uygulanir. DESIGN.md "Tanitim sayfasi".
+*/
+@layer base {
+  .landing {
+    --color-background: 9 9 10;
+    --color-surface:    17 17 18;
+    --color-elevated:   26 26 28;
+    --color-border:     40 40 42;
 
-  @property --landing-angle {
-    syntax: '<angle>';
-    initial-value: 0deg;
-    inherits: false;
+    --color-primary:    242 239 233;
+    --color-secondary:  176 172 164;
+    --color-muted:      128 125 119;
+    --color-subtle:     88 86 82;
+
+    --color-ink:        242 239 233;
+    --color-on-ink:     9 9 10;
+    color-scheme: dark;
   }
-  .landing-border-spin {
-    background: conic-gradient(from var(--landing-angle), rgba(99, 102, 241, 0.25), #818cf8, #a78bfa, #22d3ee, rgba(99, 102, 241, 0.25));
-    animation: landing-spin 6s linear infinite;
-  }
-  @keyframes landing-spin { to { --landing-angle: 360deg; } }
-  @media (prefers-reduced-motion: reduce) {
-    .landing-border-spin { animation: none; }
+
+  html:has(.landing),
+  html:has(.landing) body {
+    background: rgb(9 9 10);
+    color-scheme: dark;
   }
 }

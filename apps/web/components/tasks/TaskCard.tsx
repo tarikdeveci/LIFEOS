@@ -32,8 +32,9 @@ function PriorityIndicator({ score }: { score: number }) {
 }
 
 function EffortBar({ effort }: { effort: number }) {
+  const { t } = useLang()
   return (
-    <div className="flex gap-0.5" title={`Efor: ${effort}/5`}>
+    <div className="flex gap-0.5" title={t.tcard_effort.replace('{n}', String(effort))}>
       {[1, 2, 3, 4, 5].map((i) => (
         <div
           key={i}
@@ -109,12 +110,12 @@ export function TaskCard({ task, onClick, onStatusChange, compact = false, repea
             <EffortBar effort={task.effort_score} />
 
             {task.estimated_minutes && (
-              <span className="text-xs text-muted">Sure: {task.estimated_minutes} dk</span>
+              <span className="text-xs text-muted">{t.tcard_duration.replace('{n}', String(task.estimated_minutes))}</span>
             )}
 
             {task.due_date && (
               <span className={`text-xs ${isPastDue ? 'font-medium text-warning' : 'text-muted'}`}>
-                Son tarih: {task.due_date}
+                {t.tcard_due.replace('{date}', task.due_date)}
               </span>
             )}
 

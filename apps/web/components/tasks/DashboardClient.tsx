@@ -253,7 +253,7 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-muted">{t.dash_effort_total}</span>
-                <span className="font-medium text-primary">{totalEffort} puan</span>
+                <span className="font-medium text-primary">{t.dash_points.replace('{n}', String(totalEffort))}</span>
               </div>
               {dailyPlan?.energy_level && (
                 <div className="flex justify-between text-xs">
@@ -289,7 +289,7 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
                 </span>
                 {todayWorkout.workout_sets && (
                   <p className="text-xs text-muted">
-                    {todayWorkout.workout_sets.length} set tamamlandı
+                    {t.dash_sets_done.replace('{n}', String(todayWorkout.workout_sets.length))}
                   </p>
                 )}
               </div>
@@ -310,7 +310,7 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
             <div className="space-y-3">
               <div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted">Kalori</span>
+                  <span className="text-muted">{t.dash_calories}</span>
                   <span className="font-medium text-primary">
                     {Math.round(calorieNet)} / {calorieTarget} kcal
                   </span>
@@ -324,22 +324,22 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
                 <div className="mt-1 flex items-center justify-between">
                   {calorieBurned > 0 && (
                     <p className="text-xs text-success">
-                      -{Math.round(calorieBurned)} kcal antrenman
+                      {t.dash_kcal_workout.replace('{n}', String(Math.round(calorieBurned)))}
                     </p>
                   )}
                   {caloriePercent > 120 && (
                     <p className="ml-auto text-xs" style={{ color: 'rgb(var(--color-warning))' }}>
-                      Hedef %{caloriePercent - 100} aşıldı
+                      {t.dash_cal_over.replace('{n}', String(caloriePercent - 100))}
                     </p>
                   )}
                   {caloriePercent > 100 && caloriePercent <= 120 && (
                     <p className="ml-auto text-xs" style={{ color: 'rgb(var(--color-warning))' }}>
-                      Hedef biraz aşıldı
+                      {t.dash_cal_slightly_over}
                     </p>
                   )}
                   {caloriePercent > 0 && caloriePercent < 80 && (
                     <p className="ml-auto text-xs" style={{ color: 'rgb(var(--color-plan))' }}>
-                      %{100 - caloriePercent} açık
+                      {t.dash_cal_left.replace('{n}', String(100 - caloriePercent))}
                     </p>
                   )}
                 </div>
@@ -347,9 +347,9 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
               {dailySummary && (
                 <div className="grid grid-cols-3 gap-1 text-center">
                   {[
-                    { label: 'P', value: dailySummary.protein, color: 'rgb(var(--color-plan))' },
-                    { label: 'K', value: dailySummary.carbs, color: 'rgb(var(--color-success))' },
-                    { label: 'Y', value: dailySummary.fat, color: 'rgb(var(--color-success))' },
+                    { label: t.dash_macro_p, value: dailySummary.protein, color: 'rgb(var(--color-plan))' },
+                    { label: t.dash_macro_c, value: dailySummary.carbs, color: 'rgb(var(--color-success))' },
+                    { label: t.dash_macro_f, value: dailySummary.fat, color: 'rgb(var(--color-success))' },
                   ].map((m) => (
                     <div key={m.label}>
                       <p
@@ -367,7 +367,7 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
                 href="/nutrition"
                 className="block text-center text-xs text-accent hover:underline"
               >
-                Beslenme sayfasına git →
+                {t.dash_go_nutrition}
               </Link>
             </div>
           </div>
@@ -381,11 +381,11 @@ export default function DashboardClient({ userId, displayName }: DashboardClient
           <div className="flex items-center gap-3 text-xs text-muted">
             <span className="flex items-center gap-1">
               <span className="inline-block h-2 w-2 rounded-sm bg-success" />
-              Görev %
+              {t.dash_task_percent}
             </span>
             <span className="flex items-center gap-1">
               <span className="inline-block h-0.5 w-4 bg-accent" />
-              Kalori
+              {t.dash_calories}
             </span>
           </div>
         </div>

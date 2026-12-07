@@ -1,166 +1,148 @@
 import type { Language } from '@/lib/i18n'
 
-// Tanıtım sayfasının etkileşimli bölümlerine ait metinler. Ortak i18n dosyası
-// 1500 satırı aştı; yalnız bu sayfada kullanılan metinler burada duruyor.
-// Fiyat, SSS, mobil ve alt bilgi metinleri lib/i18n.ts'den gelmeye devam ediyor.
+export type ChapterKey = 'mind' | 'day' | 'body'
 
-export type BlockType = 'routine' | 'focus' | 'task' | 'meal' | 'workout'
-export type MuscleMode = 'balance' | 'recovery' | 'strength'
+export interface Chapter {
+  key: ChapterKey
+  title: string
+  desc: string
+  detail: string
+  alt: string
+}
+
+export type ScreenKey = 'home' | 'plan' | 'tasks' | 'nutrition'
+
+// Telefon ekran görüntüleri sayfa diliyle aynı dilde: uygulama o dilde çekildi.
+const screens = (suffix: string): Record<ScreenKey, string> => ({
+  home: `/landing/phone-home${suffix}.webp`,
+  plan: `/landing/phone-plan${suffix}.webp`,
+  tasks: `/landing/phone-tasks${suffix}.webp`,
+  nutrition: `/landing/phone-nutrition${suffix}.webp`,
+})
 
 export interface LandingCopy {
-  hero_scroll: string
-  ruler_title: string
-  ruler_now: string
-  ruler_blocks: readonly { label: string; type: BlockType }[]
-  wsjf_eyebrow: string
-  wsjf_title: string
-  wsjf_desc: string
-  wsjf_hint: string
-  wsjf_formula: string
-  wsjf_value: string
-  wsjf_urgency: string
-  wsjf_risk: string
-  wsjf_effort: string
-  wsjf_friction: string
-  wsjf_levels: Record<'critical' | 'high' | 'medium' | 'low', string>
-  wsjf_tasks: readonly string[]
-  build_eyebrow: string
-  build_steps: readonly { title: string; desc: string }[]
-  build_pool: string
-  build_late: string
-  build_shifted: string
-  muscle_eyebrow: string
-  muscle_title: string
-  muscle_desc: string
-  muscle_tabs: readonly { key: MuscleMode; label: string; desc: string }[]
-  muscle_alt: string
-  muscle_free: string
-  mobile_tilt_hint: string
+  screens: Record<ScreenKey, string>
+  // Web panelinin ekran görüntüsü; dosya public/landing altına eklenene kadar null, çerçeve çizilmez.
+  web_screen: string | null
+  hero_title: string
+  hero_desc: string
+  hero_platforms: string
+  hero_alt: string
+  badge_appstore_top: string
+  badge_play_top: string
+  chapters: readonly Chapter[]
+  mobile_title: string
+  mobile_desc: string
+  mobile_sync: string
+  pricing_note: string
+  closing_title: string
+  closing_desc: string
+  legal_links: readonly string[]
+  language_label: string
 }
 
 const tr: LandingCopy = {
-  hero_scroll: 'Kaydır, günün nasıl kurulduğunu gör',
-  ruler_title: 'Bugün',
-  ruler_now: 'Şimdi',
-  ruler_blocks: [
-    { label: 'Sabah rutini', type: 'routine' },
-    { label: 'Derin iş: sunum', type: 'focus' },
-    { label: 'Ekip toplantısı', type: 'task' },
-    { label: 'Öğle yemeği', type: 'meal' },
-    { label: 'E-postalar', type: 'task' },
-    { label: 'Antrenman', type: 'workout' },
-    { label: 'Akşam yemeği', type: 'meal' },
+  screens: screens(''),
+  web_screen: '/landing/web-dashboard.webp',
+  hero_title: 'En iyi halin, saat saat planlı.',
+  hero_desc: 'Görevlerin, gün planın, öğünlerin ve antrenmanın tek uygulamada. Telefonunda ve bilgisayarında aynı gün.',
+  hero_platforms: 'iPhone, Android ve web',
+  hero_alt: 'LifeOS ana ekranı: bugünün görevleri, takvim ve beslenme',
+  badge_appstore_top: 'İndir',
+  badge_play_top: 'İndir',
+  chapters: [
+    {
+      key: 'mind',
+      title: 'Berrak bir zihin.',
+      desc: 'Sabah neye başlayacağını düşünmezsin. Her görev değerine, aciliyetine ve emeğine göre tartılır; en önemlisi en üstte seni bekler.',
+      detail: 'WSJF öncelik puanı',
+      alt: 'LifeOS görev listesi, öncelik sırasıyla',
+    },
+    {
+      key: 'day',
+      title: 'Yerli yerinde bir gün.',
+      desc: 'Her işin bir saati var. Görev, öğün ve antrenman aynı takvimde durur. Gün kayarsa kalan blokları tek dokunuşla kaydırırsın.',
+      detail: 'Zaman blokları ve odak modu',
+      alt: 'LifeOS günlük plan ekranı, şu anki blok ve sıradaki işler',
+    },
+    {
+      key: 'body',
+      title: 'Güçlü bir beden.',
+      desc: 'Antrenmanını kaydedersin, kas haritası yükün nereye gittiğini gösterir. Öğününü kendi cümlenle yazarsın, makroların hesaplanır.',
+      detail: 'Kas haritası ve beslenme',
+      alt: 'LifeOS kas haritası, son 30 günün yük dağılımı',
+    },
   ],
-
-  wsjf_eyebrow: '01 · Sırala',
-  wsjf_title: 'Önce neyin yapılacağını sen değil, puan söylesin.',
-  wsjf_desc: 'Her görevin değeri, aciliyeti ve riski çabaya ve engele bölünür. Kaydırıcıları oynat, liste kendini yeniden sıralasın.',
-  wsjf_hint: 'Bir görev seç, puanlarını değiştir.',
-  wsjf_formula: 'Öncelik',
-  wsjf_value: 'Değer',
-  wsjf_urgency: 'Aciliyet',
-  wsjf_risk: 'Risk',
-  wsjf_effort: 'Çaba',
-  wsjf_friction: 'Engel',
-  wsjf_levels: { critical: 'Kritik', high: 'Yüksek', medium: 'Orta', low: 'Düşük' },
-  wsjf_tasks: [
-    'Vergi beyannamesini gönder',
-    'Sunum slaytlarını bitir',
-    'Doktor randevusu al',
-    'Mutfak dolabını düzenle',
+  mobile_title: 'Telefonda ve masanda, aynı gün.',
+  mobile_desc: 'Ana ekran ve kilit ekranı widget’larıyla planın hep bir bakış uzağında. Webde yaptığın değişiklik telefonunda anında görünür.',
+  mobile_sync: 'Mobil uygulama ücretsiz. Pro, yalnız AI yardımı istediğinde.',
+  pricing_note: 'Görevler, gün planı, beslenme ve antrenman ücretsiz. Pro yalnız AI özellikleri içindir.',
+  closing_title: 'Yarın sabah ne yapacağını bilerek uyan.',
+  closing_desc: 'İlk gününü bu akşam kur. Ücretsiz, iki dakika.',
+  legal_links: [
+    'İletişim',
+    'Mesafeli Satış Sözleşmesi',
+    'İptal ve İade Koşulları',
+    'Teslimat ve Hizmet Koşulları',
+    'Gizlilik ve KVKK',
   ],
-
-  build_eyebrow: '02 · Yerleştir',
-  build_steps: [
-    { title: 'Sırala', desc: 'En yüksek puanlı görev en üste çıkar. Ne yapacağını düşünmekle vakit kaybetmezsin.' },
-    { title: 'Takvime yerleştir', desc: 'Görevler boş saatlerine blok olarak oturur. Öğün ve antrenman da aynı günün içinde.' },
-    { title: 'Kayınca yeniden kur', desc: 'Toplantı uzadı mı? "Geciktim" de, bitmemiş bloklar zincirleme kayar. Plan dağılmaz.' },
-  ],
-  build_pool: 'Sıradaki görevler',
-  build_late: 'Toplantı 30 dk uzadı',
-  build_shifted: 'Kalan bloklar kaydırıldı',
-
-  muscle_eyebrow: '03 · Toparlan',
-  muscle_title: 'Hangi kasın hazır, hangisi yorgun: tek bakışta.',
-  muscle_desc: 'Kaydettiğin her set kas haritasına işlenir. Uygulamadaki ekranın kendisi, süs yok.',
-  muscle_tabs: [
-    { key: 'balance', label: 'Denge', desc: 'Son 30 günde hangi kası ne kadar çalıştırdığını gösterir. Unuttuğun bölge hemen göze çarpar.' },
-    { key: 'recovery', label: 'Toparlanma', desc: 'Dün yüklendiğin kas kırmızı, hazır olan yeşil. Bugün neyi çalıştıracağına buna bakarak karar ver.' },
-    { key: 'strength', label: 'Güç', desc: 'Uzun süredir çalıştırmadığın kasın gücü düşmeye başlar. Risk altındaki bölgeyi önceden gör.' },
-  ],
-  muscle_alt: 'LifeOS kas haritası',
-  muscle_free: 'Ücretsiz planda',
-
-  mobile_tilt_hint: 'İmleci telefonların üstünde gezdir',
+  language_label: 'Dil',
 }
 
 const en: LandingCopy = {
-  hero_scroll: 'Scroll to watch the day get built',
-  ruler_title: 'Today',
-  ruler_now: 'Now',
-  ruler_blocks: [
-    { label: 'Morning routine', type: 'routine' },
-    { label: 'Deep work: deck', type: 'focus' },
-    { label: 'Team meeting', type: 'task' },
-    { label: 'Lunch', type: 'meal' },
-    { label: 'Emails', type: 'task' },
-    { label: 'Workout', type: 'workout' },
-    { label: 'Dinner', type: 'meal' },
+  screens: screens('-en'),
+  web_screen: '/landing/web-dashboard-en.webp',
+  hero_title: 'Your best self, planned by the hour.',
+  hero_desc: 'Your tasks, day plan, meals and workouts in one app. On your phone and your computer, the same day.',
+  hero_platforms: 'iPhone, Android and web',
+  hero_alt: 'LifeOS home screen: today’s tasks, calendar and nutrition',
+  badge_appstore_top: 'Download on the',
+  badge_play_top: 'Get it on',
+  chapters: [
+    {
+      key: 'mind',
+      title: 'A clear mind.',
+      desc: 'You never wonder where to start. Every task is weighed by value, urgency and effort, and the one that matters most waits at the top.',
+      detail: 'WSJF priority score',
+      alt: 'LifeOS task list in priority order',
+    },
+    {
+      key: 'day',
+      title: 'A day in order.',
+      desc: 'Everything has its hour. Tasks, meals and workouts share one calendar. When the day slips, shift what is left with a single tap.',
+      detail: 'Time blocks and focus mode',
+      alt: 'LifeOS day plan with the current block and what comes next',
+    },
+    {
+      key: 'body',
+      title: 'A strong body.',
+      desc: 'Log your workout and the muscle map shows where the load went. Describe a meal in your own words and the macros are counted for you.',
+      detail: 'Muscle map and nutrition',
+      alt: 'LifeOS muscle map showing the last 30 days of load',
+    },
   ],
-
-  wsjf_eyebrow: '01 · Rank',
-  wsjf_title: 'Let the score decide what comes first, not your mood.',
-  wsjf_desc: 'Each task’s value, urgency and risk are divided by its effort and friction. Move the sliders and watch the list reorder itself.',
-  wsjf_hint: 'Pick a task, change its scores.',
-  wsjf_formula: 'Priority',
-  wsjf_value: 'Value',
-  wsjf_urgency: 'Urgency',
-  wsjf_risk: 'Risk',
-  wsjf_effort: 'Effort',
-  wsjf_friction: 'Friction',
-  wsjf_levels: { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' },
-  wsjf_tasks: [
-    'File the tax return',
-    'Finish the slide deck',
-    'Book a doctor visit',
-    'Sort the kitchen cabinet',
+  mobile_title: 'On your phone and your desk, the same day.',
+  mobile_desc: 'Home and lock screen widgets keep your plan one glance away. Change it on the web and your phone shows it instantly.',
+  mobile_sync: 'The mobile app is free. Pro is for when you want AI help.',
+  pricing_note: 'Tasks, day planning, meals and workouts are free. Pro covers AI features only.',
+  closing_title: 'Wake up knowing what tomorrow holds.',
+  closing_desc: 'Build your first day tonight. Free, two minutes.',
+  legal_links: [
+    'Contact',
+    'Distance Sales Agreement',
+    'Cancellation and Refunds',
+    'Delivery and Service Terms',
+    'Privacy and KVKK',
   ],
-
-  build_eyebrow: '02 · Place',
-  build_steps: [
-    { title: 'Rank', desc: 'The highest scoring task rises to the top. No time lost deciding what to do.' },
-    { title: 'Drop into the calendar', desc: 'Tasks land in your free hours as blocks. Meals and workouts live in the same day.' },
-    { title: 'Rebuild when it slips', desc: 'Meeting ran long? Tap "I’m late" and unfinished blocks shift down in a chain. The plan holds.' },
-  ],
-  build_pool: 'Up next',
-  build_late: 'Meeting ran 30 min over',
-  build_shifted: 'Remaining blocks shifted',
-
-  muscle_eyebrow: '03 · Recover',
-  muscle_title: 'Which muscles are ready, which are tired: at a glance.',
-  muscle_desc: 'Every set you log is painted onto the muscle map. This is the real screen from the app (Turkish labels).',
-  muscle_tabs: [
-    { key: 'balance', label: 'Balance', desc: 'How much you trained each muscle over the last 30 days. The area you keep skipping stands out.' },
-    { key: 'recovery', label: 'Recovery', desc: 'Yesterday’s muscles are red, rested ones green. Pick today’s session by looking at it.' },
-    { key: 'strength', label: 'Strength', desc: 'Strength starts to fade on muscles you have not trained in a while. See the at-risk area early.' },
-  ],
-  muscle_alt: 'LifeOS muscle map',
-  muscle_free: 'On the free plan',
-
-  mobile_tilt_hint: 'Move your cursor over the phones',
+  language_label: 'Language',
 }
 
 export function getLandingCopy(lang: Language): LandingCopy {
   return lang === 'tr' ? tr : en
 }
 
-// Mağaza kayıtları ve fiyatlar. Hem görünen sayfa hem arama motoruna giden yapısal
-// veri (app/page.tsx) buradan okur; iki yerde ayrı yazılırsa fiyat değişince biri eskir.
-// Bu dosya 'use client' değil: sunucu bileşeni de değeri okuyabiliyor.
-// App Store Connect kaydı: apps/mobile/eas.json -> submit.production.ios.ascAppId
 export const APP_STORE_ID = '6789708836'
 export const APP_STORE_URL = `https://apps.apple.com/tr/app/lifeos/id${APP_STORE_ID}`
-// Play Console paket adı: apps/mobile/app.json -> android.package
 export const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=tr.lifeos.app'
 
 export const PRICE_TRY = { monthly: 99.9, annual: 790 } as const
