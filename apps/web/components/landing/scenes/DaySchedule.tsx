@@ -5,7 +5,15 @@ import { Check } from 'lucide-react'
 import { motion, useInView, useReducedMotion } from 'motion/react'
 import { formatDuration } from '@lifeos/shared/utils'
 import type { Language } from '@/lib/i18n'
-import { DEMO_DELAYS, getDemoDay, nowState, shiftDemo, type DemoBlock, type DemoBlockType, type DemoDay } from '../demo/dayDemo'
+import {
+  DEMO_DELAYS,
+  getDemoDay,
+  nowState,
+  shiftDemo,
+  type DemoBlock,
+  type DemoBlockType,
+  type DemoDay,
+} from '../demo/dayDemo'
 import { EASE } from '../primitives'
 
 const TOAST_MS = 2400
@@ -62,7 +70,11 @@ export function useLiveDay(lang: Language): LiveDayState {
     changed: blocks !== day.blocks,
     toggle: (id) => {
       touched.current = true
-      setBlocks((prev) => prev.map((b) => (b.id === id ? { ...b, completed_at: b.completed_at ? null : DONE_AT } : b)))
+      setBlocks((prev) =>
+        prev.map((b) =>
+          b.id === id ? { ...b, completed_at: b.completed_at ? null : DONE_AT } : b,
+        ),
+      )
     },
     shift: (delay) => {
       touched.current = true
@@ -135,7 +147,14 @@ function Row({ block, moved, current, label, reduce, onToggle }: RowProps) {
 
 // Gün bölümünün görseli: hero'daki Planlama ekranıyla aynı gün, telefon yerine kodla çizilmiş program.
 // Blok satırları dokununca biter; "Geciktim" uygulamanın kuralıyla günün kalanını kaydırır.
-export function DaySchedule({ state }: { state: LiveDayState }) {
+// settled verilirse (sabit sahne) otomatik kaydırma görünürlük yerine sahne oturunca tetiklenir:
+// üst üste duran gizli sahneler IntersectionObserver'ı erken tetikler.
+interface DayScheduleProps {
+  state: LiveDayState
+  settled?: boolean
+}
+
+export function DaySchedule({ state, settled }: DayScheduleProps) {
   const { day, lang, blocks, toast } = state
   const s = day.strings
   const ref = useRef<HTMLDivElement>(null)
@@ -145,11 +164,16 @@ export function DaySchedule({ state }: { state: LiveDayState }) {
   const auto = useRef(state.autoShift)
   auto.current = state.autoShift
 
+  const ready = settled ?? seen
+  const fired = useRef(false)
   useEffect(() => {
-    if (!seen || reduce) return
-    const id = window.setTimeout(() => auto.current(), AUTO_SHIFT_MS)
+    if (!ready || reduce || fired.current) return
+    const id = window.setTimeout(() => {
+      fired.current = true
+      auto.current()
+    }, AUTO_SHIFT_MS)
     return () => window.clearTimeout(id)
-  }, [seen, reduce])
+  }, [ready, reduce])
 
   const now = nowState(blocks, s, lang)
   const doneCount = blocks.filter((b) => b.completed_at).length

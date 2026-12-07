@@ -1,13 +1,22 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import type { Language } from '@/lib/i18n'
 import { APP_STORE_URL, GOOGLE_PLAY_URL, type LandingCopy } from './copy'
 import { getDemoDay } from './demo/dayDemo'
 import { PlanView } from './demo/PlanView'
 import { Screen, StatusBar } from './demo/ui'
-import { AppIcon, CtaLink, EASE, Phone, StoreBadges, useScrollRise } from './primitives'
+import {
+  AppIcon,
+  CtaLink,
+  EASE,
+  Phone,
+  StoreBadges,
+  usePointerTilt,
+  useScrollRise,
+  useWide,
+} from './primitives'
 
 interface HeroProps {
   cta: string
@@ -26,16 +35,7 @@ const rise = (delay: number) => ({
 export function Hero({ cta, note, copy, lang }: HeroProps) {
   const reduce = useReducedMotion()
   // Canlı katman yalnız istemcide: sunucu ve JS'siz ziyaretçi ekran görüntüsünü görür (LCP, SEO).
-  const [mounted, setMounted] = useState(false)
-  const [wide, setWide] = useState(false)
-  useEffect(() => {
-    setMounted(true)
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const sync = () => setWide(mq.matches)
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
+  const { mounted, wide } = useWide()
 
   // "Şu an" kartı telefon yerine oturduktan sonra bir kez kalkar, telefon hafifçe döner.
   // Kaydırmaya bağlı değil: ziyaretçi hero'dayken görür. Dar ekranda kapsayıcı maske ve kırpma
@@ -61,6 +61,10 @@ export function Hero({ cta, note, copy, lang }: HeroProps) {
   const section = useRef<HTMLElement>(null)
   const near = useScrollRise(section, { y: [0, -110] }, ['start start', 'end start'])
   const far = useScrollRise(section, { y: [0, -35], rotate: [0, 3] }, ['start start', 'end start'])
+  // İmleç telefonları birkaç derece çevirir; arkadaki ters yöne kayar, derinlik hissi.
+  const tilt = usePointerTilt(section, 6)
+  const backX = useTransform(tilt.x, [-0.5, 0.5], [16, -16])
+  const backY = useTransform(tilt.y, [-0.5, 0.5], [10, -10])
 
   return (
     <section
@@ -113,18 +117,20 @@ export function Hero({ cta, note, copy, lang }: HeroProps) {
             className="absolute top-[6%] left-[54%] w-[210px] lg:top-[4%] lg:left-[52%] lg:w-[262px]"
             style={deep ? far : undefined}
           >
-            <motion.div
-              initial={{ opacity: 0, x: 40, rotate: 0 }}
-              animate={{ opacity: 1, x: 0, rotate: 7 }}
-              transition={{ duration: 1.4, delay: 0.5, ease: EASE }}
-            >
-              <Phone
-                src={copy.screens.home}
-                alt={copy.hero_alt}
-                priority
-                sizes="(min-width: 1024px) 262px, 210px"
-                className="brightness-[0.82]"
-              />
+            <motion.div style={deep ? { x: backX, y: backY } : undefined}>
+              <motion.div
+                initial={{ opacity: 0, x: 40, rotate: 0 }}
+                animate={{ opacity: 1, x: 0, rotate: 7 }}
+                transition={{ duration: 1.4, delay: 0.5, ease: EASE }}
+              >
+                <Phone
+                  src={copy.screens.home}
+                  alt={copy.hero_alt}
+                  priority
+                  sizes="(min-width: 1024px) 262px, 210px"
+                  className="brightness-[0.82]"
+                />
+              </motion.div>
             </motion.div>
           </motion.div>
           {/* Öndeki telefon: Planlama ekranı. Görüntü altta kalır, canlı katman hidrasyondan sonra üstüne biner. */}
@@ -134,36 +140,41 @@ export function Hero({ cta, note, copy, lang }: HeroProps) {
           >
             <motion.div
               className="[transform-style:preserve-3d]"
-              initial={{ opacity: 0, y: 60 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.3, delay: 0.25, ease: EASE }}
+              style={deep ? { rotateX: tilt.rotateX, rotateY: tilt.rotateY } : undefined}
             >
               <motion.div
                 className="[transform-style:preserve-3d]"
-                style={deep ? { rotateX, rotateY } : undefined}
+                initial={{ opacity: 0, y: 60 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.3, delay: 0.25, ease: EASE }}
               >
-                <Phone
-                  src={copy.screens.plan}
-                  alt={copy.chapters[1]?.alt ?? ''}
-                  priority
-                  open={mounted}
-                  sizes="(min-width: 1024px) 300px, 230px"
+                <motion.div
+                  className="[transform-style:preserve-3d]"
+                  style={deep ? { rotateX, rotateY } : undefined}
                 >
-                  {mounted && (
-                    <div aria-hidden className="absolute inset-0 [transform-style:preserve-3d]">
-                      <Screen>
-                        <StatusBar />
-                        <PlanView
-                          strings={day.strings}
-                          lang={lang}
-                          blocks={day.blocks}
-                          nextTask={day.nextTask}
-                          lift={deep ? { z, shadow } : undefined}
-                        />
-                      </Screen>
-                    </div>
-                  )}
-                </Phone>
+                  <Phone
+                    src={copy.screens.plan}
+                    alt={copy.chapters[1]?.alt ?? ''}
+                    priority
+                    open={mounted}
+                    sizes="(min-width: 1024px) 300px, 230px"
+                  >
+                    {mounted && (
+                      <div aria-hidden className="absolute inset-0 [transform-style:preserve-3d]">
+                        <Screen>
+                          <StatusBar />
+                          <PlanView
+                            strings={day.strings}
+                            lang={lang}
+                            blocks={day.blocks}
+                            nextTask={day.nextTask}
+                            lift={deep ? { z, shadow } : undefined}
+                          />
+                        </Screen>
+                      </div>
+                    )}
+                  </Phone>
+                </motion.div>
               </motion.div>
             </motion.div>
           </motion.div>

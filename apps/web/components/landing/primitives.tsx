@@ -1,9 +1,17 @@
 'use client'
 
-import { useRef, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from 'motion/react'
 
 // Tek hareket dili: yavaş başlayıp yumuşak oturan, zıplamayan eğri. Lüks saat kadranı gibi.
 export const EASE = [0.16, 1, 0.3, 1] as const
@@ -75,6 +83,70 @@ export function ScrollRise({ children, spec, className, offset }: ScrollRiseProp
       {children}
     </motion.div>
   )
+}
+
+// İstemcide mi, geniş ekranda mı. Sunucu ve ilk kare false döner: SSR düzeni bozulmaz.
+export function useWide(): { mounted: boolean; wide: boolean } {
+  const [state, setState] = useState({ mounted: false, wide: false })
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setState({ mounted: true, wide: mq.matches })
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  return state
+}
+
+// 0 ile 1 arasına sıkıştırılmış ara değer: v, [a, b] aralığının neresinde.
+export const span = (v: number, a: number, b: number) => Math.min(1, Math.max(0, (v - a) / (b - a)))
+
+// Sahne kaydırma ilerlemesini dinler; ilerleme yoksa (zamanlı mod) hiçbir şey yapmaz.
+export function useProgress(
+  progress: MotionValue<number> | undefined,
+  onChange: (v: number) => void,
+) {
+  const cb = useRef(onChange)
+  cb.current = onChange
+  useEffect(() => {
+    if (!progress) return
+    cb.current(progress.get())
+    return progress.on('change', (v) => cb.current(v))
+  }, [progress])
+}
+
+// İmleç öğenin üstünde gezerken birkaç derecelik eğim. Yalnız ince işaretçi ve hover varken,
+// hareketi azalt kapalıyken; dokunmatikte değerler 0 kalır. x ve y: -0.5 ile 0.5 arası.
+export function usePointerTilt(ref: RefObject<HTMLElement | null>, max = 5) {
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const spring = { stiffness: 110, damping: 18, mass: 0.6 }
+  const x = useSpring(px, spring)
+  const y = useSpring(py, spring)
+  const rotateY = useTransform(x, [-0.5, 0.5], [-max, max])
+  const rotateX = useTransform(y, [-0.5, 0.5], [max, -max])
+  useEffect(() => {
+    const el = ref.current
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!el || !fine || calm) return
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      px.set((e.clientX - r.left) / r.width - 0.5)
+      py.set((e.clientY - r.top) / r.height - 0.5)
+    }
+    const leave = () => {
+      px.set(0)
+      py.set(0)
+    }
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerleave', leave)
+    return () => {
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerleave', leave)
+    }
+  }, [ref, px, py])
+  return { x, y, rotateX, rotateY }
 }
 
 interface CtaLinkProps {

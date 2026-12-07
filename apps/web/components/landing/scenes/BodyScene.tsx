@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'motion/react'
+import { motion, useInView, useReducedMotion, type MotionValue } from 'motion/react'
 import type { SceneCopy } from '../copy'
-import { EASE } from '../primitives'
+import { EASE, span, useProgress } from '../primitives'
 import { MuscleMap, type MuscleLoad } from './MuscleMap'
 
 // Uygulamanın ekran görüntüsündeki kahvaltının gerçek sonucu.
@@ -29,27 +29,40 @@ const LOAD: MuscleLoad = {
 }
 
 const TYPE_MS = 38
+// Kaydırmalı modda cümle bu aralıkta yazılır; geri kaydırınca silinir.
+const TYPE_AT: [number, number] = [0.05, 0.5]
 
 // Cümle harf harf yazılır, bitince sonuç gelir. Hareket azaltıldıysa her şey baştan yerinde.
-function useTyped(text: string, play: boolean, instant: boolean): number {
+function useTyped(
+  text: string,
+  play: boolean,
+  instant: boolean,
+  progress?: MotionValue<number>,
+): number {
   const [n, setN] = useState(instant ? text.length : 0)
+  useProgress(progress, (v) => setN(Math.round(text.length * span(v, ...TYPE_AT))))
   useEffect(() => {
     if (instant) {
       setN(text.length)
       return
     }
-    if (!play) return
+    if (progress || !play) return
     const id = window.setInterval(() => setN((v) => (v >= text.length ? v : v + 1)), TYPE_MS)
     return () => window.clearInterval(id)
-  }, [text, play, instant])
+  }, [text, play, instant, progress])
   return n
 }
 
-function MealCard({ s }: { s: SceneCopy }) {
+interface SceneProps {
+  s: SceneCopy
+  progress?: MotionValue<number>
+}
+
+function MealCard({ s, progress }: SceneProps) {
   const ref = useRef<HTMLDivElement>(null)
   const seen = useInView(ref, { once: true, amount: 0.6 })
   const reduce = Boolean(useReducedMotion())
-  const typed = useTyped(s.meal_input, seen, reduce)
+  const typed = useTyped(s.meal_input, seen, reduce, progress)
   const done = typed >= s.meal_input.length
   const total = MEAL.grams.reduce((a, b) => a + b, 0)
 
@@ -58,7 +71,9 @@ function MealCard({ s }: { s: SceneCopy }) {
       <p className="text-muted text-xs">{s.meal_label}</p>
       <p className="text-primary mt-2 min-h-[3.25rem] text-lg leading-snug">
         {s.meal_input.slice(0, typed)}
-        {!done && <span className="bg-success ml-0.5 inline-block h-5 w-0.5 translate-y-1 animate-pulse" />}
+        {!done && (
+          <span className="bg-success ml-0.5 inline-block h-5 w-0.5 translate-y-1 animate-pulse" />
+        )}
       </p>
 
       <motion.div
@@ -67,7 +82,7 @@ function MealCard({ s }: { s: SceneCopy }) {
         transition={{ duration: 0.6, ease: EASE }}
         className="mt-5"
       >
-        <p className="text-primary font-display text-4xl font-semibold tabular-nums tracking-tight">
+        <p className="text-primary font-display text-4xl font-semibold tracking-tight tabular-nums">
           {MEAL.kcal}
           <span className="text-muted ml-1.5 text-base font-normal">kcal</span>
         </p>
@@ -97,17 +112,22 @@ function MealCard({ s }: { s: SceneCopy }) {
   )
 }
 
-export function BodyScene({ s }: { s: SceneCopy }) {
+// Geniş ekranda iki kart üst üste tek ekrana sığar: kas haritası orada daha dar.
+export function BodyScene({ s, progress }: SceneProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-      <MealCard s={s} />
+      <MealCard s={s} progress={progress} />
       <div className="bg-surface rounded-3xl p-6 ring-1 ring-white/[0.06]">
         <div className="flex items-baseline justify-between">
           <p className="text-muted text-xs">{s.muscle_title}</p>
           <p className="text-subtle text-xs">{s.sample}</p>
         </div>
-        <div className="mx-auto mt-2 max-w-[340px]">
-          <MuscleMap load={LOAD} labels={{ front: s.muscle_front, back: s.muscle_back, legend: s.muscle_legend }} />
+        <div className="mx-auto mt-2 max-w-[340px] lg:max-w-[250px]">
+          <MuscleMap
+            load={LOAD}
+            labels={{ front: s.muscle_front, back: s.muscle_back, legend: s.muscle_legend }}
+            progress={progress}
+          />
         </div>
       </div>
     </div>

@@ -92,14 +92,17 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
   hidrasyondan sonra biner; ekran görüntüsü altta kalır (LCP, SEO, JS'siz ziyaretçi).
 - Alan rengi tutarlı: görev `accent`, gün `plan`, beslenme `success`, antrenman `workout` (koyu
   tema tokenları, ekran görüntüleriyle aynı). Renk yalnız veri, çizgi ve halkada; kart dolgusu yok.
-- Hareket görünürken bir kez oynar (`useInView`, `once`), eğri `[0.16, 1, 0.3, 1]`. Kaydırmaya
-  bağlı hareket serbest (kullanıcı kararı 2026-12-07: "havalı animasyonlar, motion graphic,
-  kaydırmalı bir şeyler ekleyelim"), şu sınırlarla: yalnız transform (eğim, ölçek, kayma), opaklık
-  değil; öğe ekranın ortasına gelmeden yerine oturur ve okurken kıpırdamaz; çıkarken hiçbir şey
-  gizlenmez veya geri oynamaz. Hero parallax'ı yalnız geniş ekranda, ilk yüklemede etkisiz. Hepsi
-  `useScrollRise` (`primitives.tsx`) üstünden; hareketi azalt açıkken durağan. Yelpaze ve kelime
-  kelime açılan başlık yok. Hero'daki "şu an" kartı yüklemeden kısa süre sonra bir kez kalkar;
-  dar ekranda ve hareketi azalt açıkken durağan. `MotionConfig reducedMotion="user"` kalır.
+- Hareket kaydırmaya bağlı ve etkileşimli (kullanıcı kararı 2026-12-07: "daha interaktif daha
+  animatronik motion graphic scroll related daha etkileyici olmali"). Eğri `[0.16, 1, 0.3, 1]`.
+  Okunan metin asla kıpırdamaz ve gizlenmez; hareket görsellerde. Geniş ekranda (lg) üç his "sabit
+  sahne": metin akar, sağdaki sahne sabit kalır, sahneler kaydırmayla eğilerek girip çıkar ve
+  sahnenin içi kaydırmayla oynar (puan sayar ve dizilir, cümle yazılır, kaslar yanar). Geri
+  kaydırınca geri sarılır. Opaklık yalnız bu mount sonrası sahnede serbest; SSR, JS'siz, dar ekran
+  ve hareketi azalt yığılı düzeni görür. Gizli sahne `inert`. Gün sahnesinde saat kaydırmayla
+  ilerlemez (ret 2026-12-07); sahne oturunca bir kez 15 dakika kayar. İnce imleç eğimi
+  (`usePointerTilt`, yalnız ince işaretçi ve hover) birkaç derece. Diğer kaydırma hareketleri
+  `useScrollRise` (`primitives.tsx`) üstünden, yalnız transform. Hareketi azalt açıkken her şey
+  durağan. Yelpaze ve kelime kelime açılan başlık yok. `MotionConfig reducedMotion="user"` kalır.
 - Ücretsiz ve Pro sınırı metinde açık: Pro yalnız AI. AI'a bağlı bir şey gösterilince (cümleden
   öğün hesabı gibi) yanında Pro olduğu yazılır.
 - Yazı (kullanıcı kararı 2026-12-07): başlık Funnel Display (`font-display`), altı adaylı örnek
