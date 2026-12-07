@@ -80,21 +80,31 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
   değil"). İlk ekranda, mobilde de kaydırmadan: uygulama simgesi (`AppIcon`), platform satırı
   ("iPhone, Android ve web"), App Store ve Google Play rozetleri (`StoreBadges`) ve gerçek telefon
   çerçevesinde gerçek ekran (`Phone`). Referans iyi uygulama siteleri, editoryal dergi değil.
-- Ekranlar uygulamanın kendi 1080x2400 görüntüleri (`public/landing/phone-*.webp`), dolu veriyle;
-  üstüne çizim, etiket veya sahte arayüz eklenmez, kırpılmaz. Web ekranı yalnız gerçek görüntüyle
-  girer, uydurma panel çizilmez.
-- His başlıkta ve metinde kalır ("olmak istediğin kişi"); kanıtı telefondaki ekran. Sıra: hero,
-  üç his (`Chapters`), mobil, fiyat, SSS, kapanış. Fikirden bağımsız efekt bölümü yok.
-- İmza hareket tek: masaüstünde telefon yapışkan durur, kaydırdıkça ekranı bölüme göre değişir.
-  Mobilde telefon metnin altında akar. Geri kalan her şey en fazla bir `Reveal` (kısa solma ve
-  16px kayma, eğri `[0.16, 1, 0.3, 1]`); parallax, kelime kelime açılan başlık, kaydırmaya bağlı
-  yelpaze yok. `MotionConfig reducedMotion="user"` kalır.
-- Deneme dalı `feature/landing-canli-demo` (kullanıcı kararı 2026-12-07: "Evet, ayrı dalda kur"):
-  yukarıdaki iki madde bu dalda bilerek esnetilir. Canlı gün bölümü (`LiveDay`) uygulamanın
-  Planlama ve Görevler ekranlarını örnek veriyle HTML olarak çizer; davranış uygulamanınki
-  (`shiftRemaining`, tamamlanan gizlenir). Hero'da ikinci hareket: kaydırdıkça "şu an" kartı
-  telefondan CSS 3B ile kalkar; dar ekranda ve hareketi azalt açıkken durağan. Ekran görüntüsü
-  altta kalır (LCP, SEO, JS'siz ziyaretçi). Deneme beğenilmezse dal silinir, bu madde de gider.
+- Kurgu (kullanıcı kararı 2026-12-07: "telefon satıyoruz nerdeyse", "aynı ss'i 50 yerde kullanma",
+  "sadeleştirme istemiyorum, tutarlı, göze hitap eden, etkili olsun"): hero, üç his (zihin, gün,
+  beden), her yerde aynı gün, fiyat, SSS, kapanış. Her bölümün kendi görseli var; aynı ekran
+  görüntüsü iki bölümde kullanılmaz. Telefon çerçevesi yalnız üç bölümde: hero, gün, her yerde.
+- Gerçek ekran görüntüsü (`public/landing/phone-*.webp`, web paneli) olduğu gibi girer: üstüne
+  çizim veya etiket yok, kırpılmaz. Kodla çizilen sahneler (öncelik sıralayıcı, canlı gün, öğün ve
+  kas haritası) yalnız uygulamada olanı gösterir: gerçek formül (WSJF), gerçek davranış
+  (`shiftRemaining`), gerçek figür (mobildeki kas haritasının paket yolları), uygulamanın renk
+  rampası. Uygulamada olmayan özellik, uydurma sayı veya uydurma panel çizilmez. Canlı katman
+  hidrasyondan sonra biner; ekran görüntüsü altta kalır (LCP, SEO, JS'siz ziyaretçi).
+- Alan rengi tutarlı: görev `accent`, gün `plan`, beslenme `success`, antrenman `workout` (koyu
+  tema tokenları, ekran görüntüleriyle aynı). Renk yalnız veri, çizgi ve halkada; kart dolgusu yok.
+- Hareket kaydırmaya bağlı ve etkileşimli (kullanıcı kararı 2026-12-07: "daha interaktif daha
+  animatronik motion graphic scroll related daha etkileyici olmali"). Eğri `[0.16, 1, 0.3, 1]`.
+  Okunan metin asla kıpırdamaz ve gizlenmez; hareket görsellerde. Geniş ekranda (lg) üç his "sabit
+  sahne": metin akar, sağdaki sahne sabit kalır, sahneler kaydırmayla eğilerek girip çıkar ve
+  sahnenin içi kaydırmayla oynar (puan sayar ve dizilir, cümle yazılır, kaslar yanar). Geri
+  kaydırınca geri sarılır. Opaklık yalnız bu mount sonrası sahnede serbest; SSR, JS'siz, dar ekran
+  ve hareketi azalt yığılı düzeni görür. Gizli sahne `inert`. Gün sahnesinde saat kaydırmayla
+  ilerlemez (ret 2026-12-07); sahne oturunca bir kez 15 dakika kayar. İnce imleç eğimi
+  (`usePointerTilt`, yalnız ince işaretçi ve hover) birkaç derece. Diğer kaydırma hareketleri
+  `useScrollRise` (`primitives.tsx`) üstünden, yalnız transform. Hareketi azalt açıkken her şey
+  durağan. Yelpaze ve kelime kelime açılan başlık yok. `MotionConfig reducedMotion="user"` kalır.
+- Ücretsiz ve Pro sınırı metinde açık: Pro yalnız AI. AI'a bağlı bir şey gösterilince (cümleden
+  öğün hesabı gibi) yanında Pro olduğu yazılır.
 - Yazı (kullanıcı kararı 2026-12-07): başlık Funnel Display (`font-display`), altı adaylı örnek
   sayfadan seçildi. Inter "en jenerik yazı tipi, herhangi bir site olduk" diye reddedildi; serif
   italik "AI slop" diye. Yarı kalın, -0.025em aralık, tek renk, cümle düzeni. İki tonlu başlık yok.

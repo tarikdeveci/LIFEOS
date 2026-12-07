@@ -1,9 +1,17 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { motion } from 'motion/react'
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from 'motion/react'
 
 // Tek hareket dili: yavaş başlayıp yumuşak oturan, zıplamayan eğri. Lüks saat kadranı gibi.
 export const EASE = [0.16, 1, 0.3, 1] as const
@@ -28,6 +36,119 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
   )
 }
 
+type Range = [number, number]
+// Kaydırmaya bağlı yalnız transform: opaklık yok, JS'siz ziyaretçi içeriği yine görür.
+export interface RiseSpec {
+  x?: Range
+  y?: Range
+  rotate?: Range
+  rotateX?: Range
+  scale?: Range
+}
+type ScrollOffset = NonNullable<Parameters<typeof useScroll>[0]>['offset']
+// Öğenin üstü ekranın %35'ine gelince her şey yerinde: okurken kıpırdamaz.
+const SETTLE: ScrollOffset = ['start end', 'start 0.35']
+
+// Sayfadaki tek kaydırma kapısı: hareketi azalt açıkken undefined döner, öğe durağan kalır.
+// Aralıklar sabitlenir (clamp): yerine oturduktan sonra ve çıkarken geri oynamaz.
+export function useScrollRise(
+  ref: RefObject<HTMLElement | null>,
+  spec: RiseSpec,
+  offset: ScrollOffset = SETTLE,
+) {
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset })
+  const x = useTransform(scrollYProgress, [0, 1], spec.x ?? [0, 0])
+  const y = useTransform(scrollYProgress, [0, 1], spec.y ?? [0, 0])
+  const rotate = useTransform(scrollYProgress, [0, 1], spec.rotate ?? [0, 0])
+  const rotateX = useTransform(scrollYProgress, [0, 1], spec.rotateX ?? [0, 0])
+  const scale = useTransform(scrollYProgress, [0, 1], spec.scale ?? [1, 1])
+  if (reduce) return undefined
+  return { x, y, rotate, rotateX, scale, transformPerspective: 1400 }
+}
+
+interface ScrollRiseProps {
+  children: ReactNode
+  spec: RiseSpec
+  className?: string
+  offset?: ScrollOffset
+}
+
+// Kaydırdıkça yatık duruştan kalkıp yerine oturan kap.
+export function ScrollRise({ children, spec, className, offset }: ScrollRiseProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  const style = useScrollRise(ref, spec, offset)
+  return (
+    <motion.div ref={ref} className={className} style={style}>
+      {children}
+    </motion.div>
+  )
+}
+
+// İstemcide mi, geniş ekranda mı. Sunucu ve ilk kare false döner: SSR düzeni bozulmaz.
+export function useWide(): { mounted: boolean; wide: boolean } {
+  const [state, setState] = useState({ mounted: false, wide: false })
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const sync = () => setState({ mounted: true, wide: mq.matches })
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  return state
+}
+
+// 0 ile 1 arasına sıkıştırılmış ara değer: v, [a, b] aralığının neresinde.
+export const span = (v: number, a: number, b: number) => Math.min(1, Math.max(0, (v - a) / (b - a)))
+
+// Sahne kaydırma ilerlemesini dinler; ilerleme yoksa (zamanlı mod) hiçbir şey yapmaz.
+export function useProgress(
+  progress: MotionValue<number> | undefined,
+  onChange: (v: number) => void,
+) {
+  const cb = useRef(onChange)
+  cb.current = onChange
+  useEffect(() => {
+    if (!progress) return
+    cb.current(progress.get())
+    return progress.on('change', (v) => cb.current(v))
+  }, [progress])
+}
+
+// İmleç öğenin üstünde gezerken birkaç derecelik eğim. Yalnız ince işaretçi ve hover varken,
+// hareketi azalt kapalıyken; dokunmatikte değerler 0 kalır. x ve y: -0.5 ile 0.5 arası.
+export function usePointerTilt(ref: RefObject<HTMLElement | null>, max = 5) {
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const spring = { stiffness: 110, damping: 18, mass: 0.6 }
+  const x = useSpring(px, spring)
+  const y = useSpring(py, spring)
+  const rotateY = useTransform(x, [-0.5, 0.5], [-max, max])
+  const rotateX = useTransform(y, [-0.5, 0.5], [max, -max])
+  useEffect(() => {
+    const el = ref.current
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!el || !fine || calm) return
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      px.set((e.clientX - r.left) / r.width - 0.5)
+      py.set((e.clientY - r.top) / r.height - 0.5)
+    }
+    const leave = () => {
+      px.set(0)
+      py.set(0)
+    }
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerleave', leave)
+    return () => {
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerleave', leave)
+    }
+  }, [ref, px, py])
+  return { x, y, rotateX, rotateY }
+}
+
 interface CtaLinkProps {
   label: string
   href?: string
@@ -35,7 +156,12 @@ interface CtaLinkProps {
   className?: string
 }
 
-export function CtaLink({ label, href = '/register', tone = 'solid', className = '' }: CtaLinkProps) {
+export function CtaLink({
+  label,
+  href = '/register',
+  tone = 'solid',
+  className = '',
+}: CtaLinkProps) {
   const look =
     tone === 'solid'
       ? 'bg-ink text-on-ink hover:bg-white'
@@ -51,7 +177,7 @@ export function CtaLink({ label, href = '/register', tone = 'solid', className =
 }
 
 interface PhoneProps {
-  // Yoksa ekranı tamamen children çizer (canlı gün bölümü).
+  // Yoksa ekranı tamamen children çizer.
   src?: string
   alt?: string
   priority?: boolean
@@ -63,21 +189,54 @@ interface PhoneProps {
 }
 
 // Gerçek telefon: ince metal kenar, siyah çerçeve, ortada kamera deliği, yan tuşlar.
-// Ekran görüntüsü olduğu gibi gösterilir; üstüne arayüz çizilmez. children: ekranın kendi parçalarıyla hareket (LiveScreens).
+// Ekran görüntüsü olduğu gibi gösterilir; üstüne arayüz çizilmez. children: ekran görüntüsünün üstüne çizilen canlı arayüz (hero).
 // Yuvarlaklıklar yüzde: telefon hangi genişlikte olursa olsun oranı korunur.
-export function Phone({ src, alt = '', priority, className = '', sizes = '(min-width: 1024px) 320px, 70vw', children, open = false }: PhoneProps) {
+export function Phone({
+  src,
+  alt = '',
+  priority,
+  className = '',
+  sizes = '(min-width: 1024px) 320px, 70vw',
+  children,
+  open = false,
+}: PhoneProps) {
   const depth = open ? '[transform-style:preserve-3d]' : ''
   return (
     <div className={`relative ${depth} ${className}`}>
-      <span aria-hidden className="absolute -left-[1.1%] top-[17%] h-[5%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]" />
-      <span aria-hidden className="absolute -left-[1.1%] top-[24%] h-[8%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]" />
-      <span aria-hidden className="absolute -right-[1.1%] top-[21%] h-[11%] w-[1.6%] rounded-r-sm bg-[#2b2b2e]" />
-      <div className={`relative ${depth} rounded-[16%/7.4%] bg-[linear-gradient(150deg,#4a4a4f_0%,#1d1d20_30%,#121214_60%,#38383c_100%)] p-[1.4%] shadow-[0_50px_100px_-30px_rgb(0_0_0/0.85),0_30px_60px_-40px_rgb(0_0_0/0.9)]`}>
+      <span
+        aria-hidden
+        className="absolute top-[17%] -left-[1.1%] h-[5%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]"
+      />
+      <span
+        aria-hidden
+        className="absolute top-[24%] -left-[1.1%] h-[8%] w-[1.6%] rounded-l-sm bg-[#2b2b2e]"
+      />
+      <span
+        aria-hidden
+        className="absolute top-[21%] -right-[1.1%] h-[11%] w-[1.6%] rounded-r-sm bg-[#2b2b2e]"
+      />
+      <div
+        className={`relative ${depth} rounded-[16%/7.4%] bg-[linear-gradient(150deg,#4a4a4f_0%,#1d1d20_30%,#121214_60%,#38383c_100%)] p-[1.4%] shadow-[0_50px_100px_-30px_rgb(0_0_0/0.85),0_30px_60px_-40px_rgb(0_0_0/0.9)]`}
+      >
         <div className={`${depth} rounded-[15%/6.9%] bg-black p-[3.2%]`}>
-          <div className={`relative ${open ? depth : 'overflow-hidden'} aspect-[1080/2400] rounded-[12%/5.4%] bg-[#f3f3f5]`}>
-            {src && <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className="rounded-[12%/5.4%] object-cover" />}
+          <div
+            className={`relative ${open ? depth : 'overflow-hidden'} aspect-[1080/2400] rounded-[12%/5.4%] bg-[#f3f3f5]`}
+          >
+            {src && (
+              <Image
+                src={src}
+                alt={alt}
+                fill
+                priority={priority}
+                sizes={sizes}
+                className="rounded-[12%/5.4%] object-cover"
+              />
+            )}
             {children}
-            <span aria-hidden className="absolute left-1/2 top-[1.1%] aspect-square w-[3.4%] -translate-x-1/2 rounded-full bg-black ring-1 ring-white/10" />
+            <span
+              aria-hidden
+              className="absolute top-[1.1%] left-1/2 aspect-square w-[3.4%] -translate-x-1/2 rounded-full bg-black ring-1 ring-white/10"
+            />
             <span
               aria-hidden
               className="pointer-events-none absolute inset-0 rounded-[12%/5.4%] bg-[linear-gradient(115deg,rgb(255_255_255/0.10)_0%,transparent_32%)]"
@@ -114,7 +273,13 @@ export function BrowserFrame({ src, alt, address, className = '' }: BrowserFrame
         <div aria-hidden className="w-[42px]" />
       </div>
       <div className="relative aspect-[16/10] bg-[#f3f3f5]">
-        <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover object-top" />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes="(min-width: 1024px) 1024px, 100vw"
+          className="object-cover object-top"
+        />
       </div>
     </div>
   )
@@ -147,7 +312,15 @@ const APPLE_PATH =
 export function StoreBadges({ appStore, googlePlay, className = '' }: StoreBadgesProps) {
   const items = [
     { ...appStore, icon: <path d={APPLE_PATH} fill="currentColor" /> },
-    { ...googlePlay, icon: <path d="M4.5 2.8v18.4c0 .6.66.97 1.17.66l15.4-9.2a.77.77 0 0 0 0-1.32L5.67 2.14c-.5-.3-1.17.06-1.17.66z" fill="currentColor" /> },
+    {
+      ...googlePlay,
+      icon: (
+        <path
+          d="M4.5 2.8v18.4c0 .6.66.97 1.17.66l15.4-9.2a.77.77 0 0 0 0-1.32L5.67 2.14c-.5-.3-1.17.06-1.17.66z"
+          fill="currentColor"
+        />
+      ),
+    },
   ]
   return (
     <div className={`flex flex-wrap gap-3 ${className}`}>
@@ -192,7 +365,15 @@ export function LogoMark({ title, className }: { title: string; className?: stri
         ))}
       </defs>
       {LOGO_PARTS.map((p) => (
-        <rect key={p.id} x="31" y={p.y} width={p.w} height={p.h} rx="5" fill={`url(#logo-${p.id})`} />
+        <rect
+          key={p.id}
+          x="31"
+          y={p.y}
+          width={p.w}
+          height={p.h}
+          rx="5"
+          fill={`url(#logo-${p.id})`}
+        />
       ))}
     </svg>
   )

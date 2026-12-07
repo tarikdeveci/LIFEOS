@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { CtaLink, EASE } from './primitives'
+import { CtaLink, EASE, ScrollRise } from './primitives'
 
 export interface Plan {
   name: string
@@ -26,33 +26,47 @@ export function Pricing({ title, subtitle, note, plans }: PricingProps) {
   return (
     <section id="pricing" className="scroll-mt-20 px-6 py-32 md:py-44">
       <div className="mx-auto max-w-6xl">
-        <h2 className="font-display text-primary max-w-3xl text-balance text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.05] tracking-[-0.025em]">{title}</h2>
+        <h2 className="font-display text-primary max-w-3xl text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.05] font-semibold tracking-[-0.025em] text-balance">
+          {title}
+        </h2>
         <p className="text-secondary mt-6 max-w-xl text-lg leading-relaxed">{subtitle}</p>
 
         <div className="mt-20 grid border-y border-white/10 md:grid-cols-3">
+          {/* Sütunlar soldan sağa sırayla kalkar. */}
           {plans.map((p, i) => (
-            <div
+            <ScrollRise
               key={p.name}
-              className={`flex flex-col py-10 md:px-10 ${i > 0 ? 'border-t border-white/10 md:border-l md:border-t-0' : ''} ${p.highlight ? 'md:bg-white/[0.025]' : ''}`}
+              spec={{ y: [70 + i * 45, 0] }}
+              className={`flex flex-col py-10 md:px-10 ${i > 0 ? 'border-t border-white/10 md:border-t-0 md:border-l' : ''} ${p.highlight ? 'md:bg-white/[0.025]' : ''}`}
             >
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className="text-primary text-lg font-semibold">{p.name}</h3>
                 {p.badge ? <span className="text-secondary text-sm">{p.badge}</span> : null}
               </div>
               <p className="mt-10 flex items-baseline gap-2">
-                <span className="font-display text-primary text-5xl font-semibold tracking-[-0.025em]">{p.price}</span>
+                <span className="font-display text-primary text-5xl font-semibold tracking-[-0.025em]">
+                  {p.price}
+                </span>
                 <span className="text-muted text-sm">{p.period}</span>
               </p>
               <ul className="text-secondary mt-10 flex-1 space-y-4 text-[15px]">
                 {p.features.map((f) => (
                   <li key={f} className="flex gap-3">
-                    <span aria-hidden className="mt-[0.7em] h-px w-3 shrink-0 bg-current opacity-50" />
+                    <span
+                      aria-hidden
+                      className="mt-[0.7em] h-px w-3 shrink-0 bg-current opacity-50"
+                    />
                     {f}
                   </li>
                 ))}
               </ul>
-              <CtaLink label={p.cta} href={p.href} tone={p.highlight ? 'solid' : 'quiet'} className="mt-12 w-full" />
-            </div>
+              <CtaLink
+                label={p.cta}
+                href={p.href}
+                tone={p.highlight ? 'solid' : 'quiet'}
+                className="mt-12 w-full"
+              />
+            </ScrollRise>
           ))}
         </div>
         <p className="text-muted mt-8 text-sm">{note}</p>
@@ -72,7 +86,7 @@ export function Faq({ title, items }: FaqProps) {
   return (
     <section className="px-6 pb-32 md:pb-44">
       <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.4fr] md:gap-24">
-        <h2 className="font-display text-primary text-balance text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.08] tracking-[-0.025em]">
+        <h2 className="font-display text-primary text-[clamp(2rem,3.6vw,3rem)] leading-[1.08] font-semibold tracking-[-0.025em] text-balance">
           {title}
         </h2>
         <div className="border-t border-white/10">
@@ -90,9 +104,9 @@ export function Faq({ title, items }: FaqProps) {
                 >
                   {item.q}
                   <span aria-hidden className="relative h-3 w-3 shrink-0">
-                    <span className="absolute left-0 top-1/2 h-px w-3 bg-current" />
+                    <span className="absolute top-1/2 left-0 h-px w-3 bg-current" />
                     <span
-                      className={`absolute left-1/2 top-0 h-3 w-px bg-current transition-transform duration-500 ${isOpen ? 'scale-y-0' : ''}`}
+                      className={`absolute top-0 left-1/2 h-3 w-px bg-current transition-transform duration-500 ${isOpen ? 'scale-y-0' : ''}`}
                     />
                   </span>
                 </button>
