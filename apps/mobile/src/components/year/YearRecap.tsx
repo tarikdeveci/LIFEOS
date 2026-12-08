@@ -1,9 +1,13 @@
 // Yıl özeti: öne çıkan sayılar (ücretsiz), AI yorumu (Pro) ve metin paylaşımı.
+import { useRef } from 'react'
 import { View, Text, Share } from 'react-native'
+import { captureRef } from 'react-native-view-shot'
+import * as Sharing from 'expo-sharing'
 import {
   formatYearShare,
   isShortYear,
   yearHighlights,
+  yearShareCard,
   yearSpanWeeks,
   type YearHighlightKey,
   type YearShareCopy,
@@ -14,6 +18,7 @@ import { useLang } from '@/src/contexts/LangContext'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { Button } from '@/src/components/ui/Button'
 import { showError } from '@/src/components/ui/Notice'
+import { YearShareCard, SHARE_CARD_PX } from './YearShareCard'
 import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
 import type { Translations } from '@/src/i18n'
 
@@ -74,9 +79,25 @@ export function YearRecap({ review, planYear, planGoalCount, narrativeBusy, narr
     ? new Date(stats.year, stats.busiestMonth - 1, 15).toLocaleDateString(locale, { month: 'long' })
     : null
 
+  const cardRef = useRef<View>(null)
+
+  async function shareText() {
+    await Share.share({ message: formatYearShare(stats, shareCopy(t), planGoalCount, planYear) })
+  }
+
+  /** Görsel kart; yakalama ya da paylaşım olmazsa metne düşer. */
   async function share() {
     try {
-      await Share.share({ message: formatYearShare(stats, shareCopy(t), planGoalCount, planYear) })
+      if (cardRef.current && (await Sharing.isAvailableAsync())) {
+        const uri = await captureRef(cardRef, { format: 'png', result: 'tmpfile', ...SHARE_CARD_PX })
+        await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png' })
+        return
+      }
+    } catch {
+      // Görsel olmadı: aşağıda metin paylaşımına düşülür.
+    }
+    try {
+      await shareText()
     } catch {
       showError(t.year_load_error)
     }
@@ -135,6 +156,10 @@ export function YearRecap({ review, planYear, planGoalCount, narrativeBusy, narr
 
       {highlights.length > 0 ? (
         <Button label={t.year_share} icon="share-outline" variant="ghost" onPress={() => void share()} fullWidth />
+      ) : null}
+
+      {highlights.length > 0 ? (
+        <YearShareCard cardRef={cardRef} content={yearShareCard(stats, shareCopy(t), planGoalCount, planYear)} />
       ) : null}
     </View>
   )
