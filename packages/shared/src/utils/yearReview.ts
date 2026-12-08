@@ -211,6 +211,30 @@ export function yearShareCard(stats: YearStats, copy: YearShareCopy, planGoals =
   }
 }
 
+export type YearStoryPage = 'intro' | 'tasks' | 'focus' | 'month' | 'workouts' | 'meals' | 'area' | 'ai' | 'plan' | 'share'
+
+/** Hikâye sayfalarının eşikleri: bunun altındaki veri tek başına bir sayfa etmez. */
+export const STORY_MIN_FOCUS_MINUTES = 60
+export const STORY_MIN_BUSIEST_MONTH_TASKS = 3
+
+/**
+ * Yıl hikâyesinin sayfa sırası. Veri yoksa (özet yok) yalnız plan; yetersiz veri olan sayfa atlanır.
+ * Kısa yılda (yeni hesap) ay grafiği anlamsız olduğundan 'month' çıkar. 'ai' yalnız Pro'da.
+ */
+export function yearStoryPages(stats: YearStats | null, opts: { pro: boolean; short: boolean }): YearStoryPage[] {
+  if (!stats) return ['plan']
+  const pages: YearStoryPage[] = ['intro']
+  if (stats.tasksDone > 0) pages.push('tasks')
+  if (stats.focusMinutes >= STORY_MIN_FOCUS_MINUTES) pages.push('focus')
+  if (!opts.short && stats.busiestMonth != null && Math.max(0, ...stats.monthlyTasks) >= STORY_MIN_BUSIEST_MONTH_TASKS) pages.push('month')
+  if (stats.workoutsDone > 0) pages.push('workouts')
+  if (stats.mealsLogged > 0) pages.push('meals')
+  if (stats.topArea != null) pages.push('area')
+  if (opts.pro) pages.push('ai')
+  pages.push('plan', 'share')
+  return pages
+}
+
 /**
  * Hangi yıl özetlenir, hangi yıl planlanır. Aralık: bu yıl özetlenir, gelecek yıl planlanır.
  * Ocak: geçen yıl özetlenir, bu yıl planlanır. Diğer aylar sezon dışı.

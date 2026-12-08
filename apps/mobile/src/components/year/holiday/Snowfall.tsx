@@ -66,8 +66,15 @@ function Flake({ index, width, height, color }: { index: number; width: number; 
   )
 }
 
+interface SnowfallProps {
+  /** Tanecik sayısı; verilmezse 14. */
+  count?: number
+  /** Tanecik rengi; verilmezse temanın kar rengi. */
+  color?: string
+}
+
 /** Yılbaşı karı: içeriğin arkasında, dokunuşu engellemez. Hareketi azalt açıksa hiç çizilmez. */
-export function Snowfall() {
+export function Snowfall({ count = FLAKE_COUNT, color }: SnowfallProps) {
   const { colors } = useTheme()
   const reduceMotion = useReducedMotion()
   const { width, height } = useWindowDimensions()
@@ -79,8 +86,8 @@ export function Snowfall() {
       importantForAccessibility="no-hide-descendants"
       style={StyleSheet.absoluteFill}
     >
-      {Array.from({ length: FLAKE_COUNT }, (_, i) => (
-        <Flake key={i} index={i} width={width} height={height} color={colors.snow} />
+      {Array.from({ length: count }, (_, i) => (
+        <Flake key={i} index={i} width={width} height={height} color={color ?? colors.snow} />
       ))}
     </View>
   )

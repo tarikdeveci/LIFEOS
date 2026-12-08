@@ -121,6 +121,32 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
   ve neon kenar yok.
 - Kırmızı ve sarı yine sadece anlam taşıyan yerde (öncelik seviyesi gibi veri).
 
+### Yıl hikâyesi (mobil `/year`)
+
+Mevsimlik anlatı ekranı; bu bölüm sadece `apps/mobile/app/year.tsx` ve
+`apps/mobile/src/components/year/` için geçerlidir. Yön "Kış köyü gecesi" (kullanıcı kararı
+2026-12-08, "Spotify Wrapped gibi, sayfa sayfa anlatsın, en sonda yeni plan"; three.js yerine
+Reanimated ve SVG katmanlı derinlik).
+- Tek tema: gece. Açık ve koyu temada aynı görünür; renkler `tokens.ts` içindeki `yearNight`
+  grubundan gelir (gökyüzü, dağ, köy, kar, pencere ışığı, metin). Bileşende literal hex yok;
+  karakter çizimleri `HOLIDAY_FILL` paletini kullanır.
+- Sayfa düzeni Wrapped kalıbı: üstte sayfa sayısı kadar ilerleme çubuğu, sol üstte `BackButton`,
+  sağa dokun ileri, sola dokun geri, basılı tut durdur. Sayfa başına tek bilgi, dev sayı yukarı
+  sayar (`useCountUp`). Yeterli verisi olmayan sayfa atlanır (`yearStoryPages`, shared).
+- Derinlik: tek uzun manzara, üç katman (uzak dağ, köy ve çamlar, karlı ön plan) sayfa değişince
+  farklı hızda kayar. Veri sahnenin kendisidir (12 ay 12 ev, ev boyu o ayın biten görevi, en
+  yoğun ayda çatıda yıldız); süs için uydurma sayı çizilmez.
+- Karakterler (Noel Baba, elfler, çam) sayfa geçişinde girip çıkar; mevsim dışında (`isNewYearSeason`
+  yanlış) karakter ve kar yoktur, gece manzarası ve veri kalır.
+- Kar ve manzara salınımı sonsuz döngüdür; istisna yalnız bu ekranda. Parçacık sayısı sınırlı
+  (Android performansı). Hareketi azalt veya ekran okuyucu açıkken: kar yok, manzara durur, sayfa
+  kendiliğinden geçmez, görünür "Geri" ve "İleri" düğmeleri çıkar, sayılar doğrudan son değerde.
+- Plan sayfalarında dokunarak sayfa çevirme kapalıdır (metin alanına dokunmak sayfa çevirmez);
+  hedef ve çeyrek formu `YearGoals` ile aynıdır, kart yüzeyi gece paletinde düz ve ince kenarlı.
+- Kaydedilmiş hedefi olan kullanıcı hikâyeyi yeniden izlemeden plana geçebilir ("Plana geç").
+- Geri hareketi: sol kenardan kaydırma ve donanım geri, ekrandaki geri düğmesiyle aynı yere
+  (Profil) gider; sayfalar arası geri yalnız sola dokunmakla.
+
 ## 5. Ortak bileşenler
 
 Hepsi `apps/mobile/src/components/ui/` altında. Aynı işi yapan yeni bileşen yazılmaz; eksik
