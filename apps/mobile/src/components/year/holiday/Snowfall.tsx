@@ -71,13 +71,16 @@ interface SnowfallProps {
   count?: number
   /** Tanecik rengi; verilmezse temanın kar rengi. */
   color?: string
+  /** Karın yağdığı alan; verilmezse ekranın tamamı. Kart içinde kullanılır. */
+  area?: { width: number; height: number }
 }
 
 /** Yılbaşı karı: içeriğin arkasında, dokunuşu engellemez. Hareketi azalt açıksa hiç çizilmez. */
-export function Snowfall({ count = FLAKE_COUNT, color }: SnowfallProps) {
+export function Snowfall({ count = FLAKE_COUNT, color, area }: SnowfallProps) {
   const { colors } = useTheme()
   const reduceMotion = useReducedMotion()
-  const { width, height } = useWindowDimensions()
+  const window = useWindowDimensions()
+  const { width, height } = area ?? window
   if (reduceMotion) return null
   return (
     <View
