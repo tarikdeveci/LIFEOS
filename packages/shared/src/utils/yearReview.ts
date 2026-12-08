@@ -246,6 +246,11 @@ export function yearReviewSeason(today: string): { recapYear: number; planYear: 
   return { recapYear: y - 1, planYear: y, inSeason: m === 1 }
 }
 
+/** Bugün ekranındaki yıl hikâyesi kartı sadece Aralık'ta görünür (kullanıcının yerel günü). */
+export function isYearPromoDay(today: string): boolean {
+  return today.slice(5, 7) === '12'
+}
+
 /**
  * Yılbaşı teması (kar, Noel Baba, çam ağacı) 1 Aralık ile 15 Ocak arası görünür.
  * `today` kullanıcının yerel günü (YYYY-AA-GG); sunucu UTC gününü vermez.

@@ -14,6 +14,7 @@ import {
   yearGoalInput,
   yearHighlights,
   yearReviewSeason,
+  isYearPromoDay,
   yearShareCard,
   yearSpanWeeks,
   yearStoryPages,
@@ -54,6 +55,10 @@ test('yıl ufku: periyot yıl başı ve yıl sonu', () => {
 test('sezon: Aralık bu yılı özetler, Ocak geçen yılı, diğer aylar sezon dışı', () => {
   assert.deepEqual(yearReviewSeason('2026-12-06'), { recapYear: 2026, planYear: 2027, inSeason: true })
   assert.deepEqual(yearReviewSeason('2027-01-15'), { recapYear: 2026, planYear: 2027, inSeason: true })
+  assert.equal(isYearPromoDay('2026-12-01'), true)
+  assert.equal(isYearPromoDay('2026-12-31'), true)
+  assert.equal(isYearPromoDay('2027-01-01'), false)
+  assert.equal(isYearPromoDay('2026-11-30'), false)
   assert.deepEqual(yearReviewSeason('2027-05-01'), { recapYear: 2026, planYear: 2027, inSeason: false })
 })
 

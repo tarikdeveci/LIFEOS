@@ -15,6 +15,7 @@ import { ProgressBar } from '@/src/components/ui/ProgressBar'
 import { HealthConnectPrompt } from '@/src/components/health/HealthCard'
 import { NextTaskRow } from '@/src/components/tasks/NextTaskRow'
 import { SetupEntry } from '@/src/components/planning/SetupEntry'
+import { YearPromoCard } from '@/src/components/year/YearPromoCard'
 import { useHealthStore } from '@/src/stores/healthStore'
 import { useCalorieBudget } from '@/src/hooks/useCalorieBudget'
 import { useTheme } from '@/src/contexts/ThemeContext'
@@ -184,6 +185,9 @@ export default function TodayScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.accent} />}
         showsVerticalScrollIndicator={false}
       >
+        {/* Aralık boyunca yıl hikâyesi tanıtımı; Ocak'ta kendiliğinden kalkar. */}
+        <YearPromoCard />
+
         {/* Sağlık bağlı değilken tek satırlık tanıtım kartı (Guideline 2.5.1: HealthKit
             kullanımı izin öncesinde de ilk ekranda görünmeli). Bağlanınca veriler
             Profil'deki Aktivite ve Uyku kartında; anasayfa yalnızca sekme özetlerinden oluşur. */}
