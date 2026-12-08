@@ -169,21 +169,46 @@ export interface YearShareCopy {
   footer: string
 }
 
-/**
- * Paylaşılan metin. Görsel paylaşım kartı da aynı veriyi kullanacak: başlık ve satırlar
- * buradan gelir. Kilo değişimi kasıtlı olarak paylaşıma girmez (kişisel veri).
- */
-export function formatYearShare(stats: YearStats, copy: YearShareCopy, planGoals = 0, planYear = stats.year + 1): string {
-  const title = isShortYear(stats)
+function shareTitle(stats: YearStats, copy: YearShareCopy): string {
+  return isShortYear(stats)
     ? copy.titleShort.replace('{weeks}', String(yearSpanWeeks(stats)))
     : copy.titleYear.replace('{year}', String(stats.year))
+}
+
+function goalsShareLine(copy: YearShareCopy, planGoals: number, planYear: number): string | null {
+  if (planGoals <= 0 || !copy.goalsLine) return null
+  return copy.goalsLine.replace('{n}', String(planGoals)).replace('{year}', String(planYear))
+}
+
+/**
+ * Paylaşılan metin. Görsel paylaşım kartı da aynı veriyi kullanır (yearShareCard): başlık ve
+ * satırlar buradan gelir. Kilo değişimi kasıtlı olarak paylaşıma girmez (kişisel veri).
+ */
+export function formatYearShare(stats: YearStats, copy: YearShareCopy, planGoals = 0, planYear = stats.year + 1): string {
   const lines = yearHighlights(stats).slice(0, 5).map((h) => `• ${copy.lines[h.key].replace('{n}', String(h.value))}`)
-  const out = [title, '', ...lines]
-  if (planGoals > 0 && copy.goalsLine) {
-    out.push('', copy.goalsLine.replace('{n}', String(planGoals)).replace('{year}', String(planYear)))
-  }
+  const out = [shareTitle(stats, copy), '', ...lines]
+  const goals = goalsShareLine(copy, planGoals, planYear)
+  if (goals) out.push('', goals)
   out.push('', copy.footer)
   return out.join('\n')
+}
+
+export interface YearShareCard {
+  title: string
+  /** En fazla 4 öne çıkan satır; sayı satırın içinde. */
+  rows: string[]
+  goalsLine: string | null
+  footer: string
+}
+
+/** Görsel paylaşım kartının içeriği: metin paylaşımıyla aynı kaynak, kartta en çok 4 satır. */
+export function yearShareCard(stats: YearStats, copy: YearShareCopy, planGoals = 0, planYear = stats.year + 1): YearShareCard {
+  return {
+    title: shareTitle(stats, copy),
+    rows: yearHighlights(stats).slice(0, 4).map((h) => copy.lines[h.key].replace('{n}', String(h.value))),
+    goalsLine: goalsShareLine(copy, planGoals, planYear),
+    footer: copy.footer,
+  }
 }
 
 /**

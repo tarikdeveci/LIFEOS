@@ -14,6 +14,7 @@ import {
   yearGoalInput,
   yearHighlights,
   yearReviewSeason,
+  yearShareCard,
   yearSpanWeeks,
   type YearShareCopy,
   type YearStatsInput,
@@ -108,6 +109,24 @@ test('öne çıkanlar sıfırları atar, paylaşım metni kiloyu içermez', () =
   assert.match(text, /• 1 görev/)
   assert.match(text, /2027 için 2 hedefim var\./)
   assert.doesNotMatch(text, /82|90|kg/)
+})
+
+test('paylaşım kartı en çok 4 satır alır, hedef satırı sadece hedef varken gelir', () => {
+  const stats = computeYearStats({
+    ...base,
+    doneTasks: [{ completed_at: '2026-06-01T09:00:00Z', area: null }],
+    routineDays: ['2026-06-01'],
+    mealDays: ['2026-06-01'],
+    goalsDone: 2,
+    focus: [{ started_at: '2026-06-01T09:00:00Z', minutes: 120 }],
+    workouts: [{ date: '2026-06-01', duration_minutes: 30 }],
+  })
+  const withGoals = yearShareCard(stats, copy, 2)
+  assert.equal(withGoals.title, formatYearShare(stats, copy, 2).split('\n')[0])
+  assert.equal(withGoals.rows.length, 4)
+  assert.equal(withGoals.rows[0], '1 görev')
+  assert.match(withGoals.goalsLine ?? '', /2027 için 2 hedefim var\./)
+  assert.equal(yearShareCard(stats, copy, 0).goalsLine, null)
 })
 
 test('çeyrek hedefleri: boş başlık atlanır, üst hedefe bağlanır', () => {
