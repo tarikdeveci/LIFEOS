@@ -1,0 +1,27 @@
+# Yılını planla hikâyesi: Profil'den açılır, sayfalar ileri geçilir, plan sayfasında boş kayıt reddedilir.
+appId: tr.lifeos.app
+name: Yil
+tags: [yil]
+---
+- runFlow: _ortak/baslat.yaml
+- tapOn: "Profile"
+- scrollUntilVisible:
+    element: "Your 20[0-9]{2} in review|Your 20[0-9]{2} plan"
+    centerElement: true
+- tapOn: "Your 20[0-9]{2} in review|Your 20[0-9]{2} plan"
+# Hikâye açılır: yeni hesapta kısa yıl girişi ya da yıl girişi görünür.
+- assertVisible: "how did it go\?|weeks in\. Here is how it went\.|Three goals for 20[0-9]{2}"
+# Sağa dokunarak plan sayfasına kadar ilerle; veri sayfası olmayan hesapta intro'dan sonra plan gelir.
+- repeat:
+    while:
+      notVisible: "Three goals for 20[0-9]{2}"
+    commands:
+      - tapOn:
+          point: "85%,50%"
+- assertVisible: "Three goals for 20[0-9]{2}"
+# Sad: başlıksız plan kaydedilmez.
+- scrollUntilVisible:
+    element: "Save my plan"
+    centerElement: true
+- tapOn: "Save my plan"
+- assertVisible: "Write at least one goal first."

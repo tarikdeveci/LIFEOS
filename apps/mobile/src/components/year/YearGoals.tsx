@@ -1,41 +1,38 @@
 // Gelecek yılın hedefleri: kayıtlılar çeyrekleriyle, boş yer kaldıysa yeni hedef formu.
-// Elle bölmek ücretsiz; "AI ile çeyreklere böl" Pro.
+// Elle bölmek ücretsiz; "AI ile çeyreklere böl" Pro. Form durumu üstten gelir (ağaç süsleri taslakları sayar).
 import { Text, View } from 'react-native'
-import { MAX_YEAR_GOALS, useGoalStore } from '@lifeos/shared'
+import { MAX_YEAR_GOALS } from '@lifeos/shared'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { useLang } from '@/src/contexts/LangContext'
 import { GlassCard } from '@/src/components/ui/GlassCard'
 import { Button } from '@/src/components/ui/Button'
 import { Input } from '@/src/components/ui/Input'
-import { fontSize, fontWeight, spacing } from '@/src/theme/tokens'
+import { fontSize, spacing } from '@/src/theme/tokens'
 import type { Translations } from '@/src/i18n'
-import { YearGoalList, yearGoalTree } from './YearGoalList'
-import { useYearPlanForm } from './useYearPlanForm'
+import { YearGoalList } from './YearGoalList'
+import type { YearPlanForm } from './useYearPlanForm'
 
 interface Props {
   userId: string | null
   planYear: number
+  form: YearPlanForm
+  /** Kayıtlı yıl hedefi sayısı. */
+  existing: number
+  /** Plan kaydedilince çağrılır (hikâyede paylaşım sayfasına geçmek için). */
+  onSaved?: () => void
 }
 
 const MONTHS: Array<keyof Translations> = ['year_quarter_months_1', 'year_quarter_months_2', 'year_quarter_months_3', 'year_quarter_months_4']
 
-export function YearGoals({ userId, planYear }: Props) {
+export function YearGoals({ userId, planYear, form, existing, onSaved }: Props) {
   const { colors } = useTheme()
   const { t } = useLang()
-  const goals = useGoalStore((s) => s.goals)
-  const existing = yearGoalTree(goals, planYear).length
   const slots = MAX_YEAR_GOALS - existing
-  const form = useYearPlanForm(userId, planYear, slots)
   const busy = form.busy !== null
 
   return (
     <View style={{ gap: spacing[3] }}>
-      <View>
-        <Text accessibilityRole="header" style={{ fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: colors.textPrimary }}>
-          {t.year_goals_title.replace('{year}', String(planYear))}
-        </Text>
-        <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1], lineHeight: 20 }}>{t.year_goals_sub}</Text>
-      </View>
+      <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, lineHeight: 20 }}>{t.year_goals_sub}</Text>
 
       {existing > 0 ? (
         <GlassCard padding={spacing[4]}>
@@ -84,7 +81,7 @@ export function YearGoals({ userId, planYear }: Props) {
           <Button
             label={t.year_save}
             tone="plan"
-            onPress={() => void form.save()}
+            onPress={() => void form.save().then((ok) => { if (ok) onSaved?.() })}
             loading={form.busy === 'save'}
             disabled={busy || !userId}
             fullWidth

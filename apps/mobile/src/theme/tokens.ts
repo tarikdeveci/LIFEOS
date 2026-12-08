@@ -43,6 +43,8 @@ export const fontSize = {
   '4xl': 34,
   /** Tek büyük sayı (tanıtımdaki öncelik skoru); gövde metninde kullanılmaz. */
   display: 56,
+  /** Yıl hikâyesinin dev sayısı (yalnız /year); sığmazsa küçülür. */
+  story: 80,
 }
 
 export const fontWeight = {
@@ -287,4 +289,58 @@ export function tintOf(colors: ColorScheme, color: string): string {
   if (colors.warning.toUpperCase() === c) return colors.tint.warning
   if (colors.textMuted.toUpperCase() === c || colors.textSecondary.toUpperCase() === c) return colors.tint.neutral
   return `${color}18`
+}
+
+/**
+ * Yıl hikâyesinin (/year) gece paleti: açık ve koyu temada aynı. Bileşenlerde literal hex yok,
+ * renkler buradan gelir (DESIGN.md "Yıl hikâyesi").
+ */
+export const yearNight = {
+  sky: '#0F1B2E',
+  moon: '#F3E3B0',
+  far: '#18294A',
+  mid: '#1F3558',
+  house: '#2A4268',
+  houseTop: '#3B5C8F',
+  roof: '#E8EDF4',
+  snowBank: '#E8EDF4',
+  windowLit: '#F6C85A',
+  text: '#F4F1E8',
+  textMuted: '#C9D3E3',
+  surface: '#162740',
+  border: '#2B4166',
+  field: '#1E3352',
+  placeholder: '#8FA0BA',
+  snow: '#FFFFFF',
+  onLight: '#0F1B2E',
+}
+
+/** Yıl hikâyesinin renk şeması: koyu temanın üstüne gece paleti. Formlar ve düğmeler bununla çizilir. */
+export const yearNightColors: ColorScheme = {
+  ...dark,
+  bg: yearNight.sky,
+  bgSurface: yearNight.surface,
+  bgElevated: yearNight.field,
+  glass: yearNight.surface,
+  glassFill: yearNight.surface,
+  glassBorder: yearNight.surface,
+  glassSolid: yearNight.surface,
+  glassInner: yearNight.field,
+  glassShimmer: yearNight.border,
+  textPrimary: yearNight.text,
+  textSecondary: yearNight.textMuted,
+  textMuted: yearNight.textMuted,
+  textSubtle: yearNight.placeholder,
+  onFill: yearNight.onLight,
+  border: yearNight.border,
+  borderStrong: yearNight.border,
+  inputBg: yearNight.field,
+  inputBorder: yearNight.border,
+  inputPlaceholder: yearNight.placeholder,
+  inputText: yearNight.text,
+  shadowCard: { ...dark.shadowCard, shadowOpacity: 0, elevation: 0 },
+  gradientColors: [yearNight.sky, yearNight.sky],
+  snow: yearNight.snow,
+  ink: yearNight.text,
+  onInk: yearNight.onLight,
 }

@@ -16,6 +16,7 @@ import {
   yearReviewSeason,
   yearShareCard,
   yearSpanWeeks,
+  yearStoryPages,
   type YearShareCopy,
   type YearStatsInput,
 } from '../../packages/shared/src/utils/yearReview.ts'
@@ -141,4 +142,35 @@ test('AI çıktısı ayrıştırılır, bozuk çıktı reddedilir', () => {
   assert.equal(parseYearNarrative({ headline: 1 }), null)
   assert.equal(parseQuarterSplit({ goals: [] }, 1), null)
   assert.equal(parseQuarterSplit('x', 1), null)
+})
+
+test('hikâye sayfaları: özet yoksa yalnız plan, boş veride giriş, plan ve paylaşım', () => {
+  const opts = { pro: false, short: false }
+  assert.deepEqual(yearStoryPages(null, opts), ['plan'])
+  const empty = computeYearStats(base)
+  assert.deepEqual(yearStoryPages(empty, opts), ['intro', 'plan', 'share'])
+})
+
+test('hikâye sayfaları: kısa yıl ay sayfasını atlar, Pro yapay zekâ sayfası ekler', () => {
+  const monthly = Array.from({ length: 12 }, (_, i) => (i === 2 ? 5 : 0))
+  const stats = { ...computeYearStats(base), tasksDone: 5, busiestMonth: 3, monthlyTasks: monthly, topArea: 'health' as const }
+  assert.deepEqual(yearStoryPages(stats, { pro: false, short: false }), ['intro', 'tasks', 'month', 'area', 'plan', 'share'])
+  assert.deepEqual(yearStoryPages(stats, { pro: false, short: true }), ['intro', 'tasks', 'area', 'plan', 'share'])
+  assert.deepEqual(yearStoryPages(stats, { pro: true, short: false }), ['intro', 'tasks', 'month', 'area', 'ai', 'plan', 'share'])
+})
+
+test('hikâye sayfaları: odak 60 dakikada, ay 3 görevde açılır; antrenman ve öğün varsa sayfa eklenir', () => {
+  const at = (focusMinutes: number, peak: number) => ({
+    ...computeYearStats(base),
+    focusMinutes,
+    busiestMonth: 6,
+    monthlyTasks: Array.from({ length: 12 }, (_, i) => (i === 5 ? peak : 0)),
+  })
+  const opts = { pro: false, short: false }
+  assert.ok(!yearStoryPages(at(59, 2), opts).includes('focus'))
+  assert.ok(!yearStoryPages(at(59, 2), opts).includes('month'))
+  assert.ok(yearStoryPages(at(60, 3), opts).includes('focus'))
+  assert.ok(yearStoryPages(at(60, 3), opts).includes('month'))
+  const active = { ...computeYearStats(base), workoutsDone: 2, mealsLogged: 4 }
+  assert.deepEqual(yearStoryPages(active, opts), ['intro', 'workouts', 'meals', 'plan', 'share'])
 })
