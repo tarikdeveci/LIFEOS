@@ -23,7 +23,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "tr.lifeos.app",
       "appleTeamId": "P2N597P2GX",
-      "buildNumber": "41",
+      "buildNumber": "42",
       "googleServicesFile": "./GoogleService-Info.plist",
       "entitlements": {
         "com.apple.security.application-groups": [
@@ -66,7 +66,7 @@
         "android.permission.health.READ_SLEEP",
         "android.permission.health.READ_WEIGHT"
       ],
-      "versionCode": 35
+      "versionCode": 36
     },
     "plugins": [
       "expo-router",
