@@ -33,8 +33,9 @@ function CountBlock({ value, label }: { value: number; label: string }) {
 
 export function IntroPage({ stats, short }: StatProps & { short: boolean }) {
   const { t } = useLang()
-  const big = short ? String(yearSpanWeeks(stats)) : String(stats.year)
-  const label = short ? t.year_story_intro_short : t.year_story_intro_year
+  const weeks = yearSpanWeeks(stats)
+  const big = short ? String(weeks) : String(stats.year)
+  const label = !short ? t.year_story_intro_year : weeks === 1 ? t.year_story_intro_short_one : t.year_story_intro_short
   return (
     <StoryFrame scene={<SantaSleigh />}>
       <View accessible accessibilityRole="header" accessibilityLabel={`${big} ${label}`} style={{ gap: TEXT_GAP }}>

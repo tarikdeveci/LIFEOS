@@ -1,6 +1,7 @@
 // Plan sayfası: yeni yılın en çok üç hedefi ve çeyrekleri. Dokunarak sayfa çevirme kapalı (StoryFrame üstünde
 // dokunma katmanı yok); form YearGoals ile aynı. Yılbaşında çam her hedefle bir süs kazanır.
 import { ScrollView, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { MAX_YEAR_GOALS, useGoalStore } from '@lifeos/shared'
 import { useLang } from '@/src/contexts/LangContext'
 import { fontSize, fontWeight, spacing, yearNight } from '@/src/theme/tokens'
@@ -23,6 +24,7 @@ interface Props {
 export function PlanPage({ userId, planYear, onPrev, onNext, onSaved }: Props) {
   const { t } = useLang()
   const { festive } = useStoryEnv()
+  const insets = useSafeAreaInsets()
   const goals = useGoalStore((s) => s.goals)
   const existing = yearGoalTree(goals, planYear).length
   const form = useYearPlanForm(userId, planYear, MAX_YEAR_GOALS - existing)
@@ -31,6 +33,7 @@ export function PlanPage({ userId, planYear, onPrev, onNext, onSaved }: Props) {
   return (
     <StoryFrame compact>
       <ScrollView
+        style={{ flex: 1 }}
         contentContainerStyle={{ gap: spacing[4], paddingBottom: spacing[6] }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -45,8 +48,10 @@ export function PlanPage({ userId, planYear, onPrev, onNext, onSaved }: Props) {
           {festive ? <PlanTree goals={Math.min(MAX_YEAR_GOALS, existing + written)} /> : null}
         </View>
         <YearGoals userId={userId} planYear={planYear} form={form} existing={existing} onSaved={onSaved} />
-        <StoryNav onPrev={onPrev} onNext={onNext} quiet />
       </ScrollView>
+      <View style={{ paddingTop: spacing[2], paddingBottom: insets.bottom + spacing[4] }}>
+        <StoryNav onPrev={onPrev} onNext={onNext} quiet />
+      </View>
     </StoryFrame>
   )
 }

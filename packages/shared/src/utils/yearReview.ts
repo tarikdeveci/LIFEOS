@@ -162,6 +162,8 @@ export interface YearShareCopy {
   titleYear: string
   /** "LifeOS'ta ilk {weeks} haftam" gibi; {weeks} yerine hafta gelir. */
   titleShort: string
+  /** Tek hafta için ("ilk haftam"); yoksa titleShort kullanılır. */
+  titleShortOne?: string
   /** Her satırda {n} yerine sayı gelir. */
   lines: Record<YearHighlightKey, string>
   /** Varsa en alta eklenir (ör. "{year} için 3 hedefim var."). */
@@ -170,9 +172,11 @@ export interface YearShareCopy {
 }
 
 function shareTitle(stats: YearStats, copy: YearShareCopy): string {
-  return isShortYear(stats)
-    ? copy.titleShort.replace('{weeks}', String(yearSpanWeeks(stats)))
-    : copy.titleYear.replace('{year}', String(stats.year))
+  if (!isShortYear(stats)) return copy.titleYear.replace('{year}', String(stats.year))
+  const weeks = yearSpanWeeks(stats)
+  return weeks === 1 && copy.titleShortOne
+    ? copy.titleShortOne
+    : copy.titleShort.replace('{weeks}', String(weeks))
 }
 
 function goalsShareLine(copy: YearShareCopy, planGoals: number, planYear: number): string | null {

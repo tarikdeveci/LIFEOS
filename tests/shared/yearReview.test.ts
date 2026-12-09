@@ -39,6 +39,7 @@ const base: YearStatsInput = {
 const copy: YearShareCopy = {
   titleYear: '{year} yılım',
   titleShort: 'İlk {weeks} haftam',
+  titleShortOne: 'İlk haftam',
   lines: {
     tasks: '{n} görev', focusHours: '{n} saat odak', workouts: '{n} antrenman', activeDays: '{n} aktif gün',
     streak: '{n} gün seri', routines: '{n} rutin', meals: '{n} öğün', goals: '{n} hedef',
@@ -178,4 +179,14 @@ test('hikâye sayfaları: odak 60 dakikada, ay 3 görevde açılır; antrenman v
   assert.ok(yearStoryPages(at(60, 3), opts).includes('month'))
   const active = { ...computeYearStats(base), workoutsDone: 2, mealsLogged: 4 }
   assert.deepEqual(yearStoryPages(active, opts), ['intro', 'workouts', 'meals', 'plan', 'share'])
+})
+
+test('kısa yıl başlığı: tek haftada tekil metin, fazlasında hafta sayısı', () => {
+  const oneWeek = computeYearStats({ ...base, accountStart: '2026-12-17' })
+  assert.equal(yearSpanWeeks(oneWeek), 1)
+  assert.equal(yearShareCard(oneWeek, copy, 0).title, 'İlk haftam')
+  const threeWeeks = computeYearStats({ ...base, accountStart: '2026-12-01' })
+  assert.equal(yearShareCard(threeWeeks, copy, 0).title, 'İlk 3 haftam')
+  const { titleShortOne: _drop, ...noOne } = copy
+  assert.equal(yearShareCard(oneWeek, noOne, 0).title, 'İlk 1 haftam')
 })

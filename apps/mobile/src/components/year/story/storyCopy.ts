@@ -18,8 +18,12 @@ export function monthName(year: number, month: number, locale: string): string {
 export function pageAnnouncement(page: YearStoryPage, { t, locale, stats, planYear, short }: Context): string {
   const n = (v: number) => v.toLocaleString(locale)
   switch (page) {
-    case 'intro':
-      return stats ? `${short ? yearSpanWeeks(stats) : stats.year} ${short ? t.year_story_intro_short : t.year_story_intro_year}` : ''
+    case 'intro': {
+      if (!stats) return ''
+      if (!short) return `${stats.year} ${t.year_story_intro_year}`
+      const weeks = yearSpanWeeks(stats)
+      return `${weeks} ${weeks === 1 ? t.year_story_intro_short_one : t.year_story_intro_short}`
+    }
     case 'tasks':
       return stats ? `${n(stats.tasksDone)} ${t.year_story_tasks}` : ''
     case 'focus':
