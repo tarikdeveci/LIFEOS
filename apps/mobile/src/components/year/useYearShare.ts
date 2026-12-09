@@ -13,6 +13,7 @@ export function shareCopy(t: Translations): YearShareCopy {
   return {
     titleYear: t.year_share_title,
     titleShort: t.year_share_title_short,
+    titleShortOne: t.year_share_title_short_one,
     lines: {
       tasks: t.year_share_tasks,
       focusHours: t.year_share_focusHours,
