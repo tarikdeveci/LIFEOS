@@ -48,7 +48,7 @@ function trialDuration(trial: TrialOffer, t: Translations): string {
 
 export default function PaywallScreen() {
   const { colors } = useTheme()
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const subscription = useSubscriptionStatus()
   const { userId, stage } = useAuth()
   const { requireAccount } = useRequireAccount()
@@ -352,7 +352,7 @@ export default function PaywallScreen() {
               {t.acc_pw_terms}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => openLink(PRIVACY_URL)} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
+          <TouchableOpacity onPress={() => openLink(PRIVACY_URL[lang])} accessibilityRole="link" style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}>
             <Text style={{ fontSize: fontSize.sm, color: colors.accent, textDecorationLine: 'underline' }}>
               {t.acc_pw_privacy}
             </Text>

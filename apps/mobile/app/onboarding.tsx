@@ -29,7 +29,7 @@ const STEPS = 3
  */
 export default function OnboardingScreen() {
   const { colors } = useTheme()
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const { isAnonymous, userId } = useAuth()
   const { addTask } = useTaskStore()
   const insets = useSafeAreaInsets()
@@ -147,7 +147,7 @@ export default function OnboardingScreen() {
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity
-                  onPress={() => openLegalPage(PRIVACY_URL)}
+                  onPress={() => openLegalPage(PRIVACY_URL[lang])}
                   accessibilityRole="link"
                   style={{ minHeight: MIN_TOUCH, justifyContent: 'center' }}
                 >

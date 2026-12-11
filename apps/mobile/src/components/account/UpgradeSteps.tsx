@@ -41,11 +41,11 @@ function LinkButton({ label, onPress, disabled }: { label: string; onPress: () =
 
 /** Hesap açılırken gizlilik metni görünür ve açılabilir (KVKK aydınlatma, persona turu 2026-11-17). */
 function PrivacyConsent() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const { colors } = useTheme()
   return (
     <TouchableOpacity
-      onPress={() => openLegalPage(PRIVACY_URL)}
+      onPress={() => openLegalPage(PRIVACY_URL[lang])}
       accessibilityRole="link"
       style={{ minHeight: MIN_TOUCH, justifyContent: 'center', marginTop: spacing[2] }}
     >

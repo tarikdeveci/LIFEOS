@@ -32,7 +32,7 @@ import { fontSize, fontWeight, spacing, radius, tintOf, hitSlopFor } from '@/src
 
 export default function ProfileScreen() {
   const { colors } = useTheme()
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const bottomPadding = useBottomTabPadding()
   const scrollRef = useKeyboardScrollIntoView()
 
@@ -425,7 +425,7 @@ export default function ProfileScreen() {
               {t.acc_account_privacy}
             </Text>
           </View>
-          <TouchableOpacity onPress={() => void openExternalUrl(PRIVACY_URL)} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing[3] }}>
+          <TouchableOpacity onPress={() => void openExternalUrl(PRIVACY_URL[lang])} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing[3] }}>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: fontSize.base, fontWeight: fontWeight.medium, color: colors.textPrimary }}>{t.acc_privacy_title}</Text>
               <Text style={{ fontSize: fontSize.sm, color: colors.textMuted, marginTop: spacing[1] }}>{t.acc_privacy_sub}</Text>
