@@ -23,6 +23,7 @@ const config: Config = {
         ink:        rgb('ink'),
         'on-ink':   rgb('on-ink'),
         'on-fill':  rgb('on-fill'),
+        'on-accent': rgb('on-accent'),
         accent:     rgb('accent'),
         plan:       rgb('plan'),
         success:    rgb('success'),

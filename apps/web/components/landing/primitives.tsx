@@ -164,8 +164,8 @@ export function CtaLink({
 }: CtaLinkProps) {
   const look =
     tone === 'solid'
-      ? 'bg-ink text-on-ink hover:bg-white'
-      : 'text-primary ring-1 ring-white/15 hover:ring-white/35'
+      ? 'bg-accent text-on-accent hover:bg-accent/85'
+      : 'text-primary ring-1 ring-white/15 hover:text-accent hover:ring-accent/60'
   return (
     <Link
       href={href}

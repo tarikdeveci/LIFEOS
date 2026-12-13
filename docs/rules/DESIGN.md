@@ -120,6 +120,11 @@ bakılır (WORKFLOW kapı 6). Metin rengi zemine göre `colors.textPrimary` / `t
 - Alan renkleri logo blokları ve veri olarak kullanılır; mor gradyan perdesi, renkli kart dolgusu
   ve neon kenar yok.
 - Kırmızı ve sarı yine sadece anlam taşıyan yerde (öncelik seviyesi gibi veri).
+- 60-30-10 (kullanıcı kararı 2026-12-13, "landing sadece siyah beyaz"): 60 zemin ve yüzeyler (sıcak siyah),
+  30 metin tonları ve kenarlar, 10 vurgu. Vurgu tek renk: mobildeki `accent` (Görevler indigosu,
+  koyu tema `#A0ABF4`; `bg-accent text-on-accent`, `text-accent`). Yeri: birincil CTA (`CtaLink` solid,
+  nav düğmesi), seçili dil, bağlantı hover'ı, fiyat vurgusu ve rozeti, madde işareti, açık SSS sorusu,
+  odak halkası. Alan renkleri yalnız veride kalır, vurguyla yarışmaz; logo blokları süs.
 
 ### Yıl hikâyesi (mobil `/year`)
 

@@ -41,10 +41,10 @@ export function Pricing({ title, subtitle, note, plans }: PricingProps) {
             >
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className="text-primary text-lg font-semibold">{p.name}</h3>
-                {p.badge ? <span className="text-secondary text-sm">{p.badge}</span> : null}
+                {p.badge ? <span className="text-accent text-sm font-medium">{p.badge}</span> : null}
               </div>
               <p className="mt-10 flex items-baseline gap-2">
-                <span className="font-display text-primary text-5xl font-semibold tracking-[-0.025em]">
+                <span className={`font-display ${p.highlight ? 'text-accent' : 'text-primary'} text-5xl font-semibold tracking-[-0.025em]`}>
                   {p.price}
                 </span>
                 <span className="text-muted text-sm">{p.period}</span>
@@ -54,7 +54,7 @@ export function Pricing({ title, subtitle, note, plans }: PricingProps) {
                   <li key={f} className="flex gap-3">
                     <span
                       aria-hidden
-                      className="mt-[0.7em] h-px w-3 shrink-0 bg-current opacity-50"
+                      className="mt-[0.7em] h-px w-3 shrink-0 bg-accent"
                     />
                     {f}
                   </li>
@@ -100,7 +100,7 @@ export function Faq({ title, items }: FaqProps) {
                   aria-expanded={isOpen}
                   aria-controls={id}
                   onClick={() => setOpen(isOpen ? null : i)}
-                  className="text-primary flex min-h-16 w-full items-center justify-between gap-6 py-6 text-left text-lg"
+                  className={`${isOpen ? 'text-accent' : 'text-primary hover:text-accent'} flex min-h-16 w-full items-center justify-between gap-6 py-6 text-left text-lg transition-colors`}
                 >
                   {item.q}
                   <span aria-hidden className="relative h-3 w-3 shrink-0">

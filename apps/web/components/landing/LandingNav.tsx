@@ -39,7 +39,7 @@ export function LandingNav({ lang, onLang, languageLabel, labels }: LandingNavPr
             ['#mobile', labels.mobile],
             ['#pricing', labels.pricing],
           ].map(([href, label]) => (
-            <a key={href} href={href} className="text-secondary hover:text-primary inline-flex min-h-11 items-center text-sm transition-colors">
+            <a key={href} href={href} className="text-secondary hover:text-accent inline-flex min-h-11 items-center text-sm transition-colors">
               {label}
             </a>
           ))}
@@ -53,19 +53,19 @@ export function LandingNav({ lang, onLang, languageLabel, labels }: LandingNavPr
                 onClick={() => onLang(l)}
                 aria-pressed={lang === l}
                 className={`min-h-11 min-w-9 text-xs font-medium tracking-[0.15em] transition-colors ${
-                  lang === l ? 'text-primary' : 'text-subtle hover:text-secondary'
+                  lang === l ? 'text-accent' : 'text-muted hover:text-primary'
                 }`}
               >
                 {l.toUpperCase()}
               </button>
             ))}
           </div>
-          <Link href="/login" className="text-secondary hover:text-primary hidden min-h-11 items-center text-sm sm:inline-flex">
+          <Link href="/login" className="text-secondary hover:text-accent hidden min-h-11 items-center text-sm sm:inline-flex">
             {labels.login}
           </Link>
           <Link
             href="/register"
-            className="bg-ink text-on-ink inline-flex min-h-10 items-center rounded-full px-5 text-sm font-medium transition-colors hover:bg-white"
+            className="bg-accent text-on-accent hover:bg-accent/85 inline-flex min-h-10 items-center rounded-full px-5 text-sm font-medium transition-colors"
           >
             {labels.signup}
           </Link>

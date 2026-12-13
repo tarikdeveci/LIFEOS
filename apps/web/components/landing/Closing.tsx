@@ -113,20 +113,20 @@ export function Closing({ t, copy }: ClosingProps) {
               <a
                 key={href}
                 href={href}
-                className="hover:text-primary inline-flex min-h-11 items-center transition-colors"
+                className="hover:text-accent inline-flex min-h-11 items-center transition-colors"
               >
                 {label}
               </a>
             ))}
             <Link
               href="/login"
-              className="hover:text-primary inline-flex min-h-11 items-center transition-colors"
+              className="hover:text-accent inline-flex min-h-11 items-center transition-colors"
             >
               {t.nav_login}
             </Link>
             <Link
               href="/register"
-              className="hover:text-primary inline-flex min-h-11 items-center transition-colors"
+              className="hover:text-accent inline-flex min-h-11 items-center transition-colors"
             >
               {t.nav_signup}
             </Link>

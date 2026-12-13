@@ -142,7 +142,20 @@
 
     --color-ink:        242 239 233;
     --color-on-ink:     9 9 10;
+
+    /*
+      60-30-10: zemin ve yuzeyler 60, metin tonlari ve kenarlar 30, vurgu 10. Vurgu tek renk:
+      mobildeki `accent` (Gorevler indigosu, koyu tema #A0ABF4). Birincil CTA, secili durum,
+      fiyat vurgusu, madde isareti, baglanti hover'i ve odak halkasi. Ustundeki yazi on-accent.
+    */
+    --color-on-accent:  9 9 10;
     color-scheme: dark;
+  }
+
+  .landing ::selection { background: rgb(var(--color-accent) / 0.35); }
+  .landing :focus-visible {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 3px;
   }
 
   html:has(.landing),
