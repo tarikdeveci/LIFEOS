@@ -75,14 +75,6 @@ interface ClosingProps {
   }
 }
 
-const LEGAL_PATHS = [
-  '/iletisim',
-  '/mesafeli-satis-sozlesmesi',
-  '/iptal-iade-kosullari',
-  '/teslimat-kosullari',
-  '/gizlilik-kvkk',
-]
-
 export function Closing({ t, copy }: ClosingProps) {
   return (
     <footer className="px-6 pt-32 md:pt-44">
@@ -136,13 +128,13 @@ export function Closing({ t, copy }: ClosingProps) {
           </p>
         </div>
         <div className="text-muted mt-6 flex flex-wrap justify-center gap-x-6 text-xs">
-          {LEGAL_PATHS.map((href, i) => (
+          {copy.legal_links.map(({ href, label }) => (
             <Link
               key={href}
               href={href}
               className="hover:text-secondary inline-flex min-h-11 items-center transition-colors"
             >
-              {copy.legal_links[i]}
+              {label}
             </Link>
           ))}
         </div>

@@ -73,7 +73,7 @@ export interface LandingCopy {
   pricing_note: string
   closing_title: string
   closing_desc: string
-  legal_links: readonly string[]
+  legal_links: readonly { href: string; label: string }[]
   language_label: string
 }
 
@@ -140,11 +140,11 @@ const tr: LandingCopy = {
   closing_title: 'Yarın sabah ne yapacağını bilerek uyan.',
   closing_desc: 'İlk gününü bu akşam kur.',
   legal_links: [
-    'İletişim',
-    'Mesafeli Satış Sözleşmesi',
-    'İptal ve İade Koşulları',
-    'Teslimat ve Hizmet Koşulları',
-    'Gizlilik ve KVKK',
+    { href: '/iletisim', label: 'İletişim' },
+    { href: '/mesafeli-satis-sozlesmesi', label: 'Mesafeli Satış Sözleşmesi' },
+    { href: '/iptal-iade-kosullari', label: 'İptal ve İade Koşulları' },
+    { href: '/teslimat-kosullari', label: 'Teslimat ve Hizmet Koşulları' },
+    { href: '/gizlilik-kvkk', label: 'Gizlilik ve KVKK' },
   ],
   language_label: 'Dil',
 }
@@ -211,12 +211,13 @@ const en: LandingCopy = {
   pricing_note: 'Cancel anytime.',
   closing_title: 'Wake up tomorrow knowing what to do.',
   closing_desc: 'Build your first day tonight.',
+  // Satış, iade ve teslimat sayfalarının İngilizcesi yok.
   legal_links: [
-    'Contact',
-    'Distance Sales Agreement',
-    'Cancellation and Refunds',
-    'Delivery and Service Terms',
-    'Privacy and KVKK',
+    { href: '/en/contact', label: 'Contact' },
+    { href: '/mesafeli-satis-sozlesmesi', label: 'Distance Sales Agreement' },
+    { href: '/iptal-iade-kosullari', label: 'Cancellation and Refunds' },
+    { href: '/teslimat-kosullari', label: 'Delivery and Service Terms' },
+    { href: '/en/privacy', label: 'Privacy and KVKK' },
   ],
   language_label: 'Language',
 }

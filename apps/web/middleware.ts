@@ -16,6 +16,10 @@ const PUBLIC_ROUTES = [
   '/gizlilik-kvkk',
   // Hesap silme rehberi (Play Veri Guvenligi formunda beyan edilen URL — oturumsuz erisilebilmeli)
   '/hesap-silme',
+  // İngilizce yasal sayfalar (mağaza en-US kaydı ve uygulama bu adresleri açar)
+  '/en/privacy',
+  '/en/account-deletion',
+  '/en/contact',
   // Paylaşım kartı görseli (app/opengraph-image.tsx). Uzantısız adres olduğu için matcher'ın
   // dosya istisnasına girmiyor; açık değilse WhatsApp ve Meta görsel yerine login sayfası alır.
   '/opengraph-image',

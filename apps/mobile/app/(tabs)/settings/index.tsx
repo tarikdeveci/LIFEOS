@@ -167,7 +167,7 @@ export default function SettingsScreen() {
           sub={t.acc_privacy_sub}
           trailing="open-outline"
           role="link"
-          onPress={() => openLegalPage(PRIVACY_URL)}
+          onPress={() => openLegalPage(PRIVACY_URL[lang])}
         />
 
         <DataSourcesCard />
