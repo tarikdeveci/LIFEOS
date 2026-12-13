@@ -40,8 +40,10 @@ export default function PrivacyPage() {
           <li><strong className="text-primary">Technical data:</strong> IP address, device and browser information, cookies</li>
         </ul>
         <p>
-          Card details are <strong className="text-primary">neither seen nor stored</strong> by us; payments
-          are processed through the PCI-DSS compliant PayTR infrastructure.
+          Card details are <strong className="text-primary">neither seen nor stored</strong> by us. Subscriptions
+          in the mobile app are purchased through the Apple App Store or Google Play, and the store processes
+          the payment; subscription status is verified through RevenueCat. Payments on the web are processed
+          through the PCI-DSS compliant PayTR infrastructure.
         </p>
       </Section>
 
@@ -57,7 +59,8 @@ export default function PrivacyPage() {
       <Section title="4. Data Transfers">
         <p>
           Your data is shared only with the service providers needed to deliver the service: the payment
-          infrastructure (PayTR), the cloud infrastructure provider (Supabase) and the artificial intelligence
+          and subscription infrastructure (Apple App Store, Google Play, RevenueCat, PayTR), the cloud
+          infrastructure provider (Supabase) and the artificial intelligence
           providers named below. These transfers are made in accordance with Articles 8 and 9 of the KVKK.
         </p>
         <p>
