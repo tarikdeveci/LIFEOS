@@ -33,6 +33,16 @@ appId: tr.lifeos.app
           visible: "Skip|Atla"
           timeout: 60000
 - tapOn: "Skip|Atla"
+# Yaşam kurulumu "Haftanı anlat" adımı açılırsa geçilir.
+- extendedWaitUntil:
+    visible: "Describe your week|Haftanı anlat|1 of 4|1 / 4"
+    timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      visible: "Describe your week|Haftanı anlat"
+    commands:
+      - tapOn: "Not now|Şimdilik geç"
 # Bugün ekranındaki ilk kullanım turu biraz gecikmeyle açılır: önce onu beklenir.
 - extendedWaitUntil:
     visible: "1 of 4|1 / 4"

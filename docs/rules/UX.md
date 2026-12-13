@@ -99,6 +99,8 @@ Bunlar test listesinden değil, ürün sahibinin daha önce verdiği kararlardan
   "Antrenman Başlat" en üstte; Beslenme'de önce "Bugün" makro özeti, altında hızlı arama, sonra öğünler.
 - Anasayfa sadece sekme özetlerinden oluşur; sekmesi olmayan kart anasayfaya konmaz.
   İstisna: sağlık bağlı değilken tek satırlık Health Connect daveti (App Store 2.5.1).
+  İstisna: Aralık boyunca yıl hikâyesi kartı (`YearPromoCard`, sahip isteği 2026-12-08); Ocak'tan
+  itibaren kendiliğinden kalkar, giriş Profil'deki satırdan devam eder.
 - Ölçümler (kilo takibi, aktivite ve uyku) Profil'de.
 - Pro sadece AI: LLM çağrısı yapmayan hiçbir özellik kilitlenmez (2026-09-29).
 - Bildirim saati sabit kalabilir ama metni her gün, güne ve veriye göre değişir

@@ -33,8 +33,10 @@ export default function GizlilikKvkkPage() {
           <li><strong className="text-primary">Teknik veriler:</strong> IP adresi, cihaz ve tarayıcı bilgileri, çerezler</li>
         </ul>
         <p>
-          Kart bilgileri tarafımızca <strong className="text-primary">görülmez ve saklanmaz</strong>; ödeme
-          işlemleri PCI-DSS uyumlu PayTR altyapısı üzerinden gerçekleştirilir.
+          Kart bilgileri tarafımızca <strong className="text-primary">görülmez ve saklanmaz</strong>. Mobil
+          uygulamadaki abonelikler Apple App Store veya Google Play üzerinden satın alınır ve ödemeyi ilgili
+          mağaza işler; abonelik durumu RevenueCat aracılığıyla doğrulanır. Web'deki ödemeler PCI-DSS uyumlu
+          PayTR altyapısı üzerinden gerçekleştirilir.
         </p>
       </Section>
 
@@ -50,7 +52,8 @@ export default function GizlilikKvkkPage() {
       <Section title="4. Verilerin Aktarımı">
         <p>
           Verileriniz yalnızca hizmetin sunulması için gerekli olan hizmet sağlayıcılarla paylaşılır:
-          ödeme altyapısı (PayTR), bulut altyapı sağlayıcısı (Supabase) ve aşağıda belirtilen yapay
+          ödeme ve abonelik altyapısı (Apple App Store, Google Play, RevenueCat, PayTR), bulut altyapı
+          sağlayıcısı (Supabase) ve aşağıda belirtilen yapay
           zeka sağlayıcıları. Bu aktarımlar KVKK m.8 ve m.9'a uygun şekilde yapılır.
         </p>
         <p>

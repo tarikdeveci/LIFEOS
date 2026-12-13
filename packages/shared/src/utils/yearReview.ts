@@ -162,6 +162,8 @@ export interface YearShareCopy {
   titleYear: string
   /** "LifeOS'ta ilk {weeks} haftam" gibi; {weeks} yerine hafta gelir. */
   titleShort: string
+  /** Tek hafta için ("ilk haftam"); yoksa titleShort kullanılır. */
+  titleShortOne?: string
   /** Her satırda {n} yerine sayı gelir. */
   lines: Record<YearHighlightKey, string>
   /** Varsa en alta eklenir (ör. "{year} için 3 hedefim var."). */
@@ -169,21 +171,72 @@ export interface YearShareCopy {
   footer: string
 }
 
+function shareTitle(stats: YearStats, copy: YearShareCopy): string {
+  if (!isShortYear(stats)) return copy.titleYear.replace('{year}', String(stats.year))
+  const weeks = yearSpanWeeks(stats)
+  return weeks === 1 && copy.titleShortOne
+    ? copy.titleShortOne
+    : copy.titleShort.replace('{weeks}', String(weeks))
+}
+
+function goalsShareLine(copy: YearShareCopy, planGoals: number, planYear: number): string | null {
+  if (planGoals <= 0 || !copy.goalsLine) return null
+  return copy.goalsLine.replace('{n}', String(planGoals)).replace('{year}', String(planYear))
+}
+
 /**
- * Paylaşılan metin. Görsel paylaşım kartı da aynı veriyi kullanacak: başlık ve satırlar
- * buradan gelir. Kilo değişimi kasıtlı olarak paylaşıma girmez (kişisel veri).
+ * Paylaşılan metin. Görsel paylaşım kartı da aynı veriyi kullanır (yearShareCard): başlık ve
+ * satırlar buradan gelir. Kilo değişimi kasıtlı olarak paylaşıma girmez (kişisel veri).
  */
 export function formatYearShare(stats: YearStats, copy: YearShareCopy, planGoals = 0, planYear = stats.year + 1): string {
-  const title = isShortYear(stats)
-    ? copy.titleShort.replace('{weeks}', String(yearSpanWeeks(stats)))
-    : copy.titleYear.replace('{year}', String(stats.year))
   const lines = yearHighlights(stats).slice(0, 5).map((h) => `• ${copy.lines[h.key].replace('{n}', String(h.value))}`)
-  const out = [title, '', ...lines]
-  if (planGoals > 0 && copy.goalsLine) {
-    out.push('', copy.goalsLine.replace('{n}', String(planGoals)).replace('{year}', String(planYear)))
-  }
+  const out = [shareTitle(stats, copy), '', ...lines]
+  const goals = goalsShareLine(copy, planGoals, planYear)
+  if (goals) out.push('', goals)
   out.push('', copy.footer)
   return out.join('\n')
+}
+
+export interface YearShareCard {
+  title: string
+  /** En fazla 4 öne çıkan satır; sayı satırın içinde. */
+  rows: string[]
+  goalsLine: string | null
+  footer: string
+}
+
+/** Görsel paylaşım kartının içeriği: metin paylaşımıyla aynı kaynak, kartta en çok 4 satır. */
+export function yearShareCard(stats: YearStats, copy: YearShareCopy, planGoals = 0, planYear = stats.year + 1): YearShareCard {
+  return {
+    title: shareTitle(stats, copy),
+    rows: yearHighlights(stats).slice(0, 4).map((h) => copy.lines[h.key].replace('{n}', String(h.value))),
+    goalsLine: goalsShareLine(copy, planGoals, planYear),
+    footer: copy.footer,
+  }
+}
+
+export type YearStoryPage = 'intro' | 'tasks' | 'focus' | 'month' | 'workouts' | 'meals' | 'area' | 'ai' | 'plan' | 'share'
+
+/** Hikâye sayfalarının eşikleri: bunun altındaki veri tek başına bir sayfa etmez. */
+export const STORY_MIN_FOCUS_MINUTES = 60
+export const STORY_MIN_BUSIEST_MONTH_TASKS = 3
+
+/**
+ * Yıl hikâyesinin sayfa sırası. Veri yoksa (özet yok) yalnız plan; yetersiz veri olan sayfa atlanır.
+ * Kısa yılda (yeni hesap) ay grafiği anlamsız olduğundan 'month' çıkar. 'ai' yalnız Pro'da.
+ */
+export function yearStoryPages(stats: YearStats | null, opts: { pro: boolean; short: boolean }): YearStoryPage[] {
+  if (!stats) return ['plan']
+  const pages: YearStoryPage[] = ['intro']
+  if (stats.tasksDone > 0) pages.push('tasks')
+  if (stats.focusMinutes >= STORY_MIN_FOCUS_MINUTES) pages.push('focus')
+  if (!opts.short && stats.busiestMonth != null && Math.max(0, ...stats.monthlyTasks) >= STORY_MIN_BUSIEST_MONTH_TASKS) pages.push('month')
+  if (stats.workoutsDone > 0) pages.push('workouts')
+  if (stats.mealsLogged > 0) pages.push('meals')
+  if (stats.topArea != null) pages.push('area')
+  if (opts.pro) pages.push('ai')
+  pages.push('plan', 'share')
+  return pages
 }
 
 /**
@@ -195,6 +248,11 @@ export function yearReviewSeason(today: string): { recapYear: number; planYear: 
   const m = Number(today.slice(5, 7))
   if (m === 12) return { recapYear: y, planYear: y + 1, inSeason: true }
   return { recapYear: y - 1, planYear: y, inSeason: m === 1 }
+}
+
+/** Bugün ekranındaki yıl hikâyesi kartı sadece Aralık'ta görünür (kullanıcının yerel günü). */
+export function isYearPromoDay(today: string): boolean {
+  return today.slice(5, 7) === '12'
 }
 
 /**

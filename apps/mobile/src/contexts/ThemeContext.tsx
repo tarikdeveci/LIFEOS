@@ -68,6 +68,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   )
 }
 
+/** Alt ağacı verilen renk şemasına zorlar (yıl hikâyesinin gece teması); kullanıcının tema seçimi değişmez. */
+export function ThemeOverride({ colors, children }: { colors: ColorScheme; children: ReactNode }) {
+  const parent = useTheme()
+  return <ThemeContext.Provider value={{ ...parent, colors, isDark: true }}>{children}</ThemeContext.Provider>
+}
+
 export function useTheme() {
   const ctx = useContext(ThemeContext)
   if (!ctx) throw new Error('useTheme must be used inside ThemeProvider')

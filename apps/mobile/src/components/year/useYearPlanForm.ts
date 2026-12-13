@@ -80,16 +80,18 @@ export function useYearPlanForm(userId: string | null, planYear: number, slots: 
     }
   }, [drafts, slots, planYear, lang, requirePro, t])
 
-  const save = useCallback(async () => {
-    if (lock.current || !userId) return
+  /** Başarıyla kaydedildiyse true döner. */
+  const save = useCallback(async (): Promise<boolean> => {
+    if (lock.current || !userId) return false
     const filled = drafts.filter((d) => d.title.trim())
     if (filled.length === 0) {
       setState((s) => ({ ...s, error: t.year_split_need_goal }))
-      return
+      return false
     }
     lock.current = true
     setState((s) => ({ ...s, busy: 'save', error: null }))
     const saved = new Set<YearDraft>()
+    let ok = false
     try {
       for (const draft of filled) {
         const goal = await addGoal(supabase, userId, yearGoalInput(planYear, draft.title))
@@ -106,6 +108,7 @@ export function useYearPlanForm(userId: string | null, planYear: number, slots: 
         saved.add(draft)
       }
       showNotice({ message: t.year_saved, tone: 'info' })
+      ok = true
     } catch {
       showError(t.year_save_error)
     } finally {
@@ -116,7 +119,10 @@ export function useYearPlanForm(userId: string | null, planYear: number, slots: 
       })
       lock.current = false
     }
+    return ok
   }, [drafts, userId, planYear, addGoal, importGoals, removeGoal, t])
 
   return { drafts, busy: state.busy, error: state.error, canAdd: drafts.length < slots, setTitle, setQuarter, addDraft, split, save }
 }
+
+export type YearPlanForm = ReturnType<typeof useYearPlanForm>
